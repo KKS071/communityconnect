@@ -1500,3 +1500,19 @@ checks: `git apply --check` on AGENT-31 and AGENT-32: passed. `bash -n scripts/r
 evidence: CS 690 Final Project Milestone handout 4a (AGENTS.md commands, backend-design path, contract rule, third subagent), 4d (reviewer report), 5c (contract-check report); `docs/backend-design.md`; ADR 0004 and 0005.
 
 risk: The `make` commands listed in AGENTS.md do not exist yet, so an agent following AGENTS.md before Phase 5 task 11 would fail on them. Neither headless script has been run, so their `claude -p` prompts and output files are untested. The contract-checker's finding fields are not enforced by a JSON schema, unlike the reviewer's, so its Markdown report may omit fields. The settings change that adds the `tests/api/**` deny rule is still to come (Phase 3), so AGENTS.md describes a lock that `.claude/settings.json` does not enforce yet.
+
+### Entry 86 — Critical-Decision Proposal CD-001 for the Architecture Lead
+
+artifact: `docs/decisions/CD-001-architecture-decisions-for-acceptance.md` (new, status PROPOSED), `prompts/96-FINAL-06-Critical-Decision-Proposal-CD-001.md` and this entry, from `agent-patches/AGENT-33-FINAL-critical-decision-proposal.patch`. Branch `feat/final-milestone`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026, main agent; no subagent.
+
+prompts: Apply AGENT-31 and commit, and write a proposal for Sandeep to accept as a critical decision (`prompts/96-FINAL-06-Critical-Decision-Proposal-CD-001.md`, section 1).
+
+review: Gustavo Abreu asked for the proposal. The agent declined to apply AGENT-31 itself (CLAUDE.md: "Never modify AGENTS.md, CLAUDE.md, or .claude/settings.json"; AGENTS.md makes `.claude/` human-only) and left that step to the human. The agent made no decision in CD-001. It lists options, recommends one for each item and leaves the acceptance table and signature blank for Sandeep Garg. Sandeep Garg has not yet read or accepted CD-001.
+
+checks: `git apply --check` on AGENT-33: passed. No tests were run: documentation only.
+
+evidence: CS 690 Final Project Milestone handout 3b (who decided; the choice is the team's) and 4e (change order); S-6 D32, D36 and D37; ADRs 0001–0006; `docs/backend-design.md` §4, INV-15 and INV-17; Entries 82 and 84.
+
+risk: Until Sandeep Garg accepts CD-001, the ADRs' "Decided by" lines rest only on Gustavo Abreu's statement, and the payment-run design (CD-1) is unconfirmed. Phase 3 should not lock `tests/api/` before then. If Sandeep chooses option B or C for CD-1, S-6 D36, `docs/backend-design.md`, ADR 0006 and the plan's tasks 4 to 7 must change, in that order.
