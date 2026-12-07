@@ -1628,3 +1628,19 @@ checks: `git apply --check` on AGENT-46: passed. No tests were run: documentatio
 evidence: CS 690 Final Project Milestone handout 3b (each ADR says who decided); CD-001; Entries 84 and 86.
 
 risk: The acceptance rests on Gustavo Abreu's report of an offline conversation; there is no record from Sandeep Garg himself in the repository. The `CD-001 pending` comments in `tests/api/` are now out of date but are left as they are, because the tests are about to be locked and comments do not change behaviour. CD-1 option A keeps the accepted residual risk that, in demo mode, a manager of one community can start charges in every community (ADR 0006).
+
+### Entry 94 — Lock of `tests/api/` (Deliverable 4b)
+
+artifact: `.claude/settings.json`: the deny rule `"Edit(./tests/api/**)"`, added by Gustavo Abreu by hand next to `"Edit(./tests/acceptance/**)"`; only that line is in this commit (his other local settings edits are not). `prompts/104-FINAL-07-Lock-tests-api.md` and this entry, from `agent-patches/AGENT-47-FINAL-ledger-and-prompt-lock.patch`. Branch `feat/final-milestone`, based on `9713c0d`. Commit: the commit on that branch that adds this entry; Gustavo Abreu tags it `final-tests-locked` and pushes the tag (`git tag final-tests-locked && git push origin final-tests-locked`).
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026, main agent; no subagent. The agent drafted this entry and committed it with the staged deny rule. The agent did not edit `.claude/settings.json`, create the tag or push.
+
+prompts: "they have gotten back to me and agree with the approach offline", with the answers to the agent's follow-up questions (`prompts/104-FINAL-07-Lock-tests-api.md`, section 1).
+
+review: Kundan Singh (test lead) reviewed the API tests offline and, as reported by Gustavo Abreu on December 7, 2026: accepted review change 1 (`11372b9`) and review change 2 (`3ce3ae3`) unchanged; decided G-3 yes, so tests of behaviour built in Milestones 1 and 2 may pass in the red run, and only the new endpoints, the typed models and the new error codes had to be red; and deferred the six open review questions (`today: null`, an empty body on `/payment-runs`, the `today` format, GET `/payment-runs` with demo mode on, 422 while the run lock is held, the "Dues are not set" case), so the tests are locked as written. Sandeep Garg's acceptance of CD-001 (Entry 93) means the tests marked `CD-001 pending` are locked as written.
+
+checks: The tests in `tests/api/` are unchanged since the red run (`d1575cf`, at `3ce3ae3`: 113 failed, 179 passed), so `evidence/final/api-red.txt` is the red run of the locked tests. From now on `git diff --stat final-tests-locked HEAD -- tests/api tests/acceptance` must print nothing, or every changed file must have a hand-edit entry naming who and why (handout 4b, 4f). The deny rule was checked by `grep` in the committed `.claude/settings.json`.
+
+evidence: CS 690 Final Project Milestone handout 4b (deny rule like the one for `tests/acceptance/`, commit, tag `final-tests-locked`, push); Entries 87, 90, 91, 92 and 93; AGENTS.md ("tests/api/, once the tag final-tests-locked exists").
+
+risk: The approvals of Kundan Singh and Sandeep Garg were given offline and rest on Gustavo Abreu's report. The six deferred questions are now fixed by the tests as written; changing any of them needs the design doc and contract first, then a hand edit of a locked test. The deny rule blocks the agent's Edit tool but not shell commands, so the lock also depends on the human-only rule in AGENTS.md and on the tag check before `v1.0`. The `CD-001 pending` comments in `tests/api/` are out of date and stay, because only a person may edit the locked files.

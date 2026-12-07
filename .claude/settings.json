@@ -21,6 +21,7 @@
       "Bash(rm -r *)",
       "Bash(rm -R *)",
       "Edit(./tests/acceptance/**)",
+      "Edit(./tests/api/**)",
       "Edit(./tests/conftest.py)",
       "Edit(./tests/__init__.py)",
       "Edit(./conftest.py)",
