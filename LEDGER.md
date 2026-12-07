@@ -1484,3 +1484,19 @@ checks: SVG checked as valid XML; all six ADRs checked to contain a "Decided by"
 evidence: CS 690 Final Project Milestone handout 3a and 3b; S-1 D1, D3, D6, D7, D12, D15, D18, D21 and FA-1; S-6 D4, D10, D26, D31, D32, D35 to D38 and FA-2; `docs/backend-design.md` INV-1 to INV-17; evidence IDs E-5, E-9 and E-20.
 
 risk: Sandeep Garg has not confirmed that he made these decisions or that the option tables match his reasoning. The attribution comes from Gustavo Abreu's statement only. The SVG was written by hand, not rendered from the Mermaid source, so the two can drift apart. The diagram shows planned parts (the page, the typed models, the new endpoints, the demo loader) that do not exist yet. The Node version requirement for Vite stated in ADR 0005 (20.19+ or 22.12+) was not checked against the current Vite release.
+
+### Entry 85 — Agent Setup: AGENTS.md, contract-checker Subagent and Headless Scripts (Deliverable 4a)
+
+artifact: `AGENTS.md` (final-milestone commands, layout, "API contract rule", `tests/api/` lock, Stories) and `.claude/agents/contract-checker.md` (new), from `agent-patches/AGENT-31-FINAL-agents-md-and-contract-checker.patch`, applied by a human; `scripts/review_task.sh` and `scripts/contract_check.sh` (new), `prompts/95-FINAL-05-Agent-Setup-Contract-Checker.md` and this entry, from `agent-patches/AGENT-32-FINAL-headless-scripts-ledger.patch`. Branch `feat/final-milestone`, based on `9a7dabc`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026, main agent; no subagent ran (the `contract-checker` subagent was written, not used).
+
+prompts: Continue with Phase 2, agent setup (`prompts/95-FINAL-05-Agent-Setup-Contract-Checker.md`, section 1).
+
+review: Gustavo Abreu applied AGENT-31 himself on December 7, 2026, because CLAUDE.md forbids the agent from changing AGENTS.md and AGENTS.md makes `.claude/` human-only. He applied it unchanged: the agent compared the applied `AGENTS.md` diff and `.claude/agents/contract-checker.md` with the patch and found them identical. He recorded no further review comments. Agent-side: the subagent's `tools` line was limited to Read, Grep and Glob, matching `reviewer.md`. The `make` commands in AGENTS.md are marked provisional, because they do not exist until Phase 5 task 11 and the handout requires each command to be tried on a fresh clone. The scripts were checked with `bash -n` only; they were not run, since there is no finished build task or page yet.
+
+checks: `git apply --check` on AGENT-31 and AGENT-32: passed. `bash -n scripts/review_task.sh` and `bash -n scripts/contract_check.sh`: passed (shellcheck not installed). No tests were run: no application code or test changed.
+
+evidence: CS 690 Final Project Milestone handout 4a (AGENTS.md commands, backend-design path, contract rule, third subagent), 4d (reviewer report), 5c (contract-check report); `docs/backend-design.md`; ADR 0004 and 0005.
+
+risk: The `make` commands listed in AGENTS.md do not exist yet, so an agent following AGENTS.md before Phase 5 task 11 would fail on them. Neither headless script has been run, so their `claude -p` prompts and output files are untested. The contract-checker's finding fields are not enforced by a JSON schema, unlike the reviewer's, so its Markdown report may omit fields. The settings change that adds the `tests/api/**` deny rule is still to come (Phase 3), so AGENTS.md describes a lock that `.claude/settings.json` does not enforce yet.
