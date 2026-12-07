@@ -1548,3 +1548,19 @@ checks: `git apply --check` on AGENT-37: passed. Every AC-1 to AC-6, AC-18 to AC
 evidence: CS 690 Final Project Milestone handout 4c and 4d; `docs/backend-design.md` §1–§7; S-1 D6, D7, D15, D17, D21; S-6 D16, D27, D28, D31, D32, D36–D38; `tests/api/` (Entry 87); `docs/decisions/CD-001-architecture-decisions-for-acceptance.md`.
 
 risk: Tasks 4 to 6 build CD-1 option A, which Sandeep Garg has not accepted; option B or C would need the design doc, the contract and this plan changed first. The plan assumes the threaded 409 test works once the run route is a sync route; that is unverified. Every task's check needs `pytest tests/api`, which only a person can run under the current allow list (G-5). The FINAL.md record of a team change does not exist yet.
+
+### Entry 89 — Task 1: Pin Exact Dependency Versions (FM-7-2)
+
+artifact: `requirements.txt` (every dependency pinned with `==`; mutmut removed) and `requirements-mutation.txt` (new: `-r requirements.txt`, `mutmut==3.10.0`, `libcst==1.9.0`), from `agent-patches/AGENT-38-FINAL-task-1-pin-requirements.patch`; `prompts/99-FINAL-task-1-Pin-Requirements.md` and this entry, from `agent-patches/AGENT-39-FINAL-ledger-and-prompt-task-1.patch`. Plan task 1 of `docs/plans/backend-plan.md`. Branch `feat/final-milestone`, based on `261f09b`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026, main agent; no subagent.
+
+prompts: Continue with Phase 5, task 1; commit (`prompts/99-FINAL-task-1-Pin-Requirements.md`, section 1).
+
+review: Gustavo Abreu chose to do task 1 before the `tests/api/` lock (an exception to the plan's order, because pinning changes no application code or test), chose the two-file split, and explicitly told the agent to apply AGENT-38 although AGENTS.md lists `requirements.txt` as human-only. He did not change the patch. He accepted the separate `starlette` and `pydantic` pins as proposed.
+
+checks: `git apply --check` on AGENT-38 and AGENT-39: passed. Each pinned version equals the version installed in the project venv (`pip list --format=freeze`), and `pip check` reported no broken requirements. No clean install from the new files was tried (installing needs separate authorization), and the test suite was not run in this task: the installed packages did not change.
+
+evidence: CS 690 Final Project Milestone handout 7 (lockfiles; a fresh clone must run); `docs/plans/backend-plan.md` task 1; Entry 81 FM-7-2; the Rust/libcst finding recorded at the start of the final milestone (no x86_64 macOS wheel for libcst).
+
+risk: The pins have not been installed from scratch; the fresh-clone check (Phase 8) is the first real test of them. They are exact versions from an Intel Mac with Python 3.12, so another platform could lack a wheel for one of them. README still says nothing about `requirements-mutation.txt` or Rust; that belongs in the Phase 8 README change, done by a human. The lock-order exception means `final-tests-locked` will be tagged after a commit that touches the build; `git diff final-tests-locked HEAD -- tests/api tests/acceptance` is unaffected, because this commit changes no test.
