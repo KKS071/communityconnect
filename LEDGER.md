@@ -1532,3 +1532,19 @@ checks: `git apply --check` on AGENT-35 and AGENT-36: passed. `python3 -m py_com
 evidence: CS 690 Final Project Milestone handout 4b (tests before code, red run, lock); `docs/backend-design.md` §2–§7; `docs/design/S-1.md`; `docs/design/S-6.md` D16, D29, D31, D32, D36–D38; `docs/requirements/backlog.md` AC-1–AC-6 and AC-18–AC-22; `docs/decisions/CD-001-architecture-decisions-for-acceptance.md`.
 
 risk: The suite is not locked, so it can still change without a hand-edit ledger entry; the lock waits for CD-001, the test lead's review and G-3. If Sandeep chooses CD-1 option B or C, every test marked CD-1 must be rewritten after S-6 D36 and `docs/backend-design.md` change. The 409 "Payment run already in progress" test runs two requests on threads around a gated fake processor and may be timing-sensitive; it waits up to 10 s when the route is missing. Contract gaps found by test-writer are still open: the advisory-lock key is not published (D32); §3 does not say the app itself builds the 500 body; OpenAPI component names are assumed to equal the §7 class names; `today` edge cases (`"20261205"`, `null`, an empty body) are not settled by D36. No one has run these tests, so a predicted pass may fail for a test mistake rather than a missing endpoint.
+
+### Entry 88 — Backend Plan, Made in Plan Mode (Deliverable 4c)
+
+artifact: `docs/plans/backend-plan.md` (new), `prompts/98-FINAL-08-Backend-Plan.md` and this entry, from `agent-patches/AGENT-37-FINAL-backend-plan.patch`. Branch `feat/final-milestone`, based on `b434039`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026, main agent in plan mode; no subagent.
+
+prompts: Continue with Phase 4, the backend plan (`prompts/98-FINAL-08-Backend-Plan.md`, section 1).
+
+review: Gustavo Abreu approved the plan in plan mode (ExitPlanMode) on December 7, 2026, without changes. After approval, the agent ran the plan's own coverage check and added one "Already met" line for AC-3 to AC-5, INV-1 and INV-6, which already pass and had no task row. The team's correction pass (handout 4c: at least one change and its reason, recorded in FINAL.md) has not happened yet; the plan lists four candidate changes for it. Sandeep Garg has not reviewed it.
+
+checks: `git apply --check` on AGENT-37: passed. Every AC-1 to AC-6, AC-18 to AC-22 and INV-1 to INV-17 appears in `docs/plans/backend-plan.md` (checked with `grep -w`). No tests were run: documentation only, and no application code changed.
+
+evidence: CS 690 Final Project Milestone handout 4c and 4d; `docs/backend-design.md` §1–§7; S-1 D6, D7, D15, D17, D21; S-6 D16, D27, D28, D31, D32, D36–D38; `tests/api/` (Entry 87); `docs/decisions/CD-001-architecture-decisions-for-acceptance.md`.
+
+risk: Tasks 4 to 6 build CD-1 option A, which Sandeep Garg has not accepted; option B or C would need the design doc, the contract and this plan changed first. The plan assumes the threaded 409 test works once the run route is a sync route; that is unverified. Every task's check needs `pytest tests/api`, which only a person can run under the current allow list (G-5). The FINAL.md record of a team change does not exist yet.
