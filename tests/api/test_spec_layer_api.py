@@ -175,6 +175,12 @@ def test_malformed_json_from_non_member_is_404_api(api_world):
     for path in _malformed_targets(w):
         assert_error(raw_post(w, path, w.h("NOBODY"), "{not json"), 404, "Not found")
 
+    # Positive control for the two new routes (FINAL-07 review), after the 404 checks: the same
+    # malformed body from M1, a manager, reaches step 4 and gets 422 (section 5 step 4; S-6 D36
+    # step 3, D37 step 5; S-1 D15).
+    for path in (manual_path(w), "/payment-runs"):
+        assert_error(raw_post(w, path, w.h("M1"), "{not json"), 422, "Invalid request body")
+
 
 # Section 5 step 3: a member without the needed role also gets 404 before the body is read.
 # CD-001 pending: CD-1 (R1 is not a manager, so /payment-runs is 404)
@@ -184,6 +190,12 @@ def test_malformed_json_from_wrong_role_is_404_api(api_world):
     assert_error(raw_post(w, schedules_path(w), w.h("B1"), "{not json"), 404, "Not found")
     assert_error(raw_post(w, manual_path(w), w.h("R1"), "{not json"), 404, "Not found")
     assert_error(raw_post(w, "/payment-runs", w.h("R1"), "{not json"), 404, "Not found")
+
+    # Positive control for the two new routes (FINAL-07 review), after the 404 checks: with the
+    # needed role (M1, a manager of Mountain Ridge) the same malformed body gets 422 (section 5
+    # step 4; S-6 D36 step 3, D37 step 5; S-1 D15).
+    assert_error(raw_post(w, manual_path(w), w.h("M1"), "{not json"), 422, "Invalid request body")
+    assert_error(raw_post(w, "/payment-runs", w.h("M1"), "{not json"), 422, "Invalid request body")
 
 
 # ================================================================ invariants (section 2)

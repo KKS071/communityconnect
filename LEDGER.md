@@ -1564,3 +1564,19 @@ checks: `git apply --check` on AGENT-38 and AGENT-39: passed. Each pinned versio
 evidence: CS 690 Final Project Milestone handout 7 (lockfiles; a fresh clone must run); `docs/plans/backend-plan.md` task 1; Entry 81 FM-7-2; the Rust/libcst finding recorded at the start of the final milestone (no x86_64 macOS wheel for libcst).
 
 risk: The pins have not been installed from scratch; the fresh-clone check (Phase 8) is the first real test of them. They are exact versions from an Intel Mac with Python 3.12, so another platform could lack a wheel for one of them. README still says nothing about `requirements-mutation.txt` or Rust; that belongs in the Phase 8 README change, done by a human. The lock-order exception means `final-tests-locked` will be tagged after a commit that touches the build; `git diff final-tests-locked HEAD -- tests/api tests/acceptance` is unaffected, because this commit changes no test.
+
+### Entry 90 — FINAL-07 Review Change 1: No Accidental 404 Passes in `tests/api/` (Deliverable 4b)
+
+artifact: `tests/api/test_contract_errors_api.py` and `tests/api/test_spec_layer_api.py`: a positive check added, after the 404 assertions, to `test_payment_runs_404_not_a_manager_api`, `test_manual_payment_404_bad_ids_api`, `test_manual_payment_404_not_a_manager_of_community_api`, `test_manual_payment_404_unit_not_in_community_api`, `test_malformed_json_from_non_member_is_404_api` and `test_malformed_json_from_wrong_role_is_404_api`; a comment on `test_payment_runs_404_demo_mode_off_api`. From `agent-patches/AGENT-40-FINAL-review-no-accidental-404-passes.patch`. `prompts/100-FINAL-07-review-1-No-Accidental-404-Passes.md` and this entry are from `agent-patches/AGENT-42-FINAL-ledger-and-prompt-review-1.patch`. Branch `feat/final-milestone`, based on `fe5c783`. Commit: the commit on that branch that adds this entry. This is review change 1 of handout 4b; its SHA goes in FINAL.md.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026. The `test-writer` subagent wrote the patch; the main agent reviewed it and applied it.
+
+prompts: Prepare Kundan's review changes as patches; apply AGENT-40 and commit (`prompts/100-FINAL-07-review-1-No-Accidental-404-Passes.md`, section 1).
+
+review: The problem was found in the FINAL-07 review: seven 404 cases on the two new routes would pass before the build only because the routes did not exist, which handout 4b does not allow. Gustavo Abreu told the agent to apply AGENT-40 unchanged. Kundan Singh's (test lead) decision on this change has not been reported to the agent; if he changes or rejects it, that is a later hand edit with its own entry. Agent-side: no existing assertion or expected value changed; each new expected value cites §4–§5 or S-6 D16, D18, D25, D27, D36 or D37.
+
+checks: `git apply --check` on AGENT-40 and AGENT-42: passed. `python3 -m py_compile` on every `tests/api/*.py`: passed. pytest was not run (`pytest tests/api` is not in the allow list). Predicted from the docs: the six changed tests now fail before the build on the positive check (404 "Not found" instead of 200, 201 or 422), and pass after tasks 6 and 7 only if the 404 came from the role, id or unit check.
+
+evidence: CS 690 Final Project Milestone handout 4b ("make sure each test fails because the endpoint is missing, not because of a mistake in the test"; at least two review changes with SHAs); `docs/backend-design.md` §4, §5; `docs/design/S-6.md` D16, D18, D25, D27, D36, D37; Entry 87.
+
+risk: The positive checks in the payment-run test depend on CD-1 option A (any manager may run); they are marked `CD-001 pending`. The manual-payment checks always use Mountain Ridge, so no 404 test exercises a same-community control in Pine Hollow or Elm Court. Six open questions from the review (`today: null`, an empty body, the `today` format, GET with demo mode on, 422 while the lock is held, the "Dues are not set" case) still need Kundan's answers before the lock.

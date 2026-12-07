@@ -13,7 +13,7 @@ import pytest
 from tests.api.conftest import (
     DECLINED_TOKEN, MONTH, RUN_DAY, CrashAfterCharge, GatedProcessor, assert_error, history,
     install_processor, lenient_client, manual, manual_path, missing_id, payments_path, raw_post,
-    requests_path, run, run_in_progress, schedule, schedules_path, unknown_user_headers,
+    requests_path, run, run_in_progress, run_ok, schedule, schedules_path, unknown_user_headers,
     without_id, expected_payment,
 )
 
@@ -358,6 +358,9 @@ def test_get_payments_404_before_invalid_month_api(api_world):
 
 # S-6 D36 "Demo only": with DEMO_MODE off the path is an unknown path (S-1 D21)
 # CD-001 pending: CD-1
+# FINAL-07 review: this test passes before the build, and that is correct, not an accident: with
+# DEMO_MODE off the route must not exist (D36), so a 404 from an unknown path is the contract.
+# The positive control for the route is in the api_world tests below (demo mode on).
 @pytest.mark.parametrize("method", ["POST", "GET"])
 def test_payment_runs_404_demo_mode_off_api(api_world_demo_off, method):
     w = api_world_demo_off
@@ -377,6 +380,12 @@ def test_payment_runs_404_not_a_manager_api(api_world, user):
     assert_error(run(w, RUN_DAY, user), 404, "Not found")
     assert history(w) == []
     assert w.fake.calls == []
+
+    # Positive control (FINAL-07 review), after the 404 checks: the route exists and the same
+    # request from a manager runs. R1's day-5 debit schedule, created 2026-11-20, is due on
+    # 2026-12-05 (S-6 D18, D25) and is charged once (D36 step 5, D16; backend-design section 4).
+    assert run_ok(w, RUN_DAY, "M1") == {"charged": 1, "failed": 0, "skipped": 0}
+    assert without_id(history(w)) == [expected_payment(w, status="Paid")]
 
 
 # S-6 D36 step 3, S-1 D15: the body must be a JSON object
@@ -454,6 +463,13 @@ def test_manual_payment_404_bad_ids_api(api_world, which, bad):
     resp = w.post(f"/communities/{cid}/units/{uid}/manual-payments", "M1",
                   json={"billing_month": MONTH})
     assert_error(resp, 404, "Not found")
+    assert history(w, user="M1") == []
+
+    # Positive control (FINAL-07 review), after the 404 checks: the same caller and body with
+    # valid ids get 201 PaymentOut (S-6 D37 success, D27; backend-design section 4).
+    ok = manual(w, "MR-12", MONTH, user="M1")
+    assert ok.status_code == 201, ok.text
+    assert without_id([ok.json()]) == [expected_payment(w, method="manual")]
 
 
 # S-6 D37 step 3: only a manager of community_id (residents, board, admins, non-members, a
@@ -464,6 +480,12 @@ def test_manual_payment_404_not_a_manager_of_community_api(api_world, user):
     assert_error(manual(w, "MR-12", MONTH, user=user), 404, "Not found")
     assert history(w, user="M1") == []
 
+    # Positive control (FINAL-07 review), after the 404 checks: the same request from M1, a
+    # manager of Mountain Ridge, gets 201 PaymentOut (S-6 D37 success; backend-design section 4).
+    ok = manual(w, "MR-12", MONTH, user="M1")
+    assert ok.status_code == 201, ok.text
+    assert without_id([ok.json()]) == [expected_payment(w, method="manual")]
+
 
 # S-6 D37 step 4: the unit must belong to community_id
 @pytest.mark.parametrize("community, unit", [("MR", "PH-3"), ("PH", "MR-12"), ("MR", "EC-5")])
@@ -472,6 +494,14 @@ def test_manual_payment_404_unit_not_in_community_api(api_world, community, unit
     resp = w.post(manual_path(w, community, unit), "M1", json={"billing_month": MONTH})
     assert_error(resp, 404, "Not found")
     assert history(w, user="M1", community="MR") == []
+    assert history(w, user="M1", community="PH") == []
+
+    # Positive control (FINAL-07 review), after the 404 checks: the same caller and body on a
+    # unit of Mountain Ridge get 201 PaymentOut (S-6 D37 success; backend-design section 4), and
+    # nothing is recorded in Pine Hollow.
+    ok = w.post(manual_path(w, "MR", "MR-12"), "M1", json={"billing_month": MONTH})
+    assert ok.status_code == 201, ok.text
+    assert without_id([ok.json()]) == [expected_payment(w, method="manual")]
     assert history(w, user="M1", community="PH") == []
 
 
