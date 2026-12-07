@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="560" viewBox="0 0 980 560" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <title>CommunityConnect architecture (final milestone)</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="560" fill="#ffffff"/>
+  <text x="20" y="30" font-size="18" font-weight="bold">CommunityConnect: system parts (final milestone)</text>
+  <text x="20" y="50" fill="#555">Solid boxes exist today; dashed boxes are planned in docs/plans/backend-plan.md (Phase 5 and 6).</text>
+
+  <!-- Browser / page -->
+  <rect x="20" y="80" width="250" height="170" rx="8" fill="#eef4ff" stroke="#3a6fd8" stroke-dasharray="6 4"/>
+  <text x="35" y="104" font-weight="bold">Browser: React page (planned)</text>
+  <text x="35" y="126">web/ built by Vite, served at /app/</text>
+  <text x="35" y="146">User selector sets X-User-Id</text>
+  <text x="35" y="166">web/src/api/data.js</text>
+  <text x="35" y="184" fill="#555">(the only data module)</text>
+  <text x="35" y="208">S-1 requests; S-6 schedule,</text>
+  <text x="35" y="226">payments, manager actions</text>
+
+  <!-- Vite dev proxy -->
+  <rect x="20" y="290" width="250" height="60" rx="8" fill="#f7f7f7" stroke="#888" stroke-dasharray="6 4"/>
+  <text x="35" y="314" font-weight="bold">Vite dev server (dev only)</text>
+  <text x="35" y="334">proxies API paths to :8000</text>
+
+  <!-- FastAPI -->
+  <rect x="340" y="80" width="300" height="300" rx="8" fill="#eefaf0" stroke="#2e8b57"/>
+  <text x="355" y="104" font-weight="bold">FastAPI app (app/main.py, uvicorn :8000)</text>
+  <text x="355" y="130">auth.py: X-User-Id → 401</text>
+  <text x="355" y="150">access.py: roles, 404 for hidden</text>
+  <text x="355" y="170" fill="#2e8b57">models.py: typed bodies (planned)</text>
+  <text x="355" y="196">Routes: requests, payment-schedules,</text>
+  <text x="355" y="214">payments list</text>
+  <text x="355" y="234" fill="#2e8b57">+ POST /payment-runs (demo, planned)</text>
+  <text x="355" y="252" fill="#2e8b57">+ manual-payments (planned)</text>
+  <text x="355" y="278">payments.py: run_due_payments,</text>
+  <text x="355" y="296">record_manual_payment</text>
+  <text x="355" y="322">db.py: SQL, unit-row locks</text>
+  <text x="355" y="342">seed.py: communities, users, dues</text>
+  <text x="355" y="362">settings.py, clock.py</text>
+
+  <!-- Processor -->
+  <rect x="700" y="80" width="260" height="110" rx="8" fill="#fff6e8" stroke="#d08a00"/>
+  <text x="715" y="104" font-weight="bold">Payment processor (processor.py)</text>
+  <text x="715" y="128">FakeProcessor (tests, demo)</text>
+  <text x="715" y="148">StripeTestProcessor: placeholder,</text>
+  <text x="715" y="166">always ProcessorUnavailable</text>
+  <text x="715" y="184" fill="#555">No real payments (CLAUDE.md)</text>
+
+  <!-- PostgreSQL -->
+  <rect x="700" y="240" width="260" height="140" rx="8" fill="#f3eefc" stroke="#6a4fb3"/>
+  <text x="715" y="264" font-weight="bold">PostgreSQL 16 (Docker Compose)</text>
+  <text x="715" y="288">db communityconnect (app data)</text>
+  <text x="715" y="308">volume pgdata: survives restarts</text>
+  <text x="715" y="332">db communityconnect_test</text>
+  <text x="715" y="352">one new schema per test,</text>
+  <text x="715" y="370">dropped afterwards</text>
+
+  <!-- Tests -->
+  <rect x="340" y="430" width="300" height="100" rx="8" fill="#f7f7f7" stroke="#888"/>
+  <text x="355" y="454" font-weight="bold">Tests (pytest)</text>
+  <text x="355" y="476">TestClient(create_app()) in-process</text>
+  <text x="355" y="496">tests/acceptance (locked), tests/api</text>
+  <text x="355" y="516">(planned, locked), regression, properties</text>
+
+  <!-- Demo loader -->
+  <rect x="20" y="430" width="250" height="100" rx="8" fill="#f7f7f7" stroke="#888" stroke-dasharray="6 4"/>
+  <text x="35" y="454" font-weight="bold">Demo data loader (planned)</text>
+  <text x="35" y="476">scripts/load_demo_data.py</text>
+  <text x="35" y="496">uses app/seed.py and the API</text>
+  <text x="35" y="516">no SQL of its own</text>
+
+  <!-- Arrows -->
+  <line x1="270" y1="150" x2="338" y2="150" stroke="#333" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="274" y="140" font-size="11">HTTP JSON</text>
+  <line x1="145" y1="250" x2="145" y2="288" stroke="#888" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+  <line x1="270" y1="320" x2="338" y2="300" stroke="#888" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+  <line x1="640" y1="135" x2="698" y2="135" stroke="#333" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="644" y="126" font-size="11">charge(key)</text>
+  <line x1="640" y1="310" x2="698" y2="310" stroke="#333" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="644" y="300" font-size="11">psycopg SQL</text>
+  <line x1="490" y1="430" x2="490" y2="382" stroke="#333" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="640" y1="480" x2="760" y2="382" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <text x="680" y="455" font-size="11">test database</text>
+  <line x1="270" y1="480" x2="338" y2="360" stroke="#888" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+</svg>

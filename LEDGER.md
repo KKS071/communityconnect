@@ -1468,3 +1468,19 @@ checks: `git apply --check` on AGENT-29: passed. No tests were run: the change a
 evidence: CS 690 Final Project Milestone handout 2a, 2b and 2c; S-1 §4–§6, D1–D21 and FA-1 to FA-4; S-6 §4–§6, D7–D38; stories S-1 (AC-1 to AC-6) and S-6 (AC-18 to AC-22).
 
 risk: The file:line references are valid only at `4faeefc` and will drift as Phase 5 tasks change `app/main.py`; FINAL.md's invariant table must re-check them at v1.0. INV-15 and INV-17 have no enforcement yet. Each INV still needs a test that tries to break it (handout 2c), which Phase 3 must add. The team has not reviewed the invariant list, so a rule could be missing or worded differently from what the team intends.
+
+### Entry 84 — Architecture Overview, Diagram and ADRs (Deliverable 3)
+
+artifact: `docs/architecture.md`, `docs/architecture.svg`, and `docs/adr/0001-postgresql-without-orm.md`, `0002-hidden-records-return-404.md`, `0003-claim-before-charge-idempotent-payments.md`, `0004-typed-request-models-in-ordered-dependency.md`, `0005-react-vite-page-served-by-fastapi.md`, `0006-payment-run-and-manual-payment-over-api.md` (all new), applied from `agent-patches/AGENT-30-FINAL-architecture-and-adrs.patch`; `prompts/94-FINAL-04-Architecture-and-ADRs.md`; this entry. Branch `feat/final-milestone`, based on `2883916`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026, main agent; no subagent. The documents, the SVG diagram, the prompt file and this entry were drafted by the main agent and applied from `agent-patches/AGENT-30-FINAL-architecture-and-adrs.patch`.
+
+prompts: Use the suggested quality attributes, and record that Sandeep decided the ADRs (`prompts/94-FINAL-04-Architecture-and-ADRs.md`, section 2).
+
+review: Gustavo Abreu chose the quality attributes (data integrity, privacy and isolation, reproducibility) from the agent's suggestion and stated that Sandeep Garg decided the ADRs. Sandeep Garg has not reviewed these drafts. The ADRs record his decision "as stated by Gustavo Abreu", so his review is still needed in the final pull request, as is the rest of the team's review. The agent rejected installing `@mermaid-js/mermaid-cli` to export the diagram, because it is an unapproved new tool. It wrote the SVG by hand instead and checked that it is valid XML with Python's `xml.etree`. The ADRs for past decisions (0001 to 0003) describe decisions already in the design docs and code. The agent did not change those decisions, only recorded options and consequences.
+
+checks: SVG checked as valid XML; all six ADRs checked to contain a "Decided by" line; `git apply --check` on AGENT-30 passed. No tests were run: the change adds documentation only.
+
+evidence: CS 690 Final Project Milestone handout 3a and 3b; S-1 D1, D3, D6, D7, D12, D15, D18, D21 and FA-1; S-6 D4, D10, D26, D31, D32, D35 to D38 and FA-2; `docs/backend-design.md` INV-1 to INV-17; evidence IDs E-5, E-9 and E-20.
+
+risk: Sandeep Garg has not confirmed that he made these decisions or that the option tables match his reasoning. The attribution comes from Gustavo Abreu's statement only. The SVG was written by hand, not rendered from the Mermaid source, so the two can drift apart. The diagram shows planned parts (the page, the typed models, the new endpoints, the demo loader) that do not exist yet. The Node version requirement for Vite stated in ADR 0005 (20.19+ or 22.12+) was not checked against the current Vite release.
