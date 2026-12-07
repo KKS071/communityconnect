@@ -1452,3 +1452,19 @@ checks: `git apply --check` on AGENT-26: passed (`docs/design/S-1.md`, `docs/des
 evidence: CS 690 Final Project Milestone handout 4e (change the design doc first), 2a to 2c and 5; S-1 D6, D7, D13, D15, D17 and D21; S-6 D10, D13, D19, D27, D28, D32 and settled OQ2, OQ4 and OQ5; stories S-1 (AC-1 to AC-6) and S-6 (AC-18 to AC-22); FINAL-01 gates G-1 to G-6 (`.agentic-sdlc/artifacts/01-requirements.md`).
 
 risk: D36 lets any community's manager start a run that charges every community, accepted only in demo mode and not reviewed by the team. The advisory lock in D32 covers only runs started through D36, not direct calls to `run_due_payments`. A fake processor configured by D38 loses its stored results on a server restart, so a restarted demo server cannot replay earlier fake charges by key. The plan's step counts and the Node and Vite version requirements (Node 22.12 or later assumed) were not checked against current releases. G-3 and G-5 are still undecided, so the build phases cannot start. This entry and patch assume Entry 81 (FINAL-01) is committed first.
+
+### Entry 83 — Backend Design Document (Deliverable 2)
+
+artifact: `docs/backend-design.md` (new: data model, INV-1 to INV-17, error shape, API contract, check order, runtime settings, spec layer), applied from `agent-patches/AGENT-29-FINAL-backend-design.patch`; `prompts/93-FINAL-03-Backend-Design.md`; this entry. Branch `feat/final-milestone`, based on `4faeefc`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026, main agent; no subagent. The document, the prompt file and this entry were drafted by the main agent and applied from `agent-patches/AGENT-29-FINAL-backend-design.patch`.
+
+prompts: Continue with the approved plan after the branches were created, and work on one branch with a single final pull request (`prompts/93-FINAL-03-Backend-Design.md`, section 1); the agent's Phase 1 instructions to itself (section 2).
+
+review: Not yet reviewed by a team member. Gustavo Abreu chose to commit finished work to the single branch `feat/final-milestone` and to review everything in one final pull request, so this entry's review must be completed there. Agent-side checks while drafting: each enforcement point was located with `grep -n` in `app/main.py`, `app/access.py`, `app/db.py` and `app/payments.py` at `4faeefc`. Two invariants (INV-15 run lock, INV-17 manual-payment authorization) are marked planned because no code enforces them yet, rather than citing code that does not exist. The contract's new routes copy S-6 D36 and D37 word for word, so the four open team choices from FINAL-02 carry over unchanged.
+
+checks: `git apply --check` on AGENT-29: passed. No tests were run: the change adds one design document and touches no code or test.
+
+evidence: CS 690 Final Project Milestone handout 2a, 2b and 2c; S-1 §4–§6, D1–D21 and FA-1 to FA-4; S-6 §4–§6, D7–D38; stories S-1 (AC-1 to AC-6) and S-6 (AC-18 to AC-22).
+
+risk: The file:line references are valid only at `4faeefc` and will drift as Phase 5 tasks change `app/main.py`; FINAL.md's invariant table must re-check them at v1.0. INV-15 and INV-17 have no enforcement yet. Each INV still needs a test that tries to break it (handout 2c), which Phase 3 must add. The team has not reviewed the invariant list, so a rule could be missing or worded differently from what the team intends.

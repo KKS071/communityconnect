@@ -1,0 +1,174 @@
+# CommunityConnect backend design (final milestone)
+
+**Status:** draft prepared by Claude Code (AGENT-29) for team review. It takes effect when the team
+merges it, and it must be merged before any build commit (handout 2, SEQ-1). The architecture lead
+(Sandeep Garg) owns it.
+
+**Sources:**
+- `docs/design/S-1.md` and `docs/design/S-6.md`, including the final milestone amendments FA-1 to
+  FA-4 (commit `4faeefc`).
+- The schema in `app/db.py`.
+
+**Rule for changes:** this file is the API contract. The agent changes the contract only after the
+team has changed this file (and the story design doc) first, then the test, then the code, each in
+its own commit (handout 4e).
+
+"Enforced at" names where each rule is enforced **today** (file:line at `4faeefc`) or the Phase 5
+**build task** that will add it. `docs/plans/backend-plan.md` numbers those tasks.
+
+## 1. Data model
+
+PostgreSQL 16 (S-1 D12), schema `DATABASE_SCHEMA`. Tables are created by `app/db.py::init_db()`.
+All ids are `BIGINT GENERATED ALWAYS AS IDENTITY`, and every `created_at` is TEXT in UTC
+`YYYY-MM-DDTHH:MM:SSZ` (S-1 D5).
+
+| Table | Field | Type | Required | Unique / key | Constraint and meaning |
+|---|---|---|---|---|---|
+| communities | id | BIGINT | yes | PK | |
+| | name | TEXT | yes | UNIQUE | 1–100 characters |
+| | dues_amount_cents | BIGINT | no | | > 0. Null until `seed.set_dues` (S-6 D14, D30) |
+| units | id | BIGINT | yes | PK | |
+| | community_id | BIGINT | yes | UNIQUE with label | FK communities |
+| | label | TEXT | yes | UNIQUE (community_id, label) | 1–20 characters |
+| users | id | BIGINT | yes | PK | No other columns; identity comes from `X-User-Id` (S-1 D1) |
+| memberships | user_id | BIGINT | yes | PK (user_id, community_id) | FK users |
+| | community_id | BIGINT | yes | PK | FK communities |
+| | role | TEXT | yes | | `resident`, `board_member`, `manager` or `admin` |
+| | unit_id | BIGINT | no | | FK units. Required for `resident` and in the same community (checked in `app/seed.py`, S-1 D17) |
+| requests | id | BIGINT | yes | PK | |
+| | community_id | BIGINT | yes | | FK communities |
+| | unit_id | BIGINT | yes | | FK units. Taken from the caller's membership (S-1 D20) |
+| | submitted_by | BIGINT | yes | | FK users |
+| | category | TEXT | yes | | One of `settings.REQUEST_CATEGORIES` (checked in the API) |
+| | description | TEXT | yes | | `char_length >= 1`. Stored trimmed, at most `MAX_DESCRIPTION_CHARS` (API) |
+| | status | TEXT | yes | | `Open`, `In progress` or `Resolved` |
+| | created_at | TEXT | yes | | UTC |
+| schedules | id | BIGINT | yes | PK | |
+| | unit_id | BIGINT | yes | UNIQUE | FK units. One schedule per unit (S-6 D11) |
+| | method | TEXT | yes | | `ach`, `debit` or `credit` |
+| | day_of_month | INTEGER | yes | | 1–28 |
+| | token | TEXT | yes | | `char_length(btrim(token)) > 0`. Never returned by the API |
+| | active | BOOLEAN | yes | | Default `true` |
+| | created_at | TEXT | yes | | UTC |
+| payments | id | BIGINT | yes | PK | |
+| | unit_id | BIGINT | yes | partial UNIQUE (unit_id, billing_month) WHERE status = 'Paid' | FK units |
+| | billing_month | TEXT | yes | | `^[0-9]{4}-(0[1-9]\|1[0-2])$` |
+| | amount_cents | BIGINT | yes | | > 0. Dues when created (S-6 D30) |
+| | method | TEXT | yes | | `ach`, `debit`, `credit` or `manual` |
+| | status | TEXT | yes | | `Pending`, `Paid` or `Failed` |
+| | attempt | INTEGER | yes | | >= 1 |
+| | idempotency_key | TEXT | yes | UNIQUE | `{unit}:{month}:{attempt}` or `{unit}:{month}:manual` |
+| | processor_id | TEXT | no | | Null while `Pending` and for manual payments |
+| | created_at | TEXT | yes | | UTC |
+| | failed_on | TEXT | no | | `YYYY-MM-DD` when the attempt became `Failed` (S-6 D35) |
+
+## 2. Invariants
+
+None of these rules is enforced only in the page. The page shows what the API returns (S-1 FA-1).
+
+| ID | Rule | Source | Enforced at |
+|---|---|---|---|
+| INV-1 | A resident's request list and request detail contain only requests they submitted, in a community where they are a resident | S-1 R1, D2 | Query `submitted_by = %s` (`app/main.py:120`); detail check (`app/main.py:133-135`); `access.require_resident` (`app/access.py:19-23`) |
+| INV-2 | A record the caller may not see returns exactly what a missing record returns: `404 {"detail": "Not found"}` | S-1 R2, D3, D21; S-6 D7, D8 | `access.NotFound` and its handler (`app/main.py:75-77`); `_parse_id` (`app/main.py:27-31`); the `_http_error` 404 mapping (`app/main.py:79-84`) |
+| INV-3 | Only a caller with the `resident` role in the community creates or reads a request or a schedule | S-1 R3, D10; S-6 D7 | `access.require_resident` (`app/main.py:95, 118, 144, 178`). Becomes a dependency in task 3 |
+| INV-4 | A request's category is exactly one of REQUEST_CATEGORIES, and its trimmed description has 1 to MAX_DESCRIPTION_CHARS characters | S-1 §5, D4, D9 | API checks (`app/main.py:100-106`), which move to `RequestIn` in task 2; DB CHECK `char_length(description) >= 1` |
+| INV-5 | A new request is `Open`, and a rejected POST adds no request | S-1 R4, R5 | INSERT literal `'Open'` (`app/main.py:109`); all checks run before the INSERT; DB CHECK on status |
+| INV-6 | A unit has at most one schedule | S-6 §5, D11 | `schedules.unit_id UNIQUE` (`app/db.py:46`); the 409 check (`app/main.py:160-165`) |
+| INV-7 | A schedule's method is `ach`, `debit` or `credit`, its day is 1 to 28, and its token is not blank | S-6 D1, D21 | API checks (`app/main.py:150-158`), which move to `ScheduleIn` in task 2; DB CHECKs (`app/db.py:47-49`) |
+| INV-8 | The payment token never appears in an API response | S-6 §5 | `_schedule_out` (`app/main.py:60-68`), which becomes the `ScheduleOut` response model in task 2 |
+| INV-9 | A unit has at most one `Paid` payment per billing month | S-6 R1 | Partial unique index `payments_one_paid_per_unit_month` (`app/db.py:65-66`); unit-row lock and re-check in `db.claim_pending_payment` (`app/db.py:144-186`) and `db.create_manual_payment` (`app/db.py:256-`) |
+| INV-10 | No two payments share an idempotency key, and each processor call uses its own payment's key | S-6 R2, D4 | `idempotency_key UNIQUE` (`app/db.py:61`); `payments._charge_pending` (`app/payments.py:32-54`) |
+| INV-11 | A run creates no payment for a unit and month that is already `Paid` | S-6 R3, D25 | `has_paid_payment` check (`app/payments.py:93`) and the re-check under lock in `claim_pending_payment` |
+| INV-12 | A manual payment is refused while the month has a `Pending` payment, or is already `Paid` | S-6 D27, OQ5 | `db.create_manual_payment` under the unit lock; `PaymentPending` / `AlreadyPaid` (`app/payments.py:135-137`); 409 mapping in task 7 |
+| INV-13 | A completed (`Paid` or `Failed`) payment is never overwritten | S-6 D35 (AGENT-03 F-11) | `finish_payment ... WHERE status = 'Pending'` (`app/db.py:219`); the run stops on a conflicting result (`app/payments.py:52`) |
+| INV-14 | amount_cents > 0, and billing_month is `YYYY-MM` with month 01 to 12 | S-6 §5, D9 | DB CHECKs (`app/db.py:56-57`); `record_manual_payment` (`app/payments.py:130`); `ManualPaymentIn` in task 2 |
+| INV-15 | At most one payment run started through the API runs at a time | S-6 D32 (FA-2) | PostgreSQL advisory try-lock in `db.payment_run_lock()`, added in task 6. Planned |
+| INV-16 | Payments are listed only to the unit's own resident, or to a manager of that community (all its units); everyone else gets 404 | S-6 D8, D23, OQ4 | `access.require_payment_viewer` (`app/access.py:27-43`); unit filter (`app/main.py:201-203`) |
+| INV-17 | Only a manager of the community records a manual payment, and only for a unit of that community | S-6 D37 (FA-2) | `access.require_manager` and `require_unit_in_community`, added in task 5. Planned |
+
+Each INV gets at least one test that tries to break it (handout 2c). FINAL.md lists those tests
+in its invariant table.
+
+## 3. Error shape
+
+Every error, from every endpoint, has the same body:
+
+```json
+{"detail": "<message>"}
+```
+
+This includes 401, 404 for unknown paths and hidden records, 405 `"Method Not Allowed"`, 409, 422
+(including framework validation errors) and 500 `"Internal server error"`. Messages are exact and
+case-sensitive. No error response sets a `Location` header (S-1 D21).
+
+## 4. API contract
+
+Every endpoint reads the caller from exactly one `X-User-Id` header (S-1 D1, D14). Path ids must
+match `^[1-9][0-9]*$` and be at most 9223372036854775807; anything else is `404 "Not found"`.
+
+| Method and path | Request body | Success | Errors (status, message, when) | ACs |
+|---|---|---|---|---|
+| `POST /communities/{community_id}/requests` | `{"category": str, "description": str}` | `201 RequestOut` | 401 "Unknown user": missing, invalid or unknown caller. 404 "Not found": bad id, or caller not a resident there. 422 "Invalid request body": not a JSON object, or a missing or non-string field. 422 "Description is required": blank after trimming. 422 "Description is too long": over MAX_DESCRIPTION_CHARS. 422 "Unknown category": not in REQUEST_CATEGORIES | AC-1, AC-2 |
+| `GET /communities/{community_id}/requests` | — | `200 list[RequestOut]`, newest first | 401; 404 (not a resident there) | AC-1, AC-3, AC-5 |
+| `GET /requests/{request_id}` | — | `200 RequestOut` | 401; 404 (missing, another community, or a neighbor's request) | AC-4, AC-6 |
+| `POST /communities/{community_id}/payment-schedules` | `{"method": str, "day_of_month": int, "token": str}` | `201 ScheduleOut` | 401; 404 (not a resident). 422 "Invalid request body": shape or type. 422 "Unknown method". 422 "Day must be 1 to 28". 422 "Token is required". 409 "Schedule already exists" | AC-18 |
+| `GET /communities/{community_id}/payment-schedules/mine` | — | `200 ScheduleOut` | 401; 404 (not a resident, or no schedule) | AC-18 |
+| `GET /communities/{community_id}/payments?month=YYYY-MM` | — | `200 list[PaymentOut]`, ordered by unit_id, attempt, id | 401; 404 (not the unit's resident and not a manager there; includes board members and admins, OQ4); 422 "Invalid month" | AC-19 to AC-22 |
+| `POST /payment-runs` (only when DEMO_MODE is on) | `{"today": str}`, `today` optional | `200 RunResultOut` | 401. 404 "Not found": demo mode off, or caller is not a manager in any community. 422 "Invalid request body". 422 "Invalid date". 409 "Payment run already in progress". 500 "Internal server error": the run stopped (S-6 D31) | AC-19, AC-20, AC-22 |
+| `POST /communities/{community_id}/units/{unit_id}/manual-payments` | `{"billing_month": str}` | `201 PaymentOut` | 401. 404: bad ids, caller not a manager of the community, or unit not in the community. 422 "Invalid request body". 422 "Invalid billing month". 409 "Payment already recorded". 409 "Scheduled payment is pending" (OQ5). 409 "Dues are not set" | AC-21 |
+| Any other path or method | — | — | 404 "Not found" (unknown path); 405 "Method Not Allowed" | — |
+
+**Response models:**
+- `RequestOut` = `{id, community_id, unit_id, category, description, status, created_at}`
+- `ScheduleOut` = `{id, unit_id, method, day_of_month, active}` (no `token`)
+- `PaymentOut` = `{id, unit_id, billing_month, amount_cents, method, status, attempt, created_at}`
+- `RunResultOut` = `{charged, failed, skipped}`
+
+**Page calls:** the page (`web/src/api/data.js`) uses only the eight routes above, through
+`/app/` in production and the Vite dev proxy in development. It needs no other route. The user
+selector sends `X-User-Id`.
+
+## 5. Check order
+
+Every route checks in this order, and the first failure is returned (S-1 D6, S-6 D22, D36, D37):
+
+1. Caller: 401.
+2. Path ids: 404.
+3. Role and membership, including unit-in-community: 404.
+4. Body shape and types: 422 "Invalid request body".
+5. Value rules, in field order: 422 with the specific message.
+6. State: 409.
+7. Success.
+
+FastAPI parses a declared body parameter before it runs dependencies (`fastapi/routing.py:472`
+vs `:529`, FastAPI 0.165.2). So **bodies are validated inside a dependency that depends on the
+membership dependency** (task 3), not as a plain body parameter. Content-Type is not checked
+(S-1 D15).
+
+## 6. Runtime settings
+
+Read in `app/settings.py`. `.env.example` lists every setting with a placeholder.
+
+| Setting | Environment variable | Default | Purpose |
+|---|---|---|---|
+| DATABASE_URL | `COMMUNITYCONNECT_DATABASE_URL` | `postgresql://postgres:postgres@localhost:5432/communityconnect` | App database (S-1 D16) |
+| DATABASE_SCHEMA | `COMMUNITYCONNECT_DB_SCHEMA` | `public` | Schema |
+| (tests) | `COMMUNITYCONNECT_TEST_DATABASE_URL` | `…/communityconnect_test` | Test database (S-1 D18) |
+| PROCESSOR | `COMMUNITYCONNECT_PROCESSOR` | `stripe_test` | `stripe_test` or `fake` (S-6 D38) |
+| FAKE_DECLINED_TOKENS | `COMMUNITYCONNECT_FAKE_DECLINED_TOKENS` | `pm_card_chargeDeclined` | Tokens the fake processor declines |
+| DEMO_MODE | `COMMUNITYCONNECT_DEMO_MODE` | off | Turns on `POST /payment-runs` and `today` |
+| (compose) | `COMMUNITYCONNECT_DB_PORT` | `5432` | Host port for the Docker database (task 11) |
+| (unused) | `STRIPE_TEST_KEY` | placeholder | Named in S-6 D20; the Stripe processor is not built |
+
+REQUEST_CATEGORIES, MAX_DESCRIPTION_CHARS, RETRY_DELAY_DAYS and MAX_PAYMENT_ATTEMPTS stay named
+settings in `app/settings.py` (S-1 D8, S-6 D15). They are never hard-coded elsewhere.
+
+## 7. Spec layer
+
+- **Typed models:** `app/models.py` (task 2) holds the request models `RequestIn`, `ScheduleIn`,
+  `ManualPaymentIn` and `PaymentRunIn`, and the response models above.
+- **Request models:** strict types and `extra = ignore`. Value rules raise the exact §4 messages
+  in field order, and any other validation error becomes "Invalid request body".
+- **Response models:** they make INV-8 structural, because `ScheduleOut` has no `token` field.
+- **OpenAPI:** the models are published in the OpenAPI document. `docs/openapi.json` is exported
+  after the last contract change (handout 2b).
