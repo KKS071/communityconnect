@@ -1596,3 +1596,19 @@ checks: `git apply --check` on AGENT-41 (on top of `11372b9`) and AGENT-43: pass
 evidence: CS 690 Final Project Milestone handout 4b (each test fails because the endpoint is missing; at least two review changes with SHAs); `docs/design/S-6.md` D32, D36 step 4; Entries 87 and 90.
 
 risk: The fast-failure path and the join check have never run, so their timing on a slow machine is unverified; a slow first request could still reach the 10 s deadline. Python cannot kill a thread: a run that hangs outside the gate fails the test, but its daemon thread may outlive the test and the schema teardown. The 409 test still depends on CD-1 option A and is marked `CD-001 pending`.
+
+### Entry 92 — API Tests Red Run, Before the Lock (Deliverable 4b)
+
+artifact: `evidence/final/api-red.txt` (new; raw output of `python -m pytest tests/api -v` at `3ce3ae3`, 3,063 lines, sha256 `6c048e6ede8e676523dd904d3acd7d4be4f39cfbc5fcaed8bf7a6fb950df94e3`). `prompts/102-FINAL-07-Red-Run.md` and this entry are from `agent-patches/AGENT-45-FINAL-ledger-and-prompt-red-run.patch` (AGENT-44, a combined red-run-and-lock draft, was not used). Branch `feat/final-milestone`, based on `3ce3ae3`. Commit: the commit on that branch that adds this entry. **This commit does not lock `tests/api/`:** the deny rule, the lock commit and the `final-tests-locked` tag come later, in their own commit and entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026, main agent; no subagent. The agent ran the red run on Gustavo Abreu's instruction ("run the red run and save api-red.txt"); the permission settings allowed the command.
+
+prompts: Run the red run and save api-red.txt; commit the red run now, lock later (`prompts/102-FINAL-07-Red-Run.md`, section 1).
+
+review: The agent checked every failure in `api-red.txt`. All 113 failures are tests of the two new routes, the typed models and OpenAPI, or INV-8 to INV-17, and each fails because the route or schema is missing: a `404 {"detail":"Not found"}` from an unknown path, or a missing OpenAPI part (`KeyError` on `requestBody`, `properties` or the new paths; model names absent from `components.schemas`). None fails on a fixture error, a timeout or a wrong expected value. The two passing new-route cases are `test_payment_runs_404_demo_mode_off_api[POST]` and `[GET]`, which are correct before and after the build (S-6 D36). Gustavo Abreu chose to commit the red run before the lock (option b) because Kundan Singh's G-3 decision and his answers to the six open review questions are not in yet. G-3 (may tests of existing behaviour pass in the red run) is not yet decided.
+
+checks: `python -m pytest tests/api -v` at `3ce3ae3`: **113 failed, 179 passed, 1 warning in 644.49 s** (292 cases). Passing: AC-1 to AC-6, AC-18's schedule test, every existing error code, Content-Type on the existing routes, INV-1 to INV-7. The warning is Starlette's deprecation of `httpx` in its `TestClient` (it suggests `httpx2`); no dependency was changed. Entry 87 predicted most of the cases would be red; the measured split is 113 red and 179 green.
+
+evidence: CS 690 Final Project Milestone handout 4b (run the tests and save `evidence/final/api-red.txt`, then the deny rule, commit, tag and push); Entries 87, 90 and 91; `docs/backend-design.md` §2–§7.
+
+risk: Until the lock commit and the pushed `final-tests-locked` tag exist, `tests/api/` can still change without a hand-edit entry, and no build task (task 2 onward) should start. If Kundan Singh's answers change any test before the lock, this red run is out of date and must be run again and saved again. If G-3 is decided "no", the 179 passing cases need a recorded justification or a change of approach. The run took almost 11 minutes because each test creates and drops its own schema.
