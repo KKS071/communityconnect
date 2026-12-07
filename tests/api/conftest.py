@@ -21,6 +21,7 @@ fixtures here build on its `world` fixture.
 """
 
 import threading
+import time
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
@@ -38,6 +39,7 @@ CREATED_AT = "2026-11-20T12:00:00Z"  # S-1 D5 format of CLOCK_NOW (S-6 D5, D24)
 GOOD_TOKEN = "pm_card_visa"        # opaque test token (S-6 D12)
 DECLINED_TOKEN = "pm_card_chargeDeclined"  # FAKE_DECLINED_TOKENS default (backend-design section 6)
 GATE_TIMEOUT_S = 10
+GATE_POLL_S = 0.05                 # run_in_progress polling interval (FINAL-07 review)
 
 # Response models, backend-design section 4.
 REQUEST_OUT_FIELDS = {"id", "community_id", "unit_id", "category", "description", "status",
@@ -238,25 +240,55 @@ def without_id(payments):
     return [{k: v for k, v in p.items() if k != "id"} for p in payments]
 
 
+def _first_run_outcome(result):
+    """The first run's response (status and body) or exception, for a failure message."""
+    if "resp" in result:
+        return f"status {result['resp'].status_code}, body {result['resp'].text!r}"
+    if "error" in result:
+        return f"exception {result['error']!r}"
+    return "no response yet"
+
+
 @contextmanager
 def run_in_progress(w, gate, today=RUN_DAY, user="M1"):
     """Start POST /payment-runs in a thread and yield while that run is blocked inside the
     processor, i.e. while it holds the run lock (S-6 D32). On exit the run is released and
-    joined; the first response is in result["resp"]."""
+    joined; the first response is in result["resp"].
+
+    FINAL-07 review: if the first request ends before it reaches the processor (for example a
+    404 because the route is not built yet), the test fails at once with that response's status
+    and body, instead of waiting GATE_TIMEOUT_S. The thread is always released and joined, and
+    a run that has not ended GATE_TIMEOUT_S after release fails the test."""
     result = {}
+    done = threading.Event()
 
     def target():
         try:
             result["resp"] = run(w, today, user)
         except BaseException as exc:  # reported by the test, never swallowed silently
             result["error"] = exc
+        finally:
+            done.set()
 
     t = threading.Thread(target=target, daemon=True)
     t.start()
+    failing = False
     try:
-        assert gate.entered.wait(GATE_TIMEOUT_S), (
-            "the first run never reached the processor", result)
+        deadline = time.monotonic() + GATE_TIMEOUT_S
+        while not gate.entered.wait(GATE_POLL_S):
+            if done.is_set() and not gate.entered.is_set():
+                pytest.fail("the first run ended before it reached the processor: "
+                            + _first_run_outcome(result), pytrace=False)
+            if time.monotonic() >= deadline:
+                pytest.fail("the first run neither reached the processor nor ended within "
+                            f"{GATE_TIMEOUT_S} s: " + _first_run_outcome(result), pytrace=False)
         yield result
+    except BaseException:
+        failing = True  # keep the first failure; do not replace it with the join check below
+        raise
     finally:
         gate.release.set()
         t.join(GATE_TIMEOUT_S)
+        if t.is_alive() and not failing:
+            pytest.fail(f"the first run did not end within {GATE_TIMEOUT_S} s after it was "
+                        "released", pytrace=False)

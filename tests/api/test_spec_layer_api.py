@@ -478,6 +478,7 @@ def test_inv15_one_api_run_at_a_time_and_lock_released_api(api_world):
         # A second manager, in another community, is refused too (S-6 D36 scope).
         assert_error(run(w, RUN_DAY, "M2"), 409, "Payment run already in progress")
         assert_error(run(w, RUN_DAY, "M1"), 409, "Payment run already in progress")
+    assert "error" not in first, first  # FINAL-07 review: report the exception, not a KeyError
     assert first["resp"].status_code == 200
     assert len(gate.calls) == 1
 

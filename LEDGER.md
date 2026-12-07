@@ -1580,3 +1580,19 @@ checks: `git apply --check` on AGENT-40 and AGENT-42: passed. `python3 -m py_com
 evidence: CS 690 Final Project Milestone handout 4b ("make sure each test fails because the endpoint is missing, not because of a mistake in the test"; at least two review changes with SHAs); `docs/backend-design.md` §4, §5; `docs/design/S-6.md` D16, D18, D25, D27, D36, D37; Entry 87.
 
 risk: The positive checks in the payment-run test depend on CD-1 option A (any manager may run); they are marked `CD-001 pending`. The manual-payment checks always use Mountain Ridge, so no 404 test exercises a same-community control in Pine Hollow or Elm Court. Six open questions from the review (`today: null`, an empty body, the `today` format, GET with demo mode on, 422 while the lock is held, the "Dues are not set" case) still need Kundan's answers before the lock.
+
+### Entry 91 — FINAL-07 Review Change 2: Run-Lock Test Fails Fast, for the Right Reason (Deliverable 4b)
+
+artifact: `tests/api/conftest.py` (`run_in_progress` polls for the gate or for the first run to end, fails at once with the first response's status and body, always releases and joins the thread; new `_first_run_outcome` and `GATE_POLL_S`) and `tests/api/test_spec_layer_api.py` (`test_inv15_one_api_run_at_a_time_and_lock_released_api` asserts `"error" not in first` before reading the response). From `agent-patches/AGENT-41-FINAL-review-run-lock-test-fails-fast.patch`. `prompts/101-FINAL-07-review-2-Run-Lock-Test-Fails-Fast.md` and this entry are from `agent-patches/AGENT-43-FINAL-ledger-and-prompt-review-2.patch`. Branch `feat/final-milestone`, based on `11372b9`. Commit: the commit on that branch that adds this entry. This is review change 2 of handout 4b; its SHA goes in FINAL.md.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026. The `test-writer` subagent wrote the patch; the main agent reviewed it and applied it.
+
+prompts: Prepare Kundan's review changes as patches; apply AGENT-41 and commit (`prompts/101-FINAL-07-review-2-Run-Lock-Test-Fails-Fast.md`, section 1).
+
+review: The problem was found in the FINAL-07 review: with `POST /payment-runs` missing, the run-lock tests waited 10 s and failed with a vague message, so the reason for the failure was not visible. Gustavo Abreu told the agent to apply AGENT-41 unchanged. Kundan Singh's (test lead) decision on this change has not been reported to the agent; if he changes or rejects it, that is a later hand edit with its own entry. Agent-side: the success path is unchanged and no expected value was added or changed.
+
+checks: `git apply --check` on AGENT-41 (on top of `11372b9`) and AGENT-43: passed. `python3 -m py_compile` on every `tests/api/*.py`: passed. pytest was not run (`pytest tests/api` is not in the allow list). Predicted from the docs: before the build, both run-lock tests fail within about 50 ms with "the first run ended before it reached the processor: status 404".
+
+evidence: CS 690 Final Project Milestone handout 4b (each test fails because the endpoint is missing; at least two review changes with SHAs); `docs/design/S-6.md` D32, D36 step 4; Entries 87 and 90.
+
+risk: The fast-failure path and the join check have never run, so their timing on a slow machine is unverified; a slow first request could still reach the 10 s deadline. Python cannot kill a thread: a run that hangs outside the gate fails the test, but its daemon thread may outlive the test and the schema teardown. The 409 test still depends on CD-1 option A and is marked `CD-001 pending`.
