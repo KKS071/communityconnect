@@ -1612,3 +1612,19 @@ checks: `python -m pytest tests/api -v` at `3ce3ae3`: **113 failed, 179 passed, 
 evidence: CS 690 Final Project Milestone handout 4b (run the tests and save `evidence/final/api-red.txt`, then the deny rule, commit, tag and push); Entries 87, 90 and 91; `docs/backend-design.md` §2–§7.
 
 risk: Until the lock commit and the pushed `final-tests-locked` tag exist, `tests/api/` can still change without a hand-edit entry, and no build task (task 2 onward) should start. If Kundan Singh's answers change any test before the lock, this red run is out of date and must be run again and saved again. If G-3 is decided "no", the 179 passing cases need a recorded justification or a change of approach. The run took almost 11 minutes because each test creates and drops its own schema.
+
+### Entry 93 — CD-001 Accepted by the Architecture Lead (Offline)
+
+artifact: `docs/decisions/CD-001-architecture-decisions-for-acceptance.md`: Status set to ACCEPTED, the acceptance table filled in (CD-1 option A, CD-2 ADRs 0001–0006 confirmed, CD-3 409, CD-4 the seven messages as written), and the signature line replaced by a statement that the acceptance was given offline and reported by Gustavo Abreu. `prompts/103-FINAL-06-CD-001-Accepted.md` and this entry. All from `agent-patches/AGENT-46-FINAL-cd-001-accepted.patch`. Branch `feat/final-milestone`, based on `d1575cf`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026, main agent; no subagent. The agent recorded a human decision; it decided nothing.
+
+prompts: "they have gotten back to me and agree with the approach offline", with the answers to the agent's follow-up questions (`prompts/103-FINAL-06-CD-001-Accepted.md`, section 1).
+
+review: Sandeep Garg (architecture lead) accepted every item of CD-001 as proposed, offline. Gustavo Abreu reported this to the agent on December 7, 2026, and chose to have the agent record it rather than have Sandeep commit it himself. The agent did not copy or imitate a signature: the file says the acceptance was given offline and reported by Gustavo Abreu. Sandeep Garg has not written in the repository; he may add his own note later. With this acceptance, the "Decided by: Sandeep Garg" lines in ADRs 0001–0006 are confirmed (CD-2), and S-6 D36 and D37, `docs/backend-design.md` §4 and the `tests/api/` tests marked `CD-001 pending` stand as written.
+
+checks: `git apply --check` on AGENT-46: passed. No tests were run: documentation only. No design doc, contract, ADR or test changed, because every item was accepted as proposed.
+
+evidence: CS 690 Final Project Milestone handout 3b (each ADR says who decided); CD-001; Entries 84 and 86.
+
+risk: The acceptance rests on Gustavo Abreu's report of an offline conversation; there is no record from Sandeep Garg himself in the repository. The `CD-001 pending` comments in `tests/api/` are now out of date but are left as they are, because the tests are about to be locked and comments do not change behaviour. CD-1 option A keeps the accepted residual risk that, in demo mode, a manager of one community can start charges in every community (ADR 0006).

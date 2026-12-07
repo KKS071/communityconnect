@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | **PROPOSED: awaiting acceptance by Sandeep Garg (architecture lead)** |
+| Status | **ACCEPTED** by Sandeep Garg (architecture lead), offline, as reported by Gustavo Abreu on 2026-12-07: every item accepted as proposed |
 | Requested by | Gustavo Abreu (project lead), 2026-12-07 |
 | Prepared by | Claude Code (Claude Opus 5.5), patch AGENT-33. The agent prepared the options; it decides nothing |
 | Affects | `docs/design/S-6.md` D32, D36–D38; `docs/backend-design.md` §4 and INV-15/INV-17; ADRs 0001–0006 |
@@ -88,12 +88,14 @@ Fill this in yourself, commit it, and add a ledger entry in your own words that 
 
 | Item | Accept as proposed | Accept with changes (write them) | Reject (reason) |
 |---|---|---|---|
-| CD-1 (critical) | [ ] A | [ ] B / C / other: | [ ] |
-| CD-2 ADRs 0001–0006 | [ ] | [ ] | [ ] |
-| CD-3 | [ ] 409 | [ ] 422 | [ ] |
-| CD-4 | [ ] | [ ] | [ ] |
+| CD-1 (critical) | [x] A | [ ] B / C / other: | [ ] |
+| CD-2 ADRs 0001–0006 | [x] | [ ] | [ ] |
+| CD-3 | [x] 409 | [ ] 422 | [ ] |
+| CD-4 | [x] | [ ] | [ ] |
 
-Signed: ______________________ (Sandeep Garg) Date: ____________
+Signed: not signed in the repository. Sandeep Garg accepted every item offline; Gustavo Abreu
+reported the acceptance to the agent and recorded it on 2026-12-07 (LEDGER Entry 93). Sandeep
+may add his own signature or a ledger note later.
 
 **After acceptance:** if anything changes, the order is S-6 D36/D37 first, then
 `docs/backend-design.md`, then the ADRs, then tests and code (AGENTS.md "API contract rule").
