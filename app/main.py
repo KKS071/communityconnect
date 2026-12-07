@@ -1,20 +1,34 @@
 """CommunityConnect API service: S-1 maintenance requests (docs/design/S-1.md) and the
-S-6 payment schedule and payment history endpoints (docs/design/S-6.md)."""
+S-6 payment schedule and payment history endpoints (docs/design/S-6.md).
 
-import json
+Spec layer (docs/backend-design.md sections 3, 5 and 7; ADR 0004): request bodies are typed
+models in app/models.py, validated inside a dependency that runs after the caller (401), the
+path ids and the membership check (404), so the S-1 D6 order holds. Responses are typed
+models, so the stored token is never returned (INV-8)."""
+
 import re
 from datetime import datetime, timezone
 
 from fastapi import Depends, FastAPI, Request
-from starlette.exceptions import HTTPException as StarletteHTTPException
+from fastapi.exceptions import RequestValidationError
+from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
+from pydantic import ValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import clock, db, settings
+from app import clock, db, models
 from app.access import NotFound, require_payment_viewer, require_resident
 from app.auth import current_user
 
 _ID = re.compile(r"[1-9][0-9]*")
 _MAX_ID = 9223372036854775807
+
+# Every model published under components.schemas (backend-design section 7), including those
+# used by the routes of tasks 6 and 7.
+_PUBLISHED_MODELS = (
+    models.RequestIn, models.ScheduleIn, models.ManualPaymentIn, models.PaymentRunIn,
+    models.RequestOut, models.ScheduleOut, models.PaymentOut, models.RunResultOut,
+)
 
 
 class Invalid(Exception):
@@ -35,37 +49,35 @@ def _now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")  # D5
 
 
-def _out(row) -> dict:
-    return {
-        "id": row["id"],
-        "community_id": row["community_id"],
-        "unit_id": row["unit_id"],
-        "category": row["category"],
-        "description": row["description"],
-        "status": row["status"],
-        "created_at": row["created_at"],
-    }
+# ----------------------------------------------------------------- ordered dependencies (§5)
 
 
-async def _json_object(request: Request) -> dict:
-    try:
-        body = json.loads(await request.body())
-    except ValueError:
-        raise Invalid("Invalid request body")
-    if not isinstance(body, dict):
-        raise Invalid("Invalid request body")
-    return body
+def community_resident(community_id: str, user: int = Depends(current_user)) -> dict:
+    """Steps 1 to 3: the caller (401, resolved first as a sub-dependency), the path id (404),
+    then the resident membership (404; S-1 R3, D10; S-6 D7). Returns the membership row."""
+    cid = _parse_id(community_id)
+    with db.connect() as conn:
+        return require_resident(conn, user, cid)
 
 
-def _schedule_out(row) -> dict:
-    """Never include the stored payment token in API output (S-6 section 5)."""
-    return {
-        "id": row["id"],
-        "unit_id": row["unit_id"],
-        "method": row["method"],
-        "day_of_month": row["day_of_month"],
-        "active": row["active"],
-    }
+def json_body(model, access_dependency):
+    """Step 4 and 5: validate the body only after the access dependency has passed (ADR 0004).
+    Content-Type is not read (S-1 D15). FastAPI caches the access dependency per request, so it
+    runs once even when the route also asks for it."""
+
+    async def dependency(request: Request, _access=Depends(access_dependency)):
+        try:
+            return model.model_validate_json(await request.body())
+        except ValidationError as exc:
+            raise Invalid(models.to_invalid(exc)) from None
+
+    return dependency
+
+
+def _request_body(model) -> dict:
+    """OpenAPI requestBody for a body read by `json_body` (backend-design section 7)."""
+    return {"requestBody": {"required": True, "content": {"application/json": {
+        "schema": {"$ref": f"#/components/schemas/{model.__name__}"}}}}}
 
 
 def create_app() -> FastAPI:
@@ -88,42 +100,40 @@ def create_app() -> FastAPI:
     async def _invalid(request: Request, exc: Invalid):
         return JSONResponse(status_code=422, content={"detail": exc.message})
 
-    @app.post("/communities/{community_id}/requests", status_code=201)
-    async def submit_request(community_id: str, request: Request, user: int = Depends(current_user)):
-        cid = _parse_id(community_id)
+    @app.exception_handler(RequestValidationError)
+    async def _framework_invalid(request: Request, exc: RequestValidationError):
+        # Section 3: framework validation errors use the same shape and message.
+        return JSONResponse(status_code=422, content={"detail": "Invalid request body"})
+
+    @app.exception_handler(Exception)
+    async def _server_error(request: Request, exc: Exception):
+        # Section 3; S-6 D36 step 6: never a traceback in the body.
+        return JSONResponse(status_code=500, content={"detail": "Internal server error"})
+
+    @app.post("/communities/{community_id}/requests", status_code=201,
+              response_model=models.RequestOut, openapi_extra=_request_body(models.RequestIn))
+    def submit_request(
+        membership: dict = Depends(community_resident),  # R3
+        body: models.RequestIn = Depends(json_body(models.RequestIn, community_resident)),
+    ):
         with db.connect() as conn:
-            membership = require_resident(conn, user, cid)  # R3
-            body = await _json_object(request)
-            category, description = body.get("category"), body.get("description")
-            if not isinstance(category, str) or not isinstance(description, str):
-                raise Invalid("Invalid request body")
-            description = description.strip()  # D9
-            if len(description) == 0:
-                raise Invalid("Description is required")
-            if len(description) > settings.MAX_DESCRIPTION_CHARS:
-                raise Invalid("Description is too long")
-            if category not in settings.REQUEST_CATEGORIES:  # D4: exact, case-sensitive
-                raise Invalid("Unknown category")
-            row = conn.execute(
+            return conn.execute(
                 "INSERT INTO requests (community_id, unit_id, submitted_by, category, description,"
                 " status, created_at) VALUES (%s, %s, %s, %s, %s, 'Open', %s) RETURNING *",
-                (cid, membership["unit_id"], user, category, description, _now()),
+                (membership["community_id"], membership["unit_id"], membership["user_id"],
+                 body.category, body.description, _now()),
             ).fetchone()
-            return _out(row)
 
-    @app.get("/communities/{community_id}/requests")
-    def list_requests(community_id: str, user: int = Depends(current_user)):
-        cid = _parse_id(community_id)
+    @app.get("/communities/{community_id}/requests", response_model=list[models.RequestOut])
+    def list_requests(membership: dict = Depends(community_resident)):  # D10, D19
         with db.connect() as conn:
-            require_resident(conn, user, cid)  # D10, D19
-            rows = conn.execute(
+            return conn.execute(
                 "SELECT * FROM requests WHERE community_id = %s AND submitted_by = %s"
                 " ORDER BY created_at DESC, id DESC",  # D2, D11
-                (cid, user),
+                (membership["community_id"], membership["user_id"]),
             ).fetchall()
-            return [_out(r) for r in rows]
 
-    @app.get("/requests/{request_id}")
+    @app.get("/requests/{request_id}", response_model=models.RequestOut)
     def get_request(request_id: str, user: int = Depends(current_user)):
         rid = _parse_id(request_id)
         with db.connect() as conn:
@@ -133,29 +143,15 @@ def create_app() -> FastAPI:
             require_resident(conn, user, row["community_id"])
             if row["submitted_by"] != user:  # R1: hidden answers like missing (R2)
                 raise NotFound()
-            return _out(row)
+            return row
 
-    @app.post("/communities/{community_id}/payment-schedules", status_code=201)
-    async def create_payment_schedule(
-        community_id: str, request: Request, user: int = Depends(current_user)
+    @app.post("/communities/{community_id}/payment-schedules", status_code=201,
+              response_model=models.ScheduleOut, openapi_extra=_request_body(models.ScheduleIn))
+    def create_payment_schedule(
+        membership: dict = Depends(community_resident),  # S-6 D7, D22
+        body: models.ScheduleIn = Depends(json_body(models.ScheduleIn, community_resident)),
     ):
-        cid = _parse_id(community_id)
         with db.connect() as conn:
-            membership = require_resident(conn, user, cid)  # S-6 D7, D22
-            body = await _json_object(request)
-            method = body.get("method")
-            day = body.get("day_of_month")
-            token = body.get("token")
-            # D12/D21: validate shape/types first, then values in field order.
-            if (not isinstance(method, str) or type(day) is not int
-                    or not isinstance(token, str)):
-                raise Invalid("Invalid request body")
-            if method not in ("ach", "debit", "credit"):
-                raise Invalid("Unknown method")
-            if not 1 <= day <= 28:
-                raise Invalid("Day must be 1 to 28")
-            if not token.strip():
-                raise Invalid("Token is required")
             # D22: duplicate check follows validation, even if the unit already has a schedule.
             existing = conn.execute(
                 "SELECT id FROM schedules WHERE unit_id = %s", (membership["unit_id"],)
@@ -163,27 +159,25 @@ def create_app() -> FastAPI:
             if existing is not None:
                 return JSONResponse(status_code=409,
                                     content={"detail": "Schedule already exists"})
-            row = conn.execute(
+            return conn.execute(
                 "INSERT INTO schedules (unit_id, method, day_of_month, token, active, created_at)"
                 " VALUES (%s, %s, %s, %s, TRUE, %s) RETURNING *",
-                (membership["unit_id"], method, day, token,
+                (membership["unit_id"], body.method, body.day_of_month, body.token,
                  clock.now().strftime("%Y-%m-%dT%H:%M:%SZ")),
             ).fetchone()
-            return _schedule_out(row)
 
-    @app.get("/communities/{community_id}/payment-schedules/mine")
-    def get_my_payment_schedule(community_id: str, user: int = Depends(current_user)):
-        cid = _parse_id(community_id)
+    @app.get("/communities/{community_id}/payment-schedules/mine",
+             response_model=models.ScheduleOut)
+    def get_my_payment_schedule(membership: dict = Depends(community_resident)):
         with db.connect() as conn:
-            membership = require_resident(conn, user, cid)
             row = conn.execute(
                 "SELECT * FROM schedules WHERE unit_id = %s", (membership["unit_id"],)
             ).fetchone()
             if row is None:
                 raise NotFound()
-            return _schedule_out(row)
+            return row
 
-    @app.get("/communities/{community_id}/payments")
+    @app.get("/communities/{community_id}/payments", response_model=list[models.PaymentOut])
     def list_payments(community_id: str, month: str | None = None,
                       user: int = Depends(current_user)):
         cid = _parse_id(community_id)
@@ -204,6 +198,18 @@ def create_app() -> FastAPI:
             query += " ORDER BY p.unit_id, p.attempt, p.id"
             return conn.execute(query, params).fetchall()
 
+    def _openapi() -> dict:
+        """Publish every model under components.schemas (backend-design section 7)."""
+        if app.openapi_schema is None:
+            schema = get_openapi(title=app.title, version=app.version, routes=app.routes)
+            published = schema.setdefault("components", {}).setdefault("schemas", {})
+            for model in _PUBLISHED_MODELS:
+                published.setdefault(model.__name__, model.model_json_schema(
+                    ref_template="#/components/schemas/{model}"))
+            app.openapi_schema = schema
+        return app.openapi_schema
+
+    app.openapi = _openapi
     return app
 
 
