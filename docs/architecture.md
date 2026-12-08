@@ -4,7 +4,24 @@
 (Sandeep Garg) owns it. See `docs/backend-design.md` for the data model, invariants and API
 contract, and `docs/adr/` for the decisions.
 
-## Diagram
+## Diagrams for production v1 (`docs/architecture/`)
+
+Mermaid diagrams, rendered by GitHub, with C4 levels where they fit. Each page names its sources;
+`docs/backend-design.md` stays the contract and wins if they differ.
+
+| Page | Shows |
+|---|---|
+| [1. System context](architecture/01-context.md) | Users, the system boundary and external systems (C4 level 1) |
+| [2. Containers](architecture/02-containers.md) | Page, API, database and the developer tools (C4 level 2) |
+| [3. Components](architecture/03-components.md) | The API modules, the page panels and the request check order (C4 level 3) |
+| [4. Deployment and artifacts](architecture/04-deployment.md) | Docker Compose services, ports, build outputs and settings |
+| [5. Main flows](architecture/05-sequences.md) | Submit a request, change its status, the payment run, a manual payment, the estate summary |
+| [6. Data model](architecture/06-data-model.md) | Every table and the read-only sample-data views |
+| [7. Constraints](architecture/07-constraints.md) | Technical constraints, invariants by area, non-goals |
+
+## Diagram (final milestone)
+
+The diagram below is the final-milestone view, kept as it was drawn; the pages above are current.
 
 ![CommunityConnect architecture](architecture.svg)
 
