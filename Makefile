@@ -8,7 +8,7 @@ VENV := .venv
 PY := $(VENV)/bin/python
 LOAD_ENV := set -a; if [ -f .env ]; then . ./.env; fi; set +a;
 
-.PHONY: install db run dev test test-backend test-page report report-open demo-data mutation openapi
+.PHONY: install db run dev test test-backend test-page report report-open demo-data mutation openapi migrate migrate-status
 
 install:  ## Python venv and requirements; page dependencies once package-lock.json exists
 	$(PYTHON) -m venv $(VENV)
@@ -53,3 +53,10 @@ mutation:  ## Mutation run (needs requirements-mutation.txt; Rust on Intel Macs)
 
 openapi:  ## Export the OpenAPI document to docs/openapi.json
 	$(LOAD_ENV) $(PY) scripts/export_openapi.py
+
+# Operators provision a non-public COMMUNITYCONNECT_DB_SCHEMA before running Liquibase.
+migrate: db  ## Apply the shared Liquibase changelog to the local database
+	docker compose --profile tools run --rm --build liquibase update
+
+migrate-status: db  ## List pending changesets for the local database
+	docker compose --profile tools run --rm --build liquibase status --verbose

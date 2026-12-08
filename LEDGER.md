@@ -2276,3 +2276,51 @@ S-1 D16/D18 and backend design §1/§6.
 risk: The suite intentionally fails until implementation. Parser fixtures use the agreed
 private `_CHANGELOG_MASTER` Path seam. Only the documented subset is supported; actual
 Liquibase behavior requires a separate Docker migration check.
+
+### Entry 133 — T1 Liquibase Migrations and Compatibility Initialization
+
+artifact: `db/changelog/db.changelog-master.yaml`, `db/changelog/sql/001-baseline.sql`,
+`app/db.py`, `docker-compose.yml`, `Makefile`, `db/liquibase.Dockerfile` from
+`agent-patches/AGENT-132-PROD-liquibase-implementation.patch` and the search-path correction
+`AGENT-133-PROD-liquibase-search-path.patch`; `prompts/143-PROD-Liquibase-Implementation.md`
+and this entry from `AGENT-134-PROD-liquibase-implementation-provenance.patch`. Branch
+`feat/production-v1`, based on tests-first commit `dd1f96d`. Commit: this entry's commit.
+
+tool: OpenAI Codex, 2026-12-08, main agent; read-only `migration_impl_review` code-reviewer
+subagent reviewed the implementation and final search-path fix, with no blocking findings.
+
+prompts: Gustavo Abreu's approval of the two-commit plan and Liquibase 5.0.4, plus his separate
+approval of pgJDBC 42.7.15 and `db/liquibase.Dockerfile`, quoted in prompt 143.
+
+review: Gustavo Abreu approved scope, execution and dependencies; he has not reviewed the
+resulting code. The main agent reviewed the diff and retained the locked tests unchanged.
+The baseline preserves actual existing DDL exactly; it does not add the related_request_id
+self-reference CHECK that the existing contract mentions but existing DDL lacks.
+
+checks: Migration tests: 14 passed, 1 warning (0.90 s). Full backend suite:
+1042 passed, 1 warning in 1618.56s (0:26:58). `git diff --check`, Compose configuration and patch checks passed.
+Docker build verified the downloaded driver's SHA-256. Real `make migrate` passed on a
+fresh isolated PostgreSQL database with pre-provisioned non-public schema `t1_verify`;
+repeat migration ran 0 changesets, and `make migrate-status` reported up to date. Catalog
+comparison of original, compatibility and Liquibase schemas matched columns, types,
+nullability, identities, constraints and indexes. Public schema stayed empty and the
+Liquibase lock was released. Liquibase adopted an already initialized schema containing a
+community without data loss; subsequent compatibility initialization preserved that row
+and migration metadata. Initial real execution exposed an incorrect changelog lookup path;
+explicit LIQUIBASE_SEARCH_PATH and master basename fixed it before successful checks.
+
+evidence: Raw output under `agent-patches/.work/runs/` (git-ignored):
+`t1-tests-before.txt`, `t1-tests-after.txt`, `t1-full-backend.txt`, `t1-image-build.txt`,
+`t1-migrate-fresh.txt`, `t1-migrate-repeat.txt`, `t1-migrate-status.txt`,
+`t1-migrate-existing.txt`, `t1-schema-parity.txt`, `t1-existing-data.txt`,
+`t1-driver-verification.txt`. Isolation used a separate Compose project
+`communityconnect-t1-check` with its own volume and loopback port 55432.
+
+risk: The compatibility reader supports only the documented narrow include/changeset format
+and fails on other constructs; it is not Liquibase tracking. Future changesets must remain
+compatible with repeated initialization. Rollback SQL is supplied but was not executed;
+it would destroy baseline data and needs separate operational authorization. Non-public
+schemas must be provisioned before real migration. Runtime SQL and settings semantics stay
+unchanged. T2 views remain reserved, with no applied placeholder. Local `.claude/settings.json`
+and `.gitignore` changes are excluded; nothing pushed. ADR 0010's pending-image wording is
+historical to its documentation commit; the later image/driver approvals are recorded here.

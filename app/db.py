@@ -2,6 +2,7 @@
 
 from datetime import date, timedelta
 import re
+from pathlib import Path
 
 from contextlib import contextmanager
 
@@ -12,72 +13,6 @@ from app import settings
 
 _SCHEMA_NAME = re.compile(r"[a-z_][a-z0-9_]*")
 
-TABLES = """
-CREATE TABLE IF NOT EXISTS communities (
-    id   BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    name TEXT NOT NULL UNIQUE CHECK (char_length(name) BETWEEN 1 AND 100)
-);
-CREATE TABLE IF NOT EXISTS units (
-    id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    community_id BIGINT NOT NULL REFERENCES communities(id),
-    label        TEXT NOT NULL CHECK (char_length(label) BETWEEN 1 AND 20),
-    UNIQUE (community_id, label)
-);
-CREATE TABLE IF NOT EXISTS users (
-    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY
-);
-CREATE TABLE IF NOT EXISTS memberships (
-    user_id      BIGINT NOT NULL REFERENCES users(id),
-    community_id BIGINT NOT NULL REFERENCES communities(id),
-    role         TEXT NOT NULL CHECK (role IN ('resident', 'board_member', 'manager', 'admin')),
-    unit_id      BIGINT REFERENCES units(id),
-    PRIMARY KEY (user_id, community_id)
-);
-CREATE TABLE IF NOT EXISTS requests (
-    id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    community_id BIGINT NOT NULL REFERENCES communities(id),
-    unit_id      BIGINT NOT NULL REFERENCES units(id),
-    submitted_by BIGINT NOT NULL REFERENCES users(id),
-    category     TEXT NOT NULL,
-    description  TEXT NOT NULL CHECK (char_length(description) >= 1),
-    status       TEXT NOT NULL CHECK (status IN ('Open', 'In progress', 'Resolved')),
-    created_at   TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS schedules (
-    id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    unit_id      BIGINT NOT NULL UNIQUE REFERENCES units(id),
-    method       TEXT NOT NULL CHECK (method IN ('ach', 'debit', 'credit')),
-    day_of_month INTEGER NOT NULL CHECK (day_of_month BETWEEN 1 AND 28),
-    token        TEXT NOT NULL CHECK (char_length(btrim(token)) > 0),
-    active       BOOLEAN NOT NULL DEFAULT TRUE,
-    created_at   TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS payments (
-    id              BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    unit_id         BIGINT NOT NULL REFERENCES units(id),
-    billing_month   TEXT NOT NULL CHECK (billing_month ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'),
-    amount_cents    BIGINT NOT NULL CHECK (amount_cents > 0),
-    method          TEXT NOT NULL CHECK (method IN ('ach', 'debit', 'credit', 'manual')),
-    status          TEXT NOT NULL CHECK (status IN ('Pending', 'Paid', 'Failed')),
-    attempt         INTEGER NOT NULL CHECK (attempt >= 1),
-    idempotency_key TEXT NOT NULL UNIQUE,
-    processor_id    TEXT,
-    created_at      TEXT NOT NULL
-);
-CREATE UNIQUE INDEX IF NOT EXISTS payments_one_paid_per_unit_month
-    ON payments (unit_id, billing_month) WHERE status = 'Paid';
-CREATE TABLE IF NOT EXISTS request_status_changes (
-    id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    request_id  BIGINT NOT NULL REFERENCES requests(id),
-    from_status TEXT NOT NULL CHECK (from_status IN ('Open', 'In progress', 'Resolved')),
-    to_status   TEXT NOT NULL CHECK (to_status IN ('Open', 'In progress', 'Resolved')),
-    changed_by  BIGINT REFERENCES users(id),
-    changed_at  TEXT NOT NULL,
-    CHECK (to_status <> from_status)
-);
-CREATE INDEX IF NOT EXISTS request_status_changes_by_request
-    ON request_status_changes (request_id, id);
-"""
 
 
 def _schema() -> str:
@@ -132,20 +67,95 @@ def payment_run_lock():
             conn.close()
 
 
+# ADR 0010: one schema source shared with Liquibase. This is a repository path,
+# not a new runtime configuration setting. Tests may substitute a temporary master.
+_CHANGELOG_MASTER = Path(__file__).resolve().parents[1] / "db/changelog/db.changelog-master.yaml"
+
+
+def _changelog_sql() -> list[str]:
+    """Read the deliberately limited ADR 0010 compatibility format, without PyYAML.
+
+    Master: databaseChangeLog, then ordered include/file/relativeToChangelogFile:true
+    triples, with exactly the indentation used in the committed master. Paths are
+    unquoted relative .sql paths inside the master's directory. Blank lines and YAML
+    comments are allowed. No includeAll, properties, contexts or other YAML features.
+
+    SQL: formatted-sql header, author:id changesets (no attributes), forward SQL,
+    then one or more single-line rollback directives per changeset. Other '--'
+    directives/comments are rejected, so Liquibase behavior is never silently skipped.
+    All files are validated before opening the initialization transaction. This does
+    not provide Liquibase tracking, checksums, locks or rollback execution.
+    """
+    master = Path(_CHANGELOG_MASTER)
+    lines = [line for line in master.read_text(encoding="utf-8").splitlines()
+             if line.strip() and not line.lstrip().startswith("#")]
+    if not lines or lines[0] != "databaseChangeLog:" or (len(lines) - 1) % 3:
+        raise ValueError(f"Unsupported changelog master: {master}")
+    if len(lines) == 1:
+        raise ValueError(f"Empty changelog master: {master}")
+    files = []
+    for i in range(1, len(lines), 3):
+        match = re.fullmatch(r"      file: ([A-Za-z0-9_./-]+\.sql)", lines[i + 1])
+        if (lines[i] != "  - include:" or not match
+                or lines[i + 2] != "      relativeToChangelogFile: true"):
+            raise ValueError(f"Unsupported changelog include: {master}")
+        relative = Path(match.group(1))
+        path = (master.parent / relative).resolve()
+        if relative.is_absolute() or not path.is_relative_to(master.parent.resolve()):
+            raise ValueError(f"Changelog include escapes its directory: {relative}")
+        if path in files:
+            raise ValueError(f"Duplicate changelog include: {relative}")
+        files.append(path)
+
+    statements = []
+    for path in files:
+        sql_lines = path.read_text(encoding="utf-8").splitlines()
+        if not sql_lines or sql_lines[0] != "--liquibase formatted sql":
+            raise ValueError(f"Missing formatted-SQL header: {path}")
+        seen = set()
+        change = None
+        forward = []
+        rollback = False
+
+        def finish():
+            text = "\n".join(forward).strip()
+            if change is None or not text or not rollback or not text.endswith(";"):
+                raise ValueError(f"Incomplete changeset in {path}: {change}")
+            statements.append(text)
+
+        for line in sql_lines[1:]:
+            stripped = line.strip()
+            if not stripped:
+                continue
+            if stripped.startswith("--changeset"):
+                match = re.fullmatch(r"--changeset ([A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+)", stripped)
+                if not match or match.group(1) in seen:
+                    raise ValueError(f"Malformed or unsupported changeset in {path}: {stripped}")
+                if change is not None:
+                    finish()
+                change = match.group(1)
+                seen.add(change)
+                forward = []
+                rollback = False
+            elif stripped.startswith("--rollback "):
+                if change is None or not forward or not stripped.endswith(";"):
+                    raise ValueError(f"Malformed rollback directive in {path}")
+                rollback = True
+            elif stripped.startswith("--") or change is None or rollback:
+                raise ValueError(f"Unsupported changeset content in {path}: {stripped}")
+            else:
+                forward.append(line)
+        finish()
+    return statements
+
+
 def init_db() -> None:
-    """Create DATABASE_SCHEMA and the section 5 tables if they are missing (D16)."""
+    """Initialize the selected schema from shared changelog SQL (S-1 D16, ADR 0010)."""
+    statements = _changelog_sql()
     with connect() as conn:
         conn.execute(f'CREATE SCHEMA IF NOT EXISTS "{_schema()}"')
-        conn.execute(TABLES)
-        conn.execute("ALTER TABLE communities ADD COLUMN IF NOT EXISTS dues_amount_cents "
-                     "BIGINT CHECK (dues_amount_cents > 0)")
-        # AC-22 (S-6 D35): additive, repeatable migration. failed_on is the `today` of the run
-        # in which an attempt became Failed; it is NULL for every other row, including old ones.
-        conn.execute("ALTER TABLE payments ADD COLUMN IF NOT EXISTS failed_on TEXT "
-                     "CHECK (failed_on ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$')")
-        # S-2 D10, D13: additive, repeatable. The Resolved request a follow-up was made from.
-        conn.execute("ALTER TABLE requests ADD COLUMN IF NOT EXISTS related_request_id "
-                     "BIGINT REFERENCES requests(id)")
+        for statement in statements:
+            conn.execute(statement)
 
 
 # ------------------------------------------------------------------------ S-2 requests (status)
