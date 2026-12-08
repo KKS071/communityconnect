@@ -282,7 +282,9 @@ def has_paid_payment(unit_id: int, billing_month: str) -> bool:
 def create_manual_payment(unit_id: int, billing_month: str, created_at: str) -> tuple[dict | None, str | None]:
     """Atomically check payment state and insert manual Paid payment (D13/D27).
 
-    Return (payment, None), or (None, 'Paid'/'Pending') for conflicts.
+    Return (payment, None), or (None, 'Paid'/'Pending') for conflicts, or (None, 'NoDues')
+    when the unit's community has no dues_amount_cents (S-6 D27 FA-2: the caller raises
+    DuesNotConfigured; db.py cannot import payments.py, which imports this module).
     Lock the unit row to serialize manual entries for the same unit. A single
     payment runner remains the design's operational assumption (D32).
     """
@@ -295,7 +297,7 @@ def create_manual_payment(unit_id: int, billing_month: str, created_at: str) -> 
         if unit is None:
             raise ValueError("Unknown unit")
         if unit["dues_amount_cents"] is None:
-            raise ValueError("Dues amount is not configured")
+            return None, "NoDues"
 
         states = conn.execute(
             "SELECT status FROM payments WHERE unit_id = %s AND billing_month = %s",

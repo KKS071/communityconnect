@@ -17,8 +17,8 @@ from pydantic import ValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import clock, db, models, payments, processor, settings
-from app.access import (NotFound, require_any_manager, require_payment_viewer,
-                        require_resident)
+from app.access import (NotFound, require_any_manager, require_manager, require_payment_viewer,
+                        require_resident, require_unit_in_community)
 from app.auth import current_user
 
 _ID = re.compile(r"[1-9][0-9]*")
@@ -67,6 +67,17 @@ def any_manager(user: int = Depends(current_user)) -> int:
     with db.connect() as conn:
         require_any_manager(conn, user)
     return user
+
+
+def community_manager_unit(community_id: str, unit_id: str,
+                           user: int = Depends(current_user)) -> dict:
+    """S-6 D37 steps 1 to 4: the caller (401), the path ids (404), a manager of the community
+    (404), and the unit in that community (404). Returns the parsed ids."""
+    cid, uid = _parse_id(community_id), _parse_id(unit_id)
+    with db.connect() as conn:
+        require_manager(conn, user, cid)
+        require_unit_in_community(conn, uid, cid)
+    return {"community_id": cid, "unit_id": uid}
 
 
 def json_body(model, access_dependency):
@@ -206,6 +217,25 @@ def create_app() -> FastAPI:
                 params += (unit_id,)
             query += " ORDER BY p.unit_id, p.attempt, p.id"
             return conn.execute(query, params).fetchall()
+
+    @app.post("/communities/{community_id}/units/{unit_id}/manual-payments", status_code=201,
+              response_model=models.PaymentOut,
+              openapi_extra=_request_body(models.ManualPaymentIn))
+    def record_manual_payment(
+        target: dict = Depends(community_manager_unit),  # S-6 D37 steps 1-4, INV-17
+        body: models.ManualPaymentIn = Depends(
+            json_body(models.ManualPaymentIn, community_manager_unit)),  # step 5
+    ):
+        # Step 6 (D27, OQ5, CD-3): each refusal is a 409 with its own message.
+        try:
+            return payments.record_manual_payment(target["unit_id"], body.billing_month)
+        except payments.AlreadyPaid:
+            detail = "Payment already recorded"
+        except payments.PaymentPending:
+            detail = "Scheduled payment is pending"
+        except payments.DuesNotConfigured:
+            detail = "Dues are not set"
+        return JSONResponse(status_code=409, content={"detail": detail})
 
     if settings.DEMO_MODE:  # S-6 D36: the route exists only in demo mode; otherwise 404 (D21)
 
