@@ -1,0 +1,8 @@
+import { render, screen } from '@testing-library/react'
+import { expect, test } from 'vitest'
+import App from './App.jsx'
+
+test('the scaffold renders the page title', () => {
+  render(<App />)
+  expect(screen.getByRole('heading', { name: 'CommunityConnect' })).toBeTruthy()
+})

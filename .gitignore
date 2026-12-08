@@ -11,3 +11,8 @@ env/
 .coverage.*
 htmlcov/
 mutants/
+
+# Page (Phase 6): dependencies, build output and coverage reports
+node_modules/
+web/dist/
+coverage/
