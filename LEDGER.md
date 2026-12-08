@@ -2044,3 +2044,19 @@ checks: `git ls-remote --tags origin final-tests-locked`: `929b9ecc1c1f851fe153c
 evidence: CS 690 Final Project Milestone handout 4b (tag `final-tests-locked` and push it), 4f (lock check; run it again before `v1.0`); Entries 94, 107, 118.
 
 risk: The tag was pushed after the build commits it guards were already on the branch, so it is the commit history, not the time of the push, that shows the lock came first (`929b9ec` precedes `b4dae5c`, task 2). The lock check must be run once more before `v1.0`.
+
+### Entry 120 — Production Review Quick Fixes: Request Date (AC-1) and Community Names (S-3, E-3)
+
+artifact: `web/src/panels/RequestsPanel.jsx` (each request row ends with its date as `<time dateTime={created_at}>`), `web/src/App.jsx` (a visible title on each membership section: community, role, and unit for residents), `web/src/styles/components.css` (`.membership__title`, `.membership__role`), from `agent-patches/AGENT-112-PROD-quick-fixes-date-and-community.patch`; the AC-1 test in `web/src/panels/panels.test.jsx`, from `agent-patches/AGENT-113-PROD-ac1-date-test.patch`. `prompts/130-PROD-Review-Quick-Fixes.md` and this entry, from `agent-patches/AGENT-114-PROD-ledger-and-prompt-quick-fixes.patch`. Branch `feat/production-v1`, from `main` at `263f8d4`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026. The main agent made the fixes; the `test-writer` subagent updated the AC-1 page test (run first in a scratch copy).
+
+prompts: Let's implement these changes following our review (https://claude.ai/artifact/91vBa9x8LSrKGxZ4HbqD5A); the human's choices "Quick fixes, then P0 design" and "New branch feat/production-v1" (`prompts/130-PROD-Review-Quick-Fixes.md`, section 1).
+
+review: The fixes come from Gustavo Abreu's production-readiness review (Claude Doc, 2026-12-08), which found that request rows lack the date AC-1 requires and that M1's two manager areas look identical (E-3). He approved the quick fixes. Changing the AC-1 page test's expected value follows AC-1's own wording (status Open and today's date); no other test changed. The rest of the review (P0 stories S-2, S-3, S-9, S-12, S-16, S-6 finish; NFR-1, 2, 4, 5) needs the team's design-doc and contract changes before tests or code (AGENTS.md), and comes next as patches.
+
+checks: `npm run coverage`: **59 passed**; lines 100% (124/124). `npm run build`: OK. No backend file changed, so the backend suite was not run.
+
+evidence: Production-readiness review (Claude Doc, "Built today vs the original plan": S-1 and S-3 rows); `docs/requirements/backlog.md` AC-1; evidence log E-3.
+
+risk: The date shown is the UTC date of `created_at`, so a request made late in the evening in the US shows the next day's date; a local-time display would need a design decision. The community titles are visual only: the API still has no community switch (S-3 is not built).

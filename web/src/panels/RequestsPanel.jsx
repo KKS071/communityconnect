@@ -67,7 +67,11 @@ export default function RequestsPanel({ communityId }) {
         <ul className="list" aria-label="My requests">
           {requests.map((r) => (
             <li key={r.id}>
-              #{r.id} {r.category}: {r.description} — <Badge status={r.status} />
+              #{r.id} {r.category}: {r.description} — <Badge status={r.status} />{' '}
+              {/* AC-1: the list shows the request's date (its created_at, a UTC date). */}
+              <time className="list__meta" dateTime={r.created_at}>
+                {String(r.created_at).slice(0, 10)}
+              </time>
             </li>
           ))}
         </ul>

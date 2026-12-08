@@ -50,6 +50,16 @@
   gap: var(--space-4);
 }
 .membership + .membership { margin-top: var(--space-6); }
+.membership__title {
+  grid-column: 1 / -1;
+  font-size: var(--font-size-xl);
+  color: var(--color-text);
+}
+.membership__role {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+}
 @media (min-width: 960px) {
   .membership--resident { grid-template-columns: 1fr 1fr; align-items: start; }
   .membership--resident > .card:first-child { grid-column: 1 / -1; }
