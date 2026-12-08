@@ -2324,3 +2324,32 @@ schemas must be provisioned before real migration. Runtime SQL and settings sema
 unchanged. T2 views remain reserved, with no applied placeholder. Local `.claude/settings.json`
 and `.gitignore` changes are excluded; nothing pushed. ADR 0010's pending-image wording is
 historical to its documentation commit; the later image/driver approvals are recorded here.
+
+### Entry 134 — T2 Sample-Data View Contract and Local Inspection Guide
+
+artifact: `docs/sample-data.md` (new), `docs/backend-design.md` §1,
+`prompts/144-PROD-Sample-Data-View-Contract.md` and this entry, through
+`agent-patches/AGENT-135-PROD-sample-data-contract.patch`. Branch `feat/production-v1`,
+based on `bc568ad`. Commit: the commit adding this entry.
+
+tool: OpenAI Codex, 2026-12-08, main agent; read-only `t2_readonly_review` reviewer.
+
+prompts: Gustavo Abreu's approval of all three T2 commits and adminer:6.3.1-standalone,
+quoted verbatim in prompt 144.
+
+review: Gustavo Abreu approved scope and execution; he has not reviewed the resulting text.
+Main agent checked the guide against the loader, seed helpers, baseline and Make/Compose
+behavior. The read-only reviewer checks source accuracy and local setup details.
+
+checks: Documentation-only step. Patch application, whitespace and scope checks passed.
+No tests run; tests-first results and implementation validation belong to the next commits.
+Demo source confirms eight users, nine memberships, three communities, five units, two
+requests, three schedules and no initial payments or ADMIN account.
+
+evidence: `scripts/load_demo_data.py`, `app/seed.py`, ADR 0010, backend design §1,
+production v1 handover T2 and the baseline changelog.
+
+risk: The documented T2 views and Adminer service precede implementation. Views expose all
+rows in the chosen schema for development inspection, not API authorization boundaries.
+The postgres login remains administrative. Payment fixtures in tests will be distinct from
+the untouched demo loader. No application code, dependency or existing test changed here.

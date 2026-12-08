@@ -92,6 +92,27 @@ All ids are `BIGINT GENERATED ALWAYS AS IDENTITY`, and every `created_at` is TEX
 | | created_at | TEXT | yes | | UTC |
 | | failed_on | TEXT | no | | `YYYY-MM-DD` when the attempt became `Failed` (S-6 D35) |
 
+### T2 development/demo inspection views (implementation follows this contract)
+
+`db/changelog/sql/002-sample-data-views.sql` adds three live, joined, non-updatable views in
+`DATABASE_SCHEMA`, after the baseline. Their exact column types, row meanings and inspection
+workflow are specified in `docs/sample-data.md`:
+
+- `v_people_and_roles(user_id, community_id, community_name, role, unit_id, unit_label)`:
+  one row per membership, preserving null units; users without memberships also remain.
+- `v_requests_by_community(request_id, community_id, community_name, unit_id, unit_label,
+  category, status, created_at, last_changed_at)`: one row per request, with latest history
+  chosen by greatest history ID, falling back to creation time.
+- `v_payments_by_month(payment_id, community_id, community_name, unit_id, unit_label,
+  billing_month, method, status, amount_cents, attempt)`: one row per payment attempt;
+  Paid-only grouped queries give monthly money recorded as paid.
+
+No view exposes tokens, processor IDs or idempotency keys. All reject INSERT, UPDATE and
+DELETE. These are direct database inspection views across the selected schema, not API
+endpoints and not a substitute for API role checks. Adminer is an opt-in local tool; its
+postgres login still has administrative base-table access. No base-table or API contract
+fields change. The demo loader initially creates no payments.
+
 ## 2. Invariants
 
 None of these rules is enforced only in the page. The page shows what the API returns (S-1 FA-1).
