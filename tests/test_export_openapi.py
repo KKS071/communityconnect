@@ -21,6 +21,7 @@ SCRIPT = REPO_ROOT / "scripts" / "export_openapi.py"
 # backend-design section 4: the eight contract routes (GET and POST share one path key),
 # plus the five S-2 routes (S-2 section 4, D12; backend-design section 4 S-2 rows).
 CONTRACT_PATHS = {
+    "/admin/estate-summary": {"get"},
     "/communities/{community_id}/requests": {"get", "post"},
     "/requests/{request_id}": {"get"},
     "/communities/{community_id}/payment-schedules": {"post"},
@@ -38,6 +39,12 @@ CONTRACT_PATHS = {
 # backend-design section 7: four request models and the four response models of section 4,
 # plus S-2's StatusIn, ManagerRequestOut and StatusChangeOut (backend-design section 4).
 MODEL_NAMES = {
+    "RequestCountsOut",
+    "RequestAgeBucketOut",
+    "MonthlyPaidOut",
+    "EstateTotalsOut",
+    "EstateCommunityOut",
+    "EstateSummaryOut",
     "RequestIn",
     "ScheduleIn",
     "ManualPaymentIn",

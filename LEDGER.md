@@ -2485,3 +2485,21 @@ checks: Documentation only; AC/INV ranges checked against accepted/proposed IDs,
 evidence: docs/design/S-19.md; backend design INV-77..83 and estate contract; approved human request.
 
 risk: Traceability names planned artifacts, not passing tests. No existing acceptance criterion or test expected value changed.
+
+### Entry 140 — T3 S-19 backend tests before implementation
+
+artifact: `tests/test_estate_summary.py`, `tests/test_estate_demo.py`, `tests/test_export_openapi.py`, `prompts/150-PROD-S19-Backend-Tests-Provenance.md` and this entry, through `agent-patches/AGENT-144-PROD-S19-Backend-Tests-Provenance.patch`.
+Branch `feat/production-v1`, based on `3674886`. Commit: the commit adding this entry.
+
+tool: OpenAI Codex, 2026-12-08; t3_backend_test_writer wrote tests from committed docs only; main agent generated/applied AGENT-143 and ran the draft. No app/scripts source was inspected by test-writer.
+
+prompts: Gustavo Abreu's approval of all seven T3 steps, quoted verbatim in `prompts/150-PROD-S19-Backend-Tests-Provenance.md`.
+
+review: Gustavo Abreu approved scope and execution; he has not reviewed the resulting files.
+Main agent reviewed the diff and design references. No human review is invented.
+
+checks: Before implementation, .venv/bin/python -m pytest tests/test_estate_summary.py tests/test_estate_demo.py tests/test_export_openapi.py -q: 22 failed, 14 passed, 12 errors, 1 warning (29.29 s). Failures identify missing route/models/provisioning CLI/helper; fixture errors identify the not-yet-added age setting. Patch/whitespace checks passed.
+
+evidence: agent-patches/.work/runs/t3-backend-before.txt; S-19; backend INV-77..83; AC-60..66. Test artifacts from AGENT-143-PROD-S19-Backend-Tests.patch; this provenance from AGENT-144.
+
+risk: Tests intentionally fail before code. Only the explicitly approved OpenAPI route/model set additions change existing expectations. Existing selector assertion remains unchanged as the user requested. Snapshot tests cover no persisted writes/freshness; actual isolation semantics require code review.
