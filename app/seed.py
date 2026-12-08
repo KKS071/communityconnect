@@ -4,7 +4,7 @@ Each function enforces the section 5 rules and raises ValueError on a violation.
 
 import psycopg
 
-from app import db
+from app import clock, db
 
 ROLES = ("resident", "board_member", "manager", "admin")
 
@@ -82,11 +82,15 @@ def set_request_status(request_id: int, status: str) -> None:
         raise ValueError("unknown request")
     db.init_db()
     with db.connect() as conn:
-        row = conn.execute(
-            "UPDATE requests SET status = %s WHERE id = %s RETURNING id", (status, request_id)
-        ).fetchone()
+        row = conn.execute("SELECT status FROM requests WHERE id = %s FOR UPDATE",
+                           (request_id,)).fetchone()
         if row is None:
             raise ValueError("unknown request")
+        if row["status"] != status:
+            # S-2 D11: the demonstration data gets a history row too, with no user (changed_by
+            # NULL), so a Resolved request made here can be reopened within the window.
+            db.change_request_status(conn, request_id, row["status"], status, None,
+                                     clock.now().strftime("%Y-%m-%dT%H:%M:%SZ"))
 
 
 def schema_is_empty() -> bool:

@@ -66,6 +66,17 @@ CREATE TABLE IF NOT EXISTS payments (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS payments_one_paid_per_unit_month
     ON payments (unit_id, billing_month) WHERE status = 'Paid';
+CREATE TABLE IF NOT EXISTS request_status_changes (
+    id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    request_id  BIGINT NOT NULL REFERENCES requests(id),
+    from_status TEXT NOT NULL CHECK (from_status IN ('Open', 'In progress', 'Resolved')),
+    to_status   TEXT NOT NULL CHECK (to_status IN ('Open', 'In progress', 'Resolved')),
+    changed_by  BIGINT REFERENCES users(id),
+    changed_at  TEXT NOT NULL,
+    CHECK (to_status <> from_status)
+);
+CREATE INDEX IF NOT EXISTS request_status_changes_by_request
+    ON request_status_changes (request_id, id);
 """
 
 
@@ -132,6 +143,74 @@ def init_db() -> None:
         # in which an attempt became Failed; it is NULL for every other row, including old ones.
         conn.execute("ALTER TABLE payments ADD COLUMN IF NOT EXISTS failed_on TEXT "
                      "CHECK (failed_on ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$')")
+        # S-2 D10, D13: additive, repeatable. The Resolved request a follow-up was made from.
+        conn.execute("ALTER TABLE requests ADD COLUMN IF NOT EXISTS related_request_id "
+                     "BIGINT REFERENCES requests(id)")
+
+
+# ------------------------------------------------------------------------ S-2 requests (status)
+
+_MANAGER_REQUEST = """
+    SELECT r.id, r.community_id, c.name AS community_name, r.unit_id, u.label AS unit_label,
+           r.category, r.description, r.status, r.created_at, r.related_request_id,
+           COALESCE((SELECT s.changed_at FROM request_status_changes s
+                     WHERE s.request_id = r.id ORDER BY s.id DESC LIMIT 1),
+                    r.created_at) AS status_changed_at
+    FROM requests r
+    JOIN communities c ON c.id = r.community_id
+    JOIN units u ON u.id = r.unit_id
+"""
+
+
+def manager_requests(conn: psycopg.Connection, community_id: int) -> list[dict]:
+    """Every request of the community, Open then In progress then Resolved, each oldest first
+    (S-2 D5, INV-22)."""
+    return conn.execute(
+        _MANAGER_REQUEST + " WHERE r.community_id = %s ORDER BY CASE r.status"
+        " WHEN 'Open' THEN 0 WHEN 'In progress' THEN 1 ELSE 2 END, r.created_at, r.id",
+        (community_id,),
+    ).fetchall()
+
+
+def manager_request(conn: psycopg.Connection, request_id: int) -> dict | None:
+    return conn.execute(_MANAGER_REQUEST + " WHERE r.id = %s", (request_id,)).fetchone()
+
+
+def lock_request(conn: psycopg.Connection, request_id: int) -> dict | None:
+    """Read the request and lock its row until the transaction ends (S-2 D4, INV-19)."""
+    return conn.execute("SELECT * FROM requests WHERE id = %s FOR UPDATE",
+                        (request_id,)).fetchone()
+
+
+def change_request_status(conn: psycopg.Connection, request_id: int, from_status: str,
+                          to_status: str, changed_by: int | None, changed_at: str) -> dict:
+    """Update the status and insert exactly one history row, in the caller's transaction
+    (S-2 R3, INV-20). Returns the new history row."""
+    conn.execute("UPDATE requests SET status = %s WHERE id = %s", (to_status, request_id))
+    return conn.execute(
+        "INSERT INTO request_status_changes (request_id, from_status, to_status, changed_by,"
+        " changed_at) VALUES (%s, %s, %s, %s, %s) RETURNING *",
+        (request_id, from_status, to_status, changed_by, changed_at),
+    ).fetchone()
+
+
+def last_resolved_at(conn: psycopg.Connection, request_id: int) -> str | None:
+    """The time of the latest change to Resolved, or None (S-2 R4, D11)."""
+    row = conn.execute(
+        "SELECT changed_at FROM request_status_changes WHERE request_id = %s"
+        " AND to_status = 'Resolved' ORDER BY id DESC LIMIT 1", (request_id,)).fetchone()
+    return row["changed_at"] if row else None
+
+
+def status_changes(conn: psycopg.Connection, request_id: int) -> list[dict]:
+    """The request's history, oldest first, with the changer's role in the request's community
+    (manager or resident), or None (S-2 D7). Never the user id."""
+    return conn.execute(
+        "SELECT s.id, s.from_status, s.to_status, s.changed_at,"
+        " CASE WHEN m.role IN ('manager', 'resident') THEN m.role END AS changed_by_role"
+        " FROM request_status_changes s JOIN requests r ON r.id = s.request_id"
+        " LEFT JOIN memberships m ON m.user_id = s.changed_by AND m.community_id = r.community_id"
+        " WHERE s.request_id = %s ORDER BY s.id", (request_id,)).fetchall()
 
 
 def due_schedules() -> list[dict]:

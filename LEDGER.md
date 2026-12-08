@@ -2140,3 +2140,19 @@ checks: Before any S-2 code: `python -m pytest tests/test_s2_status.py tests/tes
 evidence: `docs/design/S-2.md`; `docs/backend-design.md` §2 INV-18 to INV-23, §4, §5; backlog AC-7 to AC-10, AC-39 to AC-43.
 
 risk: Expected values that the design implies but does not state (prompt 135, points 3, 5, 6) are now pinned by tests; a different reading by the team would mean changing them by hand. The concurrency test relies on threads and a held row lock and may be timing-sensitive.
+
+### Entry 126 — S-2 Backend Code
+
+artifact: `app/events.py` (new), `app/settings.py`, `app/models.py`, `app/db.py`, `app/access.py`, `app/seed.py`, `app/main.py`, from `agent-patches/AGENT-121-PROD-s2-code.patch`. `prompts/136-PROD-S2-Backend-Code.md` and this entry, from `agent-patches/AGENT-124-PROD-ledger-and-prompt-s2-code.patch`. Branch `feat/production-v1`, based on `1faf4c8`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent.
+
+prompts: Yes, please start the next stage and continue until you are complete with all stages (`prompts/136-PROD-S2-Backend-Code.md`, section 1).
+
+review: Gustavo Abreu asked the agent to carry S-2 through every stage; he has not reviewed the code. No test was changed: the S-2 tests and the export test are exactly those of Entry 125. The S-12 hook `events.request_status_changed` is a no-op until S-12 is built.
+
+checks: `python -m pytest tests/test_s2_status.py tests/test_export_openapi.py`: 181 passed. Full suite `python -m pytest -q`: **1028 passed, 0 failed** (1 warning, 16 min 43 s). `git diff --stat final-tests-locked HEAD -- tests/api tests/acceptance`: empty.
+
+evidence: `docs/design/S-2.md`; `docs/backend-design.md` §1, §2 INV-18 to INV-23, §4, §5, §6; backlog AC-7 to AC-10, AC-39 to AC-43; run output `agent-patches/.work/runs/s2-full.txt` (git-ignored).
+
+risk: No mutation run on the new code yet. `request_status_changes` is append-only by code only; the database trigger proposed for NFR-5 is not built. `REOPEN_WINDOW_DAYS = 7` is still Proposed (DD-5, Kundan Singh).

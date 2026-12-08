@@ -21,6 +21,10 @@ DATABASE_SCHEMA = os.environ.get("COMMUNITYCONNECT_DB_SCHEMA", "public")
 RETRY_DELAY_DAYS = 3
 MAX_PAYMENT_ATTEMPTS = 2
 
+# S-2 D9 (review DD-5, our proposal's value, to be confirmed by Kundan Singh; not from an
+# interview, Q-6): days after the latest resolve during which the submitter may reopen.
+REOPEN_WINDOW_DAYS = 7
+
 
 def _token_list(raw: str) -> frozenset[str]:
     """A comma-separated list; entries are stripped and empty entries dropped (S-6 D38)."""

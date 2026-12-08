@@ -28,6 +28,7 @@ VALUE_ERROR = "cc_value"  # error type of a value rule; any other error type is 
 _METHODS = ("ach", "debit", "credit")  # S-6 D21; section 5 schema CHECK
 _BILLING_MONTH = re.compile(r"[0-9]{4}-(0[1-9]|1[0-2])")  # S-6 D9 format, INV-14
 _DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")  # S-6 D36 step 3: exactly YYYY-MM-DD
+_STATUSES = ("Open", "In progress", "Resolved")  # S-1 section 5; S-2 D2
 
 
 def _value_error(message: str) -> PydanticCustomError:
@@ -143,6 +144,20 @@ class PaymentRunIn(_RequestBody):
         return value
 
 
+class StatusIn(_RequestBody):
+    """POST /requests/{request_id}/status (S-2 §4, D2): the target status, exactly one of Open,
+    In progress or Resolved (case-sensitive), otherwise "Unknown status"."""
+
+    status: str
+
+    @field_validator("status")
+    @classmethod
+    def _status(cls, value: str) -> str:
+        if value not in _STATUSES:
+            raise _value_error("Unknown status")
+        return value
+
+
 # ----------------------------------------------------------------------------- response models
 
 
@@ -190,6 +205,33 @@ class ErrorOut(_ResponseBody):
     OpenAPI document in place of FastAPI's default validation-error schema (contract check 5c)."""
 
     detail: str
+
+
+class ManagerRequestOut(_ResponseBody):
+    """A request as a manager sees it (S-2 §4): with its community's name, its unit's label, the
+    time of its latest status change and the request it follows up, if any."""
+
+    id: int
+    community_id: int
+    community_name: str
+    unit_id: int
+    unit_label: str
+    category: str
+    description: str
+    status: str
+    created_at: str
+    status_changed_at: str
+    related_request_id: int | None
+
+
+class StatusChangeOut(_ResponseBody):
+    """One entry of a request's status history (S-2 §4, D7). Never the user id."""
+
+    id: int
+    from_status: str
+    to_status: str
+    changed_by_role: str | None
+    changed_at: str
 
 
 class RunResultOut(_ResponseBody):

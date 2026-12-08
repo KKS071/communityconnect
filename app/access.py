@@ -63,6 +63,27 @@ def require_any_manager(conn: psycopg.Connection, user_id: int) -> None:
         raise NotFound()
 
 
+def require_request_viewer(conn: psycopg.Connection, user_id: int, request: dict) -> None:
+    """Raise NotFound unless the caller manages the request's community or submitted it and is
+    still a resident there (S-2 D7). Hidden answers like missing (S-1 R2)."""
+    try:
+        require_manager(conn, user_id, request["community_id"])
+        return
+    except NotFound:
+        pass
+    require_resident(conn, user_id, request["community_id"])
+    if request["submitted_by"] != user_id:
+        raise NotFound()
+
+
+def require_submitter(conn: psycopg.Connection, user_id: int, request: dict) -> None:
+    """Raise NotFound unless the caller submitted the request and is still a resident of its
+    community (S-2 R4, D10, INV-21)."""
+    require_resident(conn, user_id, request["community_id"])
+    if request["submitted_by"] != user_id:
+        raise NotFound()
+
+
 def require_unit_in_community(conn: psycopg.Connection, unit_id: int, community_id: int) -> None:
     """Raise NotFound unless the unit exists and belongs to the community (S-6 D37 step 4,
     INV-17). A unit of another community answers like a missing one (S-1 R2)."""
