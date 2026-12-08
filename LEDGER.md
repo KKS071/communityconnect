@@ -2012,3 +2012,19 @@ checks: Every cited SHA was taken from `git log` by the subagent; `app/main.py` 
 evidence: CS 690 Final Project Milestone handout 9 (FINAL.md contents and order); LEDGER.md Entries 81–116; `evidence/final/`.
 
 risk: FINAL.md is a turn-in document in the team's name; until the team writes and confirms the marked parts it is incomplete, and agent-written classifications must not be presented as the team's judgement. Facts can go stale if more commits follow; re-check the SHAs before `v1.0`.
+
+### Entry 118 — Final Green Run and Lock Check Before the PR (Deliverable 4f)
+
+artifact: `evidence/final/green-final.txt` (raw output of `python -m pytest -v` on the code of `b7b2a8c`) and `evidence/final/lock-check-final.txt` (raw output of the lock check at `7ea96e9`). `evidence/final/green.txt` (Entry 107, 854 passed at `65ca391`) is kept as the original 4f green run. `prompts/128-FINAL-Green-Run-Final.md` and this entry, from `agent-patches/AGENT-110-FINAL-ledger-and-prompt-green-final.patch`. Branch `feat/final-milestone`, based on `7ea96e9`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent; no subagent.
+
+prompts: Let's continue; yes (`prompts/128-FINAL-Green-Run-Final.md`, section 1).
+
+review: Gustavo Abreu asked for a fresh green run before the PR. A first run (875 passed, 1 setup error: a dropped database connection; 53 min) was not kept; the errored test passed on re-run, and a local PostgreSQL 18 `pgagent` was found logging in to port 5432 unsuccessfully about every 5 seconds and reported to Gustavo as the likely cause. The second run is the evidence.
+
+checks: `python -m pytest -v`: **876 passed, 0 failed, 1 warning in 753.34 s** (`evidence/final/green-final.txt`; the warning is Starlette's `httpx` deprecation). `git diff --stat 929b9ec HEAD -- tests/api tests/acceptance`: no output (`evidence/final/lock-check-final.txt`). Page tests at `b7b2a8c`: 59 passed, lines 100% (Entry 116).
+
+evidence: CS 690 Final Project Milestone handout 4f (green run; run the lock check again before `v1.0`); Entries 107, 114, 116.
+
+risk: The lock check ran against the lock commit, not the tag, because `final-tests-locked` is not in this clone; it should be repeated against the tag once pushed. Intermittent dropped database connections may recur until `pgagent` is stopped.
