@@ -2124,3 +2124,19 @@ checks: Documentation only. `git apply --check` on AGENT-119: passed. `grep -c D
 evidence: Entry 122; `docs/backend-design.md` §1 (`request_status_changes` CHECK); the test-writer's report for AGENT-118.
 
 risk: None beyond the correction; the agent now asserts that each text replacement changed what it meant to.
+
+### Entry 125 — S-2 Tests, Written Before the Code
+
+artifact: `tests/test_s2_status.py` (new; 71 test functions, 152 cases) and `tests/test_export_openapi.py` (route list and model names gain the five S-2 routes and `StatusIn`, `ManagerRequestOut`, `StatusChangeOut`), from `agent-patches/AGENT-118-PROD-s2-tests.patch`. `prompts/135-PROD-S2-Tests-First.md` and this entry, from `agent-patches/AGENT-120-PROD-ledger-and-prompt-s2-tests.patch`. Branch `feat/production-v1`, based on `832312a`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026. The `test-writer` subagent wrote the tests from the accepted design, contract and criteria only (never from code; the routes did not exist); the main agent applied and ran them.
+
+prompts: Yes, please start the next stage and continue until you are complete with all stages (`prompts/135-PROD-S2-Tests-First.md`, section 1).
+
+review: Gustavo Abreu asked the agent to carry S-2 through every stage; he has not reviewed the tests. They cover AC-7 to AC-10 and AC-39 to AC-43 (the nine planned names in S-2 §9), INV-18 to INV-23, R1 to R5, the §7 edge cases and a two-connection concurrency test for D4. The test-writer's open points are recorded in prompt 135; point 4 was settled in Entry 124.
+
+checks: Before any S-2 code: `python -m pytest tests/test_s2_status.py tests/test_export_openapi.py`: **138 failed, 26 passed** (the passes are 404s on routes that do not exist yet, unchanged export expectations and seed checks). Not part of a full run yet.
+
+evidence: `docs/design/S-2.md`; `docs/backend-design.md` §2 INV-18 to INV-23, §4, §5; backlog AC-7 to AC-10, AC-39 to AC-43.
+
+risk: Expected values that the design implies but does not state (prompt 135, points 3, 5, 6) are now pinned by tests; a different reading by the team would mean changing them by hand. The concurrency test relies on threads and a held row lock and may be timing-sensitive.
