@@ -1884,3 +1884,19 @@ checks: `python -m pytest -v tests/test_api_properties.py`: **1 passed, 1 warnin
 evidence: CS 690 Final Project Milestone handout 6b; `docs/backend-design.md` §2 (INV-9, INV-13, INV-14), §3–§5; Entries 87, 107.
 
 risk: With `derandomize=True` the same 25 examples run every time, so the test finds nothing new on re-runs; more examples (or `derandomize=False` in a separate run) would explore more. It checks INV-9, INV-13 and INV-14 only through the API's list, so a bug that hides a row from the list would also hide it from the check.
+
+### Entry 110 — Phase 6 Step 2: v0 Page on a localStorage Data Module (handout 5; S-1 FA-1, S-6 FA-1/FA-2)
+
+artifact: `web/src/api/data.js` (new: the page's only data module, v0 on localStorage; async `setCurrentUser`, `getCurrentUser`, `resetStore`, `submitRequest`, `listRequests`, `getRequest`, `createSchedule`, `getMySchedule`, `listPayments`, `runPayments`, `recordManualPayment`, each resolving to `{ok, status, data | detail}`), `web/src/demo.js` (new: the demo users, communities, units, categories and methods as the demo loader creates them), `web/src/panels/` (new: `RequestsPanel`, `SchedulePanel`, `PaymentsPanel`, `ManagerPanel`, `Message`), `web/src/App.jsx` (user selector and the panels for each membership), from `agent-patches/AGENT-88-FINAL-phase6-v0-page.patch`; `web/src/panels/panels.test.jsx` and `web/src/demo.test.js` (new; 30 tests with the scaffold's), from `agent-patches/AGENT-90-FINAL-phase6-page-component-tests.patch`. `prompts/120-FINAL-Phase6-v0-Page.md` and this entry, from `agent-patches/AGENT-92-FINAL-ledger-and-prompt-v0-page.patch`. Branch `feat/final-milestone`, based on `2ed58d7`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026. The main agent wrote the page; the `test-writer` subagent wrote the component tests (run in a scratch copy with `node_modules` linked; Vitest wrote its own cache files into the git-ignored `node_modules/.vitest-cache`).
+
+prompts: Please help me get to the final outcome if we can parallelize; continue with Phase 6 (`prompts/120-FINAL-Phase6-v0-Page.md`, section 1).
+
+review: Gustavo Abreu asked to continue with Phase 6 and to parallelize toward the final outcome; he has not reviewed the page or the tests. The main agent first copied the page files straight into `web/` to check the build, which bypassed the patch workflow; it put the tree back (restored `App.jsx`, removed the copied files) and applied the same files as AGENT-88. v0 is deliberately simpler than the backend: no Pending state, no retries (D17, D35), no run lock (D32), no check that a schedule is due only after its creation date (D25); the characterization tests (5a) pin this behaviour before the swap to the API (5b). The test-writer used a run date of 2099-01-05 rather than 2026-12-05 so the test does not pin the D25 gap. The user selector uses the demo list because the API has no route listing users; it is not authentication (S-1 §3).
+
+checks: `npm run coverage`: **30 passed** (3 files); lines 97.11%, statements 89.01%, branches 79.78%, functions 95.18% (gate: lines 80%). `npm run build`: OK. Run with Homebrew Node 25.6.0 (Entry 108).
+
+evidence: CS 690 Final Project Milestone handout 5 (page with its data module), 5a (pin before change), 6a (page coverage gate); `docs/design/S-1.md` FA-1; `docs/design/S-6.md` FA-1, FA-2, D36, D37; `docs/plans/backend-plan.md` "How the page calls the API".
+
+risk: The v0 module keeps a hard-coded copy of the dues, categories and demo ids; it disagrees with the backend in the ways listed in the review, which is expected until 5b. The demo user ids are correct only when the demo loader ran on an empty schema. Branch coverage is 79.78%; only the line gate (80%) is enforced.

@@ -1,0 +1,396 @@
+// Component tests for the page (S-1 FA-1; S-6 FA-1, FA-2, D36, D37). Each test renders <App/>,
+// chooses a user with the "User" selector and works through the panels as a person would.
+// Expected values come from S-1 §4 and D1 to D21, and S-6 §4, D1, D21 to D25, D34, D36, D37.
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, test } from 'vitest'
+import App from '../App.jsx'
+import * as data from '../api/data.js'
+
+const R1 = 1 // resident of Mountain Ridge (community 1), unit "12"
+const R3 = 3 // another resident of Mountain Ridge, unit "20"
+const M1 = 6 // manager of Mountain Ridge (1) and Pine Hollow (2)
+const B1 = 8 // board member of Mountain Ridge
+
+// A far-future run date: a schedule created today is due on it under S-6 D25 (the date with its
+// day must be strictly after the schedule's created_at date), whatever day the tests run.
+const RUN_MONTH = '2099-01'
+const RUN_DATE = '2099-01-05'
+
+beforeEach(() => {
+  localStorage.clear()
+  data.resetStore()
+  data.setCurrentUser(null)
+})
+
+afterEach(() => {
+  cleanup()
+})
+
+function chooseUser(id) {
+  fireEvent.change(screen.getByLabelText('User'), { target: { value: id === null ? '' : String(id) } })
+}
+
+function region(name) {
+  return screen.getByRole('region', { name })
+}
+
+function form(container, name) {
+  return within(container).getByRole('form', { name })
+}
+
+function type(input, value) {
+  fireEvent.change(input, { target: { value } })
+}
+
+function alerts(container) {
+  return within(container)
+    .queryAllByRole('alert')
+    .map((a) => a.textContent)
+}
+
+async function submitRequest(resident, category, description) {
+  const f = form(resident, 'New request')
+  fireEvent.change(within(f).getByRole('combobox'), { target: { value: category } })
+  type(within(f).getByRole('textbox'), description)
+  fireEvent.click(within(f).getByRole('button', { name: 'Submit request' }))
+}
+
+async function createSchedule(resident, method, day, token) {
+  const f = await within(resident).findByRole('form', { name: 'New schedule' })
+  fireEvent.change(within(f).getByRole('combobox'), { target: { value: method } })
+  const [dayInput, tokenInput] = within(f).getAllByRole('textbox')
+  type(dayInput, String(day))
+  type(tokenInput, token)
+  fireEvent.click(within(f).getByRole('button', { name: 'Create schedule' }))
+}
+
+async function showPayments(container, month) {
+  const f = form(container, 'Payment history')
+  type(within(f).getByRole('textbox'), month)
+  fireEvent.click(within(f).getByRole('button', { name: 'Show payments' }))
+}
+
+async function recordManual(manager, unitLabel, month) {
+  const f = form(manager, 'Manual payment')
+  const unit = within(f).getByRole('combobox')
+  const option = within(unit)
+    .getAllByRole('option')
+    .find((o) => o.textContent === unitLabel)
+  fireEvent.change(unit, { target: { value: option.value } })
+  type(within(f).getByRole('textbox'), month)
+  fireEvent.click(within(f).getByRole('button', { name: 'Record manual payment' }))
+}
+
+async function startRun(manager, date) {
+  const f = form(manager, 'Payment run')
+  type(within(f).getByRole('textbox'), date)
+  fireEvent.click(within(f).getByRole('button', { name: 'Start payment run' }))
+}
+
+async function tableRows(container) {
+  const table = await within(container).findByRole('table', { name: 'Payments' })
+  return within(table)
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => within(row).getAllByRole('cell').map((c) => c.textContent))
+}
+
+describe('no user chosen (S-1 FA-1, D1)', () => {
+  test('FA-1: the page asks for a user and shows no panel', () => {
+    render(<App />)
+    expect(screen.getByText('Choose a user to start.')).toBeTruthy()
+    expect(screen.queryAllByRole('region').length).toBe(0)
+  })
+
+  test('FA-1: choosing a user and then no user shows the prompt again', async () => {
+    render(<App />)
+    chooseUser(R1)
+    expect(screen.queryByText('Choose a user to start.')).toBe(null)
+    chooseUser(null)
+    expect(screen.getByText('Choose a user to start.')).toBeTruthy()
+  })
+})
+
+describe('resident: maintenance requests (S-1 AC-1 to AC-6, FA-1)', () => {
+  test('AC-1, AC-4: a submitted request appears in My requests with status Open', async () => {
+    render(<App />)
+    chooseUser(R1)
+    const resident = region('resident in community 1')
+    expect(within(resident).getByRole('heading', { name: 'Maintenance requests — Mountain Ridge' })).toBeTruthy()
+    expect(await within(resident).findByText('No requests yet.')).toBeTruthy()
+
+    await submitRequest(resident, 'Electrical', '  Hallway light is out  ')
+
+    const list = await within(resident).findByRole('list', { name: 'My requests' })
+    const items = within(list).getAllByRole('listitem').map((li) => li.textContent)
+    expect(items.length).toBe(1)
+    // S-1 D9: the description is stored trimmed; a new request is Open.
+    expect(items[0]).toMatch(/^#\d+ Electrical: Hallway light is out — Open$/)
+    expect(alerts(resident)).toEqual([])
+    // The description box is cleared after a successful submit.
+    expect(within(form(resident, 'New request')).getByRole('textbox').value).toBe('')
+  })
+
+  test('AC-2 (S-1 §4): a blank description is refused with "Description is required"', async () => {
+    render(<App />)
+    chooseUser(R1)
+    const resident = region('resident in community 1')
+    await submitRequest(resident, 'Plumbing', '   ')
+    await waitFor(() => expect(alerts(resident)).toEqual(['Description is required']))
+    expect(within(resident).getByText('No requests yet.')).toBeTruthy()
+  })
+
+  test('S-1 §4: looking up my own request shows it', async () => {
+    render(<App />)
+    chooseUser(R1)
+    const resident = region('resident in community 1')
+    await submitRequest(resident, 'Pool', 'Pool gate does not latch')
+    const list = await within(resident).findByRole('list', { name: 'My requests' })
+    const id = within(list).getAllByRole('listitem')[0].textContent.match(/^#(\d+)/)[1]
+
+    const f = form(resident, 'Look up a request')
+    type(within(f).getByRole('textbox'), id)
+    fireEvent.click(within(f).getByRole('button', { name: 'Look up' }))
+
+    const shown = await within(resident).findByLabelText('Looked-up request')
+    expect(shown.textContent).toBe(`#${id} Pool: Pool gate does not latch — Open`)
+  })
+
+  test('S-1 D3: looking up a missing request id shows "Not found"', async () => {
+    render(<App />)
+    chooseUser(R1)
+    const resident = region('resident in community 1')
+    const f = form(resident, 'Look up a request')
+    type(within(f).getByRole('textbox'), '999')
+    fireEvent.click(within(f).getByRole('button', { name: 'Look up' }))
+    await waitFor(() => expect(alerts(resident)).toEqual(['Not found']))
+    expect(within(resident).queryByLabelText('Looked-up request')).toBe(null)
+  })
+
+  test("S-1 D2, D3: a neighbour's request looks the same as a missing one", async () => {
+    render(<App />)
+    chooseUser(R1)
+    const mine = region('resident in community 1')
+    await submitRequest(mine, 'Other', 'Noise from the roof')
+    const list = await within(mine).findByRole('list', { name: 'My requests' })
+    const id = within(list).getAllByRole('listitem')[0].textContent.match(/^#(\d+)/)[1]
+
+    chooseUser(R3)
+    const neighbour = region('resident in community 1')
+    expect(await within(neighbour).findByText('No requests yet.')).toBeTruthy()
+    const f = form(neighbour, 'Look up a request')
+    type(within(f).getByRole('textbox'), id)
+    fireEvent.click(within(f).getByRole('button', { name: 'Look up' }))
+    await waitFor(() => expect(alerts(neighbour)).toEqual(['Not found']))
+  })
+})
+
+describe('resident: payment schedule (S-6 AC-18, FA-1)', () => {
+  test('AC-18: creating a debit schedule on day 5 shows it, never the token', async () => {
+    render(<App />)
+    chooseUser(R1)
+    const resident = region('resident in community 1')
+    await createSchedule(resident, 'debit', 5, 'pm_card_visa')
+
+    const shown = await within(resident).findByLabelText('My schedule')
+    expect(shown.textContent).toBe('Scheduled: day 5 of each month, debit')
+    // INV-8: the token is never shown.
+    expect(document.body.textContent).not.toContain('pm_card_visa')
+    // D22: a unit has at most one schedule, so the create form is gone.
+    expect(within(resident).queryByRole('form', { name: 'New schedule' })).toBe(null)
+  })
+
+  test('AC-18: the schedule is still shown, and cannot be created again, after choosing the user again', async () => {
+    render(<App />)
+    chooseUser(R1)
+    await createSchedule(region('resident in community 1'), 'ach', 12, 'pm_test_ach')
+    await screen.findByLabelText('My schedule')
+
+    chooseUser(M1)
+    chooseUser(R1)
+    const shown = await screen.findByLabelText('My schedule')
+    expect(shown.textContent).toBe('Scheduled: day 12 of each month, ach')
+    expect(screen.queryByRole('form', { name: 'New schedule' })).toBe(null)
+    expect(document.body.textContent).not.toContain('pm_test_ach')
+  })
+
+  test('S-6 D21: day 29 is refused with "Day must be 1 to 28"', async () => {
+    render(<App />)
+    chooseUser(R1)
+    const resident = region('resident in community 1')
+    await createSchedule(resident, 'credit', 29, 'pm_card_visa')
+    await waitFor(() => expect(alerts(resident)).toEqual(['Day must be 1 to 28']))
+    expect(within(resident).getByRole('form', { name: 'New schedule' })).toBeTruthy()
+  })
+
+  test('S-6 D21: a whitespace-only token is refused with "Token is required"', async () => {
+    render(<App />)
+    chooseUser(R1)
+    const resident = region('resident in community 1')
+    await createSchedule(resident, 'debit', 5, '   ')
+    await waitFor(() => expect(alerts(resident)).toEqual(['Token is required']))
+    expect(within(resident).queryByLabelText('My schedule')).toBe(null)
+  })
+})
+
+describe('resident: payment history (S-6 AC-19 to AC-22, D8, FA-1)', () => {
+  test('S-6 §4: a month with no payments shows "No payments for 2026-11."', async () => {
+    render(<App />)
+    chooseUser(R1)
+    const resident = region('resident in community 1')
+    await showPayments(resident, '2026-11')
+    expect(await within(resident).findByText('No payments for 2026-11.')).toBeTruthy()
+    expect(within(resident).queryByRole('table', { name: 'Payments' })).toBe(null)
+  })
+
+  test('S-6 §4: month "2026-13" is refused with "Invalid month"', async () => {
+    render(<App />)
+    chooseUser(R1)
+    const resident = region('resident in community 1')
+    await showPayments(resident, '2026-13')
+    await waitFor(() => expect(alerts(resident)).toEqual(['Invalid month']))
+    expect(within(resident).queryByRole('table', { name: 'Payments' })).toBe(null)
+  })
+
+  test("AC-19, D8: a resident sees only their own unit's payments", async () => {
+    render(<App />)
+    chooseUser(M1)
+    const manager = region('manager in community 1')
+    await recordManual(manager, '12', '2026-12')
+    await within(manager).findByText('Recorded: 2026-12, Paid')
+    await recordManual(manager, '20', '2026-12')
+    await within(manager).findAllByText('Recorded: 2026-12, Paid')
+
+    chooseUser(R1)
+    const resident = region('resident in community 1')
+    await showPayments(resident, '2026-12')
+    expect(await tableRows(resident)).toEqual([['12', '2026-12', '$185.00', 'manual', 'Paid', '1']])
+  })
+})
+
+describe('manager: manual payment (S-6 D37, FA-2)', () => {
+  test('D37: recording unit 12 for 2026-12 shows "Recorded: 2026-12, Paid"', async () => {
+    render(<App />)
+    chooseUser(M1)
+    const manager = region('manager in community 1')
+    expect(within(manager).getByRole('heading', { name: 'Manager' })).toBeTruthy()
+    await recordManual(manager, '12', '2026-12')
+    expect(await within(manager).findByText('Recorded: 2026-12, Paid')).toBeTruthy()
+    expect(alerts(manager)).toEqual([])
+  })
+
+  test('D37, R1: recording the same unit and month again shows "Payment already recorded"', async () => {
+    render(<App />)
+    chooseUser(M1)
+    const manager = region('manager in community 1')
+    await recordManual(manager, '12', '2026-12')
+    await within(manager).findByText('Recorded: 2026-12, Paid')
+    await recordManual(manager, '12', '2026-12')
+    await waitFor(() => expect(alerts(manager)).toEqual(['Payment already recorded']))
+    expect(within(manager).queryByText('Recorded: 2026-12, Paid')).toBe(null)
+  })
+
+  test('D37: in Pine Hollow, which has no dues set, it shows "Dues are not set"', async () => {
+    render(<App />)
+    chooseUser(M1)
+    const pine = region('manager in community 2')
+    await recordManual(pine, '3', '2026-12')
+    await waitFor(() => expect(alerts(pine)).toEqual(['Dues are not set']))
+  })
+
+  test('D37: billing month "2026-13" is refused with "Invalid billing month"', async () => {
+    render(<App />)
+    chooseUser(M1)
+    const manager = region('manager in community 1')
+    await recordManual(manager, '12', '2026-13')
+    await waitFor(() => expect(alerts(manager)).toEqual(['Invalid billing month']))
+  })
+
+  test('D8, D23: the payments table shows the recorded row (unit 12, $185.00, Paid)', async () => {
+    render(<App />)
+    chooseUser(M1)
+    const manager = region('manager in community 1')
+    await recordManual(manager, '12', '2026-12')
+    await within(manager).findByText('Recorded: 2026-12, Paid')
+    await showPayments(manager, '2026-12')
+    expect(await tableRows(manager)).toEqual([['12', '2026-12', '$185.00', 'manual', 'Paid', '1']])
+  })
+})
+
+describe('manager: payment run, demo mode (S-6 D36, D25, D34, FA-2)', () => {
+  async function residentSchedules(method) {
+    chooseUser(R1)
+    await createSchedule(region('resident in community 1'), method, 5, 'pm_card_visa')
+    await screen.findByLabelText('My schedule')
+    chooseUser(M1)
+    return region('manager in community 1')
+  }
+
+  test('D36, D25: a due debit schedule is charged: "Charged 1, failed 0, skipped 0"', async () => {
+    render(<App />)
+    const manager = await residentSchedules('debit')
+    await startRun(manager, RUN_DATE)
+    expect(await within(manager).findByText('Charged 1, failed 0, skipped 0')).toBeTruthy()
+
+    await showPayments(manager, RUN_MONTH)
+    expect(await tableRows(manager)).toEqual([['12', RUN_MONTH, '$185.00', 'debit', 'Paid', '1']])
+  })
+
+  test('D25: before the schedule day nothing is due: "Charged 0, failed 0, skipped 0"', async () => {
+    render(<App />)
+    const manager = await residentSchedules('debit')
+    await startRun(manager, '2099-01-04')
+    expect(await within(manager).findByText('Charged 0, failed 0, skipped 0')).toBeTruthy()
+    await showPayments(manager, RUN_MONTH)
+    expect(await within(manager).findByText(`No payments for ${RUN_MONTH}.`)).toBeTruthy()
+  })
+
+  test('D25, D16: a month already Paid is skipped: "Charged 0, failed 0, skipped 1"', async () => {
+    render(<App />)
+    const manager = await residentSchedules('debit')
+    await recordManual(manager, '12', RUN_MONTH)
+    await within(manager).findByText(`Recorded: ${RUN_MONTH}, Paid`)
+    await startRun(manager, RUN_DATE)
+    expect(await within(manager).findByText('Charged 0, failed 0, skipped 1')).toBeTruthy()
+  })
+
+  test('D34: an ach schedule is not charged or counted: "Charged 0, failed 0, skipped 0"', async () => {
+    render(<App />)
+    const manager = await residentSchedules('ach')
+    await startRun(manager, RUN_DATE)
+    expect(await within(manager).findByText('Charged 0, failed 0, skipped 0')).toBeTruthy()
+  })
+
+  test('D36: an invalid run date is refused with "Invalid date"', async () => {
+    render(<App />)
+    chooseUser(M1)
+    const manager = region('manager in community 1')
+    await startRun(manager, '5 December')
+    await waitFor(() => expect(alerts(manager)).toEqual(['Invalid date']))
+  })
+})
+
+describe('roles (S-6 OQ4, D7; S-1 FA-1)', () => {
+  test('OQ4: B1, a board member, sees the board-member note and no panel', () => {
+    render(<App />)
+    chooseUser(B1)
+    const board = region('board_member in community 1')
+    expect(within(board).getByText('Your role (board_member) has nothing to do here (S-6 OQ4).')).toBeTruthy()
+    expect(within(board).queryAllByRole('form').length).toBe(0)
+  })
+
+  test('D7, D36: a resident gets no manager panel; M1 gets one per managed community', () => {
+    render(<App />)
+    chooseUser(R1)
+    expect(screen.queryByRole('heading', { name: 'Manager' })).toBe(null)
+    expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual([
+      'resident in community 1',
+    ])
+    chooseUser(M1)
+    expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual([
+      'manager in community 1',
+      'manager in community 2',
+    ])
+    expect(screen.getAllByRole('heading', { name: 'Manager' }).length).toBe(2)
+  })
+})
