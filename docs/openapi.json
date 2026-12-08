@@ -15,6 +15,210 @@
         "title": "ErrorOut",
         "type": "object"
       },
+      "EstateCommunityOut": {
+        "properties": {
+          "community_id": {
+            "title": "Community Id",
+            "type": "integer"
+          },
+          "community_name": {
+            "title": "Community Name",
+            "type": "string"
+          },
+          "paid_by_month": {
+            "items": {
+              "$ref": "#/components/schemas/MonthlyPaidOut"
+            },
+            "title": "Paid By Month",
+            "type": "array"
+          },
+          "paid_cents": {
+            "minimum": 0.0,
+            "title": "Paid Cents",
+            "type": "integer"
+          },
+          "requests_by_age": {
+            "items": {
+              "$ref": "#/components/schemas/RequestAgeBucketOut"
+            },
+            "title": "Requests By Age",
+            "type": "array"
+          },
+          "requests_by_status": {
+            "$ref": "#/components/schemas/RequestCountsOut"
+          },
+          "resident_count": {
+            "minimum": 0.0,
+            "title": "Resident Count",
+            "type": "integer"
+          },
+          "unit_count": {
+            "minimum": 0.0,
+            "title": "Unit Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "community_id",
+          "community_name",
+          "unit_count",
+          "resident_count",
+          "requests_by_status",
+          "requests_by_age",
+          "paid_cents",
+          "paid_by_month"
+        ],
+        "title": "EstateCommunityOut",
+        "type": "object"
+      },
+      "EstateSummaryOut": {
+        "properties": {
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "communities": {
+            "items": {
+              "$ref": "#/components/schemas/EstateCommunityOut"
+            },
+            "title": "Communities",
+            "type": "array"
+          },
+          "paid_by_month": {
+            "items": {
+              "$ref": "#/components/schemas/MonthlyPaidOut"
+            },
+            "title": "Paid By Month",
+            "type": "array"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/EstateTotalsOut"
+          }
+        },
+        "required": [
+          "as_of",
+          "totals",
+          "communities",
+          "paid_by_month"
+        ],
+        "title": "EstateSummaryOut",
+        "type": "object"
+      },
+      "EstateTotalsOut": {
+        "properties": {
+          "community_count": {
+            "minimum": 0.0,
+            "title": "Community Count",
+            "type": "integer"
+          },
+          "paid_cents": {
+            "minimum": 0.0,
+            "title": "Paid Cents",
+            "type": "integer"
+          },
+          "requests_by_age": {
+            "items": {
+              "$ref": "#/components/schemas/RequestAgeBucketOut"
+            },
+            "title": "Requests By Age",
+            "type": "array"
+          },
+          "requests_by_status": {
+            "$ref": "#/components/schemas/RequestCountsOut"
+          },
+          "resident_count": {
+            "minimum": 0.0,
+            "title": "Resident Count",
+            "type": "integer"
+          },
+          "unit_count": {
+            "minimum": 0.0,
+            "title": "Unit Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "community_count",
+          "unit_count",
+          "resident_count",
+          "requests_by_status",
+          "requests_by_age",
+          "paid_cents"
+        ],
+        "title": "EstateTotalsOut",
+        "type": "object"
+      },
+      "ManagerRequestOut": {
+        "description": "A request as a manager sees it (S-2 \u00a74): with its community's name, its unit's label, the\ntime of its latest status change and the request it follows up, if any.",
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "community_id": {
+            "title": "Community Id",
+            "type": "integer"
+          },
+          "community_name": {
+            "title": "Community Name",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "related_request_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Related Request Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "status_changed_at": {
+            "title": "Status Changed At",
+            "type": "string"
+          },
+          "unit_id": {
+            "title": "Unit Id",
+            "type": "integer"
+          },
+          "unit_label": {
+            "title": "Unit Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "community_id",
+          "community_name",
+          "unit_id",
+          "unit_label",
+          "category",
+          "description",
+          "status",
+          "created_at",
+          "status_changed_at",
+          "related_request_id"
+        ],
+        "title": "ManagerRequestOut",
+        "type": "object"
+      },
       "ManualPaymentIn": {
         "description": "POST /communities/{community_id}/units/{unit_id}/manual-payments (S-6 D37 step 5;\nINV-14).",
         "properties": {
@@ -27,6 +231,25 @@
           "billing_month"
         ],
         "title": "ManualPaymentIn",
+        "type": "object"
+      },
+      "MonthlyPaidOut": {
+        "properties": {
+          "amount_cents": {
+            "minimum": 0.0,
+            "title": "Amount Cents",
+            "type": "integer"
+          },
+          "billing_month": {
+            "title": "Billing Month",
+            "type": "string"
+          }
+        },
+        "required": [
+          "billing_month",
+          "amount_cents"
+        ],
+        "title": "MonthlyPaidOut",
         "type": "object"
       },
       "PaymentOut": {
@@ -95,6 +318,64 @@
           }
         },
         "title": "PaymentRunIn",
+        "type": "object"
+      },
+      "RequestAgeBucketOut": {
+        "properties": {
+          "count": {
+            "minimum": 0.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "max_days_exclusive": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Days Exclusive"
+          },
+          "min_days": {
+            "minimum": 0.0,
+            "title": "Min Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "min_days",
+          "max_days_exclusive",
+          "count"
+        ],
+        "title": "RequestAgeBucketOut",
+        "type": "object"
+      },
+      "RequestCountsOut": {
+        "properties": {
+          "in_progress": {
+            "minimum": 0.0,
+            "title": "In Progress",
+            "type": "integer"
+          },
+          "open": {
+            "minimum": 0.0,
+            "title": "Open",
+            "type": "integer"
+          },
+          "resolved": {
+            "minimum": 0.0,
+            "title": "Resolved",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "open",
+          "in_progress",
+          "resolved"
+        ],
+        "title": "RequestCountsOut",
         "type": "object"
       },
       "RequestIn": {
@@ -241,6 +522,61 @@
         ],
         "title": "ScheduleOut",
         "type": "object"
+      },
+      "StatusChangeOut": {
+        "description": "One entry of a request's status history (S-2 \u00a74, D7). Never the user id.",
+        "properties": {
+          "changed_at": {
+            "title": "Changed At",
+            "type": "string"
+          },
+          "changed_by_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed By Role"
+          },
+          "from_status": {
+            "title": "From Status",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "to_status": {
+            "title": "To Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "from_status",
+          "to_status",
+          "changed_by_role",
+          "changed_at"
+        ],
+        "title": "StatusChangeOut",
+        "type": "object"
+      },
+      "StatusIn": {
+        "description": "POST /requests/{request_id}/status (S-2 \u00a74, D2): the target status, exactly one of Open,\nIn progress or Resolved (case-sensitive), otherwise \"Unknown status\".",
+        "properties": {
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "StatusIn",
+        "type": "object"
       }
     }
   },
@@ -250,6 +586,107 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/admin/estate-summary": {
+      "get": {
+        "operationId": "get_estate_summary_admin_estate_summary_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstateSummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unknown user"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Get Estate Summary"
+      }
+    },
+    "/communities/{community_id}/manager/requests": {
+      "get": {
+        "operationId": "list_manager_requests_communities__community_id__manager_requests_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "community_id",
+            "required": true,
+            "schema": {
+              "title": "Community Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ManagerRequestOut"
+                  },
+                  "title": "Response List Manager Requests Communities  Community Id  Manager Requests Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unknown user"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "List Manager Requests"
+      }
+    },
     "/communities/{community_id}/payment-schedules": {
       "post": {
         "operationId": "create_payment_schedule_communities__community_id__payment_schedules_post",
@@ -784,6 +1221,276 @@
           }
         },
         "summary": "Get Request"
+      }
+    },
+    "/requests/{request_id}/follow-ups": {
+      "post": {
+        "operationId": "follow_up_request_requests__request_id__follow_ups_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unknown user"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict with the current state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Invalid request"
+          }
+        },
+        "summary": "Follow Up Request"
+      }
+    },
+    "/requests/{request_id}/reopen": {
+      "post": {
+        "operationId": "reopen_request_requests__request_id__reopen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unknown user"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict with the current state"
+          }
+        },
+        "summary": "Reopen Request"
+      }
+    },
+    "/requests/{request_id}/status": {
+      "post": {
+        "operationId": "change_status_requests__request_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagerRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unknown user"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict with the current state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Invalid request"
+          }
+        },
+        "summary": "Change Status"
+      }
+    },
+    "/requests/{request_id}/status-changes": {
+      "get": {
+        "operationId": "list_status_changes_requests__request_id__status_changes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StatusChangeOut"
+                  },
+                  "title": "Response List Status Changes Requests  Request Id  Status Changes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unknown user"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "List Status Changes"
       }
     }
   }

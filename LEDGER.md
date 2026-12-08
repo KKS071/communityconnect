@@ -2044,3 +2044,516 @@ checks: `git ls-remote --tags origin final-tests-locked`: `929b9ecc1c1f851fe153c
 evidence: CS 690 Final Project Milestone handout 4b (tag `final-tests-locked` and push it), 4f (lock check; run it again before `v1.0`); Entries 94, 107, 118.
 
 risk: The tag was pushed after the build commits it guards were already on the branch, so it is the commit history, not the time of the push, that shows the lock came first (`929b9ec` precedes `b4dae5c`, task 2). The lock check must be run once more before `v1.0`.
+
+### Entry 120 — Production Review Quick Fixes: Request Date (AC-1) and Community Names (S-3, E-3)
+
+artifact: `web/src/panels/RequestsPanel.jsx` (each request row ends with its date as `<time dateTime={created_at}>`), `web/src/App.jsx` (a visible title on each membership section: community, role, and unit for residents), `web/src/styles/components.css` (`.membership__title`, `.membership__role`), from `agent-patches/AGENT-112-PROD-quick-fixes-date-and-community.patch`; the AC-1 test in `web/src/panels/panels.test.jsx`, from `agent-patches/AGENT-113-PROD-ac1-date-test.patch`. `prompts/130-PROD-Review-Quick-Fixes.md` and this entry, from `agent-patches/AGENT-114-PROD-ledger-and-prompt-quick-fixes.patch`. Branch `feat/production-v1`, from `main` at `263f8d4`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026. The main agent made the fixes; the `test-writer` subagent updated the AC-1 page test (run first in a scratch copy).
+
+prompts: Let's implement these changes following our review (https://claude.ai/artifact/91vBa9x8LSrKGxZ4HbqD5A); the human's choices "Quick fixes, then P0 design" and "New branch feat/production-v1" (`prompts/130-PROD-Review-Quick-Fixes.md`, section 1).
+
+review: The fixes come from Gustavo Abreu's production-readiness review (Claude Doc, 2026-12-08), which found that request rows lack the date AC-1 requires and that M1's two manager areas look identical (E-3). He approved the quick fixes. Changing the AC-1 page test's expected value follows AC-1's own wording (status Open and today's date); no other test changed. The rest of the review (P0 stories S-2, S-3, S-9, S-12, S-16, S-6 finish; NFR-1, 2, 4, 5) needs the team's design-doc and contract changes before tests or code (AGENTS.md), and comes next as patches.
+
+checks: `npm run coverage`: **59 passed**; lines 100% (124/124). `npm run build`: OK. No backend file changed, so the backend suite was not run.
+
+evidence: Production-readiness review (Claude Doc, "Built today vs the original plan": S-1 and S-3 rows); `docs/requirements/backlog.md` AC-1; evidence log E-3.
+
+risk: The date shown is the UTC date of `created_at`, so a request made late in the evening in the US shows the next day's date; a local-time display would need a design decision. The community titles are visual only: the API still has no community switch (S-3 is not built).
+
+### Entry 121 — Production v1: P0 Design Proposals (for team approval)
+
+artifact: `docs/proposals/production-v1/` (new, 20 files: `README.md` (index and decision list); story designs `S-2.md`, `S-3.md`, `S-9.md`, `S-12.md`, `S-16.md`, `S-6-finish-NFR-3-stripe.md`; `NFR-1-sign-in.md`, `NFR-2-authorization.md`, `NFR-4-scheduled-runs.md`, `NFR-5-audit-log.md`; draft ADRs `adr-0007-scheduled-payment-runs.md`, `adr-0008-magic-link-sign-in.md`, `adr-0009-stripe-test-mode-processor.md`; four `backend-design-amendment-*.md` and two `backlog-amendment-*.md`). `prompts/131-PROD-P0-Design-Proposals.md` and this entry. All from `agent-patches/AGENT-115-PROD-p0-design-proposals.patch`. Branch `feat/production-v1`, based on `6967577`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026. Four `general-purpose` subagents drafted the proposals in parallel; the main agent consolidated them (one invariant numbering, an index and a single decision list).
+
+prompts: Let's implement these changes following our review (https://claude.ai/artifact/91vBa9x8LSrKGxZ4HbqD5A); the human's choices on start order, branch, sign-in (email magic link) and payments (Stripe, test mode only) (`prompts/131-PROD-P0-Design-Proposals.md`, section 1).
+
+review: Not reviewed by any team member. Status PROPOSED: no contract, design doc, backlog or ADR changes until the team accepts each proposal and moves the accepted text into place (AGENTS.md "API contract rule"). Decisions made by Gustavo Abreu on 2026-12-08 are marked as his; every other decision is marked Proposed with the owner the review names. Blocking team decisions listed in the README: the default sign-in mode for the locked tests; the owner/tenant model; AC-38 versus DD-9 (card fee on debit) and DD-9's legal check; ACH charging (S-6 D34/OQ2); the email provider. Conflicts between drafts are listed, not resolved: status history in two places; two `notifications` table designs; unique `users.email` versus shared tenant/owner addresses; owner of the S-12 hook; the audit export showing board members payment amounts against S-6 OQ4.
+
+checks: INV numbers checked for duplicates across all four backend-design amendments after renumbering (none); AC numbers checked (each defined by one story). Documentation only: no tests run, no application code changed.
+
+evidence: Production-readiness review (Claude Doc, Gustavo Abreu, 2026-12-08); `docs/requirements/backlog.md`; `docs/requirements/evidence-log.md`; `docs/design/S-1.md`, `docs/design/S-6.md`; `docs/backend-design.md`; ADR 0006.
+
+risk: The proposals are long and agent-written; accepting them without a careful read would put unreviewed decisions into the contract. New dependencies (`stripe`, `pyotp`, `cryptography`, `@stripe/*`, an email SDK) are listed but not approved. Several proposals change mutation-tested payment code (NFR-4, NFR-5), so the mutation run must be repeated. Nothing here moves real money; Stripe stays in test mode.
+
+### Entry 122 — S-2 Design Accepted: Design Doc, Contract Rows and Criteria
+
+artifact: `docs/design/S-2.md` (new, ACCEPTED), `docs/backend-design.md` (S-2 rows: §1 `requests.related_request_id` and the `request_status_changes` table; §2 INV-18 to INV-23; §4 five routes and the `ManagerRequestOut`, `StatusChangeOut` and `StatusIn` models; §5 S-2 check-order notes; REOPEN_WINDOW_DAYS among the named settings), `docs/requirements/backlog.md` (AC-39 to AC-43) and `docs/requirements/traceability.md` (five rows). `prompts/132-PROD-S2-Design-Accepted.md` and this entry. All from `agent-patches/AGENT-116-PROD-s2-design-accepted.patch`. Branch `feat/production-v1`, based on `36f6dca`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent; no subagent. The text comes from the proposal of Entry 121.
+
+prompts: Let's continue; the human's answers accepting S-2 as proposed, S-2's own history table, and no backward moves by a manager (`prompts/132-PROD-S2-Design-Accepted.md`, section 1).
+
+review: Gustavo Abreu, project lead, accepted the S-2 design as proposed on 2026-12-08, for the team. He answered S-2 OQ1 (a manager never moves a request back) and OQ5 (S-2 keeps its own history now; NFR-5 may also log later). Still open for others: D9 REOPEN_WINDOW_DAYS = 7 to be confirmed by Kundan Singh (review DD-5); S-2 OQ2 (per-community window) and OQ3 (ordering and paging of Resolved requests). Kundan Singh and Sandeep Garg have not reviewed. S-3's parts were left out until S-3 is accepted.
+
+checks: Documentation only; no tests run, no code changed. `git apply --check` on AGENT-116: passed. The existing contract rows, messages and models are unchanged (S-2 D12).
+
+evidence: Production-readiness review (Claude Doc, 2026-12-08); `docs/proposals/production-v1/S-2.md` and `backend-design-amendment-S2-S3.md` (Entry 121); backlog S-2; evidence E-1, E-2, E-12; Q-6.
+
+risk: The contract now names five routes that do not exist yet; the next commits are the S-2 tests (written first, from the criteria) and then the code. `tests/test_export_openapi.py` pins the exact route list and must be updated as a contract change when the routes are built. REOPEN_WINDOW_DAYS may change if Kundan Singh does not confirm 7.
+
+### Entry 123 — Personas and User Journeys (production v1)
+
+artifact: `docs/proposals/production-v1/user-journeys.md` (new: six fictional composite personas mapped to demo users and evidence, eight moment-by-moment journeys mapped to stories, ACs and build status, a build order derived from them, and open questions), `prompts/133-PROD-Personas-User-Journeys.md` and this entry, from `agent-patches/AGENT-117-PROD-personas-user-journeys.patch`. Branch `feat/production-v1`, based on `0284227`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent; no subagent.
+
+prompts: Let's humanize the User Journeys that we want to use with a persona (`prompts/133-PROD-Personas-User-Journeys.md`, section 1).
+
+review: Gustavo Abreu asked for the journeys; no team member has reviewed them. Status PROPOSED. The personas are fictional composites, stated as such: names, ages and details are invented; every pain point cites the team's evidence (E-1 to E-21, INT-01 to INT-04); only the two quotations recorded in the interview table are presented as real, and other lines are labelled fictional. The resident and tenant personas rest on what managers said about them, not on resident or tenant interviews (none were held).
+
+checks: Documentation only; no tests run, no code changed. Every evidence ID cited exists in `docs/requirements/evidence-log.md`; every story status matches the repository (S-1, S-6 built; S-2 accepted; others proposed or planned).
+
+evidence: `docs/interviews/interviews.md` (participation table, quotations INT-02:P12, INT-03:P11); `docs/requirements/evidence-log.md`; production-readiness review (Claude Doc, 2026-12-08); `docs/proposals/production-v1/README.md`.
+
+risk: Personas can be mistaken for research; the doc says they are composites and that resident and tenant interviews must test them (A-1, A-3, no tenant interviewed). Story statuses will go out of date as stories are built.
+
+### Entry 124 — Fix: S-2 Design Doc Status Line, and D11 for an Unchanged Status
+
+artifact: `docs/design/S-2.md` (status line now says ACCEPTED, as Entry 122 intended; D11 inserts a history row only when the status changes), `prompts/134-PROD-S2-Design-Status-Fix.md` and this entry, from `agent-patches/AGENT-119-PROD-s2-design-status-fix.patch`. Branch `feat/production-v1`, based on `03a6ea3`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent. The `test-writer` subagent found both problems while writing the S-2 tests.
+
+prompts: Yes, please start the next stage and continue until you are complete with all stages (`prompts/134-PROD-S2-Design-Status-Fix.md`, section 1).
+
+review: Correction of the agent's own mistake in Entry 122: its status-line replacement used a regex anchored at the start of the file and silently matched nothing, so `docs/design/S-2.md` kept saying "DRAFT" although Gustavo Abreu had accepted it. The D11 wording is a clarification forced by the table's `from_status <> to_status` CHECK, not a new decision.
+
+checks: Documentation only. `git apply --check` on AGENT-119: passed. `grep -c DRAFT docs/design/S-2.md` is 0 after the fix.
+
+evidence: Entry 122; `docs/backend-design.md` §1 (`request_status_changes` CHECK); the test-writer's report for AGENT-118.
+
+risk: None beyond the correction; the agent now asserts that each text replacement changed what it meant to.
+
+### Entry 125 — S-2 Tests, Written Before the Code
+
+artifact: `tests/test_s2_status.py` (new; 71 test functions, 152 cases) and `tests/test_export_openapi.py` (route list and model names gain the five S-2 routes and `StatusIn`, `ManagerRequestOut`, `StatusChangeOut`), from `agent-patches/AGENT-118-PROD-s2-tests.patch`. `prompts/135-PROD-S2-Tests-First.md` and this entry, from `agent-patches/AGENT-120-PROD-ledger-and-prompt-s2-tests.patch`. Branch `feat/production-v1`, based on `832312a`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026. The `test-writer` subagent wrote the tests from the accepted design, contract and criteria only (never from code; the routes did not exist); the main agent applied and ran them.
+
+prompts: Yes, please start the next stage and continue until you are complete with all stages (`prompts/135-PROD-S2-Tests-First.md`, section 1).
+
+review: Gustavo Abreu asked the agent to carry S-2 through every stage; he has not reviewed the tests. They cover AC-7 to AC-10 and AC-39 to AC-43 (the nine planned names in S-2 §9), INV-18 to INV-23, R1 to R5, the §7 edge cases and a two-connection concurrency test for D4. The test-writer's open points are recorded in prompt 135; point 4 was settled in Entry 124.
+
+checks: Before any S-2 code: `python -m pytest tests/test_s2_status.py tests/test_export_openapi.py`: **138 failed, 26 passed** (the passes are 404s on routes that do not exist yet, unchanged export expectations and seed checks). Not part of a full run yet.
+
+evidence: `docs/design/S-2.md`; `docs/backend-design.md` §2 INV-18 to INV-23, §4, §5; backlog AC-7 to AC-10, AC-39 to AC-43.
+
+risk: Expected values that the design implies but does not state (prompt 135, points 3, 5, 6) are now pinned by tests; a different reading by the team would mean changing them by hand. The concurrency test relies on threads and a held row lock and may be timing-sensitive.
+
+### Entry 126 — S-2 Backend Code
+
+artifact: `app/events.py` (new), `app/settings.py`, `app/models.py`, `app/db.py`, `app/access.py`, `app/seed.py`, `app/main.py`, from `agent-patches/AGENT-121-PROD-s2-code.patch`. `prompts/136-PROD-S2-Backend-Code.md` and this entry, from `agent-patches/AGENT-124-PROD-ledger-and-prompt-s2-code.patch`. Branch `feat/production-v1`, based on `1faf4c8`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent.
+
+prompts: Yes, please start the next stage and continue until you are complete with all stages (`prompts/136-PROD-S2-Backend-Code.md`, section 1).
+
+review: Gustavo Abreu asked the agent to carry S-2 through every stage; he has not reviewed the code. No test was changed: the S-2 tests and the export test are exactly those of Entry 125. The S-12 hook `events.request_status_changed` is a no-op until S-12 is built.
+
+checks: `python -m pytest tests/test_s2_status.py tests/test_export_openapi.py`: 181 passed. Full suite `python -m pytest -q`: **1028 passed, 0 failed** (1 warning, 16 min 43 s). `git diff --stat final-tests-locked HEAD -- tests/api tests/acceptance`: empty.
+
+evidence: `docs/design/S-2.md`; `docs/backend-design.md` §1, §2 INV-18 to INV-23, §4, §5, §6; backlog AC-7 to AC-10, AC-39 to AC-43; run output `agent-patches/.work/runs/s2-full.txt` (git-ignored).
+
+risk: No mutation run on the new code yet. `request_status_changes` is append-only by code only; the database trigger proposed for NFR-5 is not built. `REOPEN_WINDOW_DAYS = 7` is still Proposed (DD-5, Kundan Singh).
+
+### Entry 127 — S-2 Page: Manager Request List, Reopen and Status History
+
+artifact: `web/src/api/data.js`, `web/src/panels/ManagerRequestsPanel.jsx` (new), `web/src/App.jsx`, `web/src/panels/RequestsPanel.jsx`, from `agent-patches/AGENT-122-PROD-s2-page.patch`; `web/src/test/fakeApi.js`, `web/src/panels/s2.test.jsx` (new), `web/src/api/data.test.js`, from `agent-patches/AGENT-123-PROD-s2-page-tests.patch`. `prompts/137-PROD-S2-Page.md` and this entry, from `agent-patches/AGENT-125-PROD-ledger-and-prompt-s2-page.patch`. Branch `feat/production-v1`, based on `965d1a0`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026. The main agent wrote the page code; the `test-writer` subagent wrote the page tests and the fake API's S-2 routes from the criteria and the contract.
+
+prompts: Yes, please start the next stage and continue until you are complete with all stages (`prompts/137-PROD-S2-Page.md`, section 1).
+
+review: Gustavo Abreu asked the agent to carry S-2 through every stage; he has not reviewed the page. All network calls stay in `web/src/api/data.js`. No existing test's expected value changed; `tests/characterization` is untouched.
+
+checks: In `web/`: `npm test -- --coverage`: **81 passed** (6 files), 99.33% of lines, 93.51% of branches. `npm run build`: passed. Backend unchanged since Entry 126 (1028 passed).
+
+evidence: `docs/design/S-2.md`; `docs/backend-design.md` §4 (S-2 rows, page calls); backlog AC-7 to AC-10, AC-39 to AC-43; run output `agent-patches/.work/runs/s2-page-cov.txt` (git-ignored).
+
+risk: The page has no follow-up button yet; AC-42 is covered on the page only through `data.followUpRequest`. Not checked by hand in a browser or by the `contract-checker` yet.
+
+### Entry 128 — Second-Round Decisions on the Production v1 Proposals
+
+artifact: `docs/proposals/production-v1/README.md` (new section with the five decisions and the "Passwords" decision), `docs/proposals/production-v1/S-6-finish-NFR-3-stripe.md` (the AC-38 conflict note becomes "Conflict resolved"), `prompts/138-PROD-Second-Round-Decisions.md` and this entry, from `agent-patches/AGENT-126-PROD-second-round-decisions.patch`. Branch `feat/production-v1`, based on `dea60d7`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent.
+
+prompts: Gustavo Abreu's two answers, quoted in `prompts/138-PROD-Second-Round-Decisions.md`, section 1.
+
+review: The decisions are Gustavo Abreu's; for S-9 he states the team discussed it offline. The agent only recorded them. The proposals stay PROPOSED until each is moved into `docs/design/`, `docs/backend-design.md` and the backlog.
+
+checks: Documentation only; no tests run, no code changed. `git apply --check` on AGENT-126: passed.
+
+evidence: The two answers above; `docs/proposals/production-v1/README.md` "Decisions the team must make before any P0 code".
+
+risk: DD-9's legal check and the production email provider remain open. AC-38 still needs rewording by a human before S-18 is accepted.
+
+### Entry 129 — Allure Test Reports for the Backend and the Page
+
+artifact: `requirements.txt`, `package.json`, `package-lock.json`, `tests/allure_labels.py` (new), `vite.config.js`, `allurerc.mjs` (new), `Makefile`, `.gitignore` (the Allure lines only), `prompts/139-PROD-Allure-Reports.md` and this entry, from `agent-patches/AGENT-127-PROD-allure-reports.patch`. Branch `feat/production-v1`, based on `21418c4`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent.
+
+prompts: Gustavo Abreu's request for Allure reports, quoted in `prompts/139-PROD-Allure-Reports.md`, section 1; his choice "Allure 3, Node only" approved the three new dependencies.
+
+review: Gustavo Abreu chose the tool and approved the dependencies; he has not reviewed the files. No test and no expected value changed; the label plugin is not loaded by a normal `python -m pytest` run, and Vitest adds the reporter only with `ALLURE=1`.
+
+checks: `ALLURE=1 npx vitest run`: 81 passed, 81 Allure results; `npx allure generate allure-results`: report built. `python -m pytest -p tests.allure_labels --alluredir=allure-results tests/test_models.py`: 215 passed; a result carries feature "Typed models" and tag INV-4. The full `make report` was not run (the backend suite takes about 17 minutes).
+
+evidence: The commands above, run by the agent on 2026-12-08.
+
+risk: `npm audit` reports 6 moderate advisories in `glob` and `minimatch`, pulled in by the dev-only Allure CLI; they never reach the built page. Allure labels come from test names, so a test without an AC or INV ID in its name has only a feature label.
+
+### Entry 130 — Production v1 Handover Plan
+
+artifact: `docs/plans/production-v1-handover.md` (new), `prompts/140-PROD-Handover-Plan.md` and this entry, from `agent-patches/AGENT-128-PROD-handover-plan.patch`. Branch `feat/production-v1`, based on `ac4c782`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent.
+
+prompts: Gustavo Abreu's request for a handover plan and the two requests it carries forward, quoted in `prompts/140-PROD-Handover-Plan.md`, section 1.
+
+review: Gustavo Abreu asked for the plan; he has not reviewed it. It records only decisions he made in this session (listed in its §5); the task designs in its §6 are the agent's proposals, to be shown as a plan before each task starts.
+
+checks: Documentation only; no tests run. Every commit, file path, ledger number and status string it cites was checked against the repository when written (`Paid` in `app/payments.py`; the latest story in the review is S-18).
+
+evidence: `git log` of `feat/production-v1`; `docs/proposals/production-v1/README.md`; `app/db.py` (`init_db`); `tests/conftest.py` (per-test schema).
+
+risk: The plan goes out of date as tasks finish; whoever finishes a task should update its numbering table (§2). The Liquibase design must keep the locked `tests/conftest.py` working; the plan says how, but it is untested.
+
+### Entry 131 — T1 Liquibase Schema Ownership: Design First
+
+artifact: `docs/adr/0010-liquibase-owns-the-schema.md` (new), `docs/design/S-1.md` D16,
+`docs/backend-design.md` §1 and §6, `prompts/141-PROD-Liquibase-Design.md` and this entry,
+from `agent-patches/AGENT-129-PROD-liquibase-design.patch`. Branch `feat/production-v1`,
+based on `00ed4f7`. Commit: the commit on that branch that adds this entry.
+
+tool: OpenAI Codex, 2026-12-08, main agent; read-only design reviewer subagent.
+
+prompts: Gustavo Abreu's explicit approval to prepare, check, apply and commit the T1
+documentation plan, quoted verbatim in `prompts/141-PROD-Liquibase-Design.md`.
+
+review: Gustavo Abreu approved the scope and execution; he has not reviewed the resulting
+text. The agent reviewed the design against the handover, existing D16/D18, startup DDL,
+settings and locked per-test fixture. No human review of the patch is claimed.
+
+checks: Documentation only; `git apply --check` and diff whitespace/scope checks passed.
+No tests run: the approved step changes documentation only; migration tests, the full backend
+suite and real fresh-database migration remain required in the implementation step.
+
+evidence: `docs/plans/production-v1-handover.md` T1/T2; S-1 D16/D18; ADR 0001;
+`app/db.py::init_db()`, `app/settings.py`, `tests/conftest.py` (read only).
+
+risk: Target design precedes implementation. The compatibility SQL runner is not Liquibase;
+future changesets must account for repeat initialization and its supported subset. The
+Liquibase image tag remains unselected and requires approval before adding the dependency.
+Local `.claude/settings.json` and `.gitignore` edits are excluded. No runtime behavior changes.
+
+### Entry 132 — T1 Migration Tests Before Implementation
+
+artifact: `tests/test_migrations.py`, from `agent-patches/AGENT-130-PROD-liquibase-tests.patch`;
+`prompts/142-PROD-Liquibase-Tests-First.md` and this entry from AGENT-131. Branch
+`feat/production-v1`, based on `1c4f2db`. Commit: the commit adding this entry.
+
+tool: OpenAI Codex, 2026-12-08; `migration_test_writer` test-writer subagent authored the tests
+from ADR 0010, S-1 D16/D18 and backend design §1/§6 only, without reading application code.
+Main agent transcribed its draft, generated/applied the patch and ran the tests.
+
+prompts: User approval "approved", following the two-commit T1 plan and image recommendation;
+quoted in `prompts/142-PROD-Liquibase-Tests-First.md`.
+
+review: Gustavo Abreu approved execution; he has not reviewed the tests. Main agent reviewed
+scope and design sources. No existing test or expected value changed.
+
+checks: Before implementation, `.venv/bin/python -m pytest tests/test_migrations.py -q`:
+11 failed, 3 passed, 1 warning (1.20 s). Failures identify the missing changelog and reader seam;
+existing schema shape, repeated initialization and isolation pass. Patch application and
+whitespace checks passed. Full-suite validation belongs to the implementation commit.
+
+evidence: `agent-patches/.work/runs/t1-tests-before.txt` (raw, git-ignored); accepted ADR 0010,
+S-1 D16/D18 and backend design §1/§6.
+
+risk: The suite intentionally fails until implementation. Parser fixtures use the agreed
+private `_CHANGELOG_MASTER` Path seam. Only the documented subset is supported; actual
+Liquibase behavior requires a separate Docker migration check.
+
+### Entry 133 — T1 Liquibase Migrations and Compatibility Initialization
+
+artifact: `db/changelog/db.changelog-master.yaml`, `db/changelog/sql/001-baseline.sql`,
+`app/db.py`, `docker-compose.yml`, `Makefile`, `db/liquibase.Dockerfile` from
+`agent-patches/AGENT-132-PROD-liquibase-implementation.patch` and the search-path correction
+`AGENT-133-PROD-liquibase-search-path.patch`; `prompts/143-PROD-Liquibase-Implementation.md`
+and this entry from `AGENT-134-PROD-liquibase-implementation-provenance.patch`. Branch
+`feat/production-v1`, based on tests-first commit `dd1f96d`. Commit: this entry's commit.
+
+tool: OpenAI Codex, 2026-12-08, main agent; read-only `migration_impl_review` code-reviewer
+subagent reviewed the implementation and final search-path fix, with no blocking findings.
+
+prompts: Gustavo Abreu's approval of the two-commit plan and Liquibase 5.0.4, plus his separate
+approval of pgJDBC 42.7.15 and `db/liquibase.Dockerfile`, quoted in prompt 143.
+
+review: Gustavo Abreu approved scope, execution and dependencies; he has not reviewed the
+resulting code. The main agent reviewed the diff and retained the locked tests unchanged.
+The baseline preserves actual existing DDL exactly; it does not add the related_request_id
+self-reference CHECK that the existing contract mentions but existing DDL lacks.
+
+checks: Migration tests: 14 passed, 1 warning (0.90 s). Full backend suite:
+1042 passed, 1 warning in 1618.56s (0:26:58). `git diff --check`, Compose configuration and patch checks passed.
+Docker build verified the downloaded driver's SHA-256. Real `make migrate` passed on a
+fresh isolated PostgreSQL database with pre-provisioned non-public schema `t1_verify`;
+repeat migration ran 0 changesets, and `make migrate-status` reported up to date. Catalog
+comparison of original, compatibility and Liquibase schemas matched columns, types,
+nullability, identities, constraints and indexes. Public schema stayed empty and the
+Liquibase lock was released. Liquibase adopted an already initialized schema containing a
+community without data loss; subsequent compatibility initialization preserved that row
+and migration metadata. Initial real execution exposed an incorrect changelog lookup path;
+explicit LIQUIBASE_SEARCH_PATH and master basename fixed it before successful checks.
+
+evidence: Raw output under `agent-patches/.work/runs/` (git-ignored):
+`t1-tests-before.txt`, `t1-tests-after.txt`, `t1-full-backend.txt`, `t1-image-build.txt`,
+`t1-migrate-fresh.txt`, `t1-migrate-repeat.txt`, `t1-migrate-status.txt`,
+`t1-migrate-existing.txt`, `t1-schema-parity.txt`, `t1-existing-data.txt`,
+`t1-driver-verification.txt`. Isolation used a separate Compose project
+`communityconnect-t1-check` with its own volume and loopback port 55432.
+
+risk: The compatibility reader supports only the documented narrow include/changeset format
+and fails on other constructs; it is not Liquibase tracking. Future changesets must remain
+compatible with repeated initialization. Rollback SQL is supplied but was not executed;
+it would destroy baseline data and needs separate operational authorization. Non-public
+schemas must be provisioned before real migration. Runtime SQL and settings semantics stay
+unchanged. T2 views remain reserved, with no applied placeholder. Local `.claude/settings.json`
+and `.gitignore` changes are excluded; nothing pushed. ADR 0010's pending-image wording is
+historical to its documentation commit; the later image/driver approvals are recorded here.
+
+### Entry 134 — T2 Sample-Data View Contract and Local Inspection Guide
+
+artifact: `docs/sample-data.md` (new), `docs/backend-design.md` §1,
+`prompts/144-PROD-Sample-Data-View-Contract.md` and this entry, through
+`agent-patches/AGENT-135-PROD-sample-data-contract.patch`. Branch `feat/production-v1`,
+based on `bc568ad`. Commit: the commit adding this entry.
+
+tool: OpenAI Codex, 2026-12-08, main agent; read-only `t2_readonly_review` reviewer.
+
+prompts: Gustavo Abreu's approval of all three T2 commits and adminer:6.3.1-standalone,
+quoted verbatim in prompt 144.
+
+review: Gustavo Abreu approved scope and execution; he has not reviewed the resulting text.
+Main agent checked the guide against the loader, seed helpers, baseline and Make/Compose
+behavior. The read-only reviewer checks source accuracy and local setup details.
+
+checks: Documentation-only step. Patch application, whitespace and scope checks passed.
+No tests run; tests-first results and implementation validation belong to the next commits.
+Demo source confirms eight users, nine memberships, three communities, five units, two
+requests, three schedules and no initial payments or ADMIN account.
+
+evidence: `scripts/load_demo_data.py`, `app/seed.py`, ADR 0010, backend design §1,
+production v1 handover T2 and the baseline changelog.
+
+risk: The documented T2 views and Adminer service precede implementation. Views expose all
+rows in the chosen schema for development inspection, not API authorization boundaries.
+The postgres login remains administrative. Payment fixtures in tests will be distinct from
+the untouched demo loader. No application code, dependency or existing test changed here.
+
+### Entry 135 — T2 Inspection View Tests Before SQL
+
+artifact: `tests/test_sample_data_views.py` (new, 20 cases) and the BASE TABLE metadata-query
+filter in `tests/test_migrations.py`, from `agent-patches/AGENT-136-PROD-sample-data-tests.patch`;
+`prompts/145-PROD-Sample-Data-Tests-First.md` and this entry from AGENT-137. Branch
+`feat/production-v1`, based on documentation commit `7af5dba`. Commit: this entry's commit.
+
+tool: OpenAI Codex, 2026-12-08; `t2_test_writer` test-writer authored the tests from the
+committed view contract only, without application source inspection. Child scratch writes
+were sandbox-blocked; it delivered text and the main agent transcribed/generated the patch.
+
+prompts: Gustavo Abreu's approval of all three T2 commits, quoted in prompt 145.
+
+review: Gustavo Abreu approved scope and execution; he has not reviewed the tests. Main agent
+reviewed assertions against the view contract. The existing EXPECTED_COLUMNS mapping and
+assertions remain unchanged; only its metadata query now excludes view columns. No locked
+test, fixture, expected value or application file changed.
+
+checks: Before SQL implementation, `.venv/bin/python -m pytest tests/test_sample_data_views.py
+tests/test_migrations.py -q`: 20 failed, 14 passed, 1 warning (4.06 s). All new failures are
+missing view objects/metadata. Existing migration tests pass. Patch/whitespace checks passed.
+
+evidence: `agent-patches/.work/runs/t2-tests-before.txt` (raw, git-ignored);
+`docs/sample-data.md`, backend design §1 and baseline table contract, ADR 0010.
+
+risk: This commit intentionally fails until T2 SQL is implemented. Dedicated payment fixtures
+cover Paid/Failed/Pending amounts and retries; the real demo loader remains unchanged and
+starts with zero payments. DML rejection asserts the non-updatable SQLSTATE class, rather
+than accepting arbitrary SQL errors.
+
+### Entry 136 — T2 Read-Only Sample-Data Views and Local Adminer
+
+artifact: `db/changelog/sql/002-sample-data-views.sql`, its include in
+`db/changelog/db.changelog-master.yaml`, and `docker-compose.yml` Adminer service,
+from `agent-patches/AGENT-138-PROD-sample-data-views-adminer.patch`;
+`prompts/146-PROD-Sample-Data-Views-Adminer.md` and this entry from AGENT-139.
+Branch `feat/production-v1`, based on tests-first commit `6cd48c8`.
+Commit: the commit adding this entry.
+
+tool: OpenAI Codex, 2026-12-08, main agent; `t2_impl_review` read-only code-reviewer checked
+SQL row meanings, nulls, history ordering, secret exclusion, non-updatability, repeated init
+and Adminer service scope. No blocking findings.
+
+prompts: Gustavo Abreu approved all three T2 commits and adminer:6.3.1-standalone,
+quoted verbatim in prompt 146. No further dependency or application-code changes.
+
+review: Gustavo Abreu approved scope and execution; he has not reviewed the resulting code.
+Main agent reviewed the final diff. Baseline, application code, locked tests and tests-first
+assertions remain unchanged. User's local .claude/settings.json and .gitignore edits excluded.
+
+checks: Before implementation, 20 new failures and 14 existing migration passes (Entry 135).
+After SQL, focused view/migration suite: 34 passed, 1 warning (3.50 s). Full backend suite:
+1062 passed, 1 warning in 1947.83s (0:32:27). Patch application, diff whitespace and Compose configuration checks passed.
+Real Liquibase baseline-to-T2 migration ran only SQL 002 and retained the existing demo data;
+fresh migration applied both changesets. Fresh/upgrade view definitions matched, metadata
+reported all three non-updatable/non-insertable, migration locks released and public schema
+remained empty. Repeat migration ran zero changesets and status reported up to date.
+All four documented query blocks executed unchanged against the isolated demo database:
+9 people/role rows, 2 request rows and initially 0 payment rows; all original base-table counts
+preserved. Adminer 6.3.1 returned HTTP 200, defaulted to server db, accepted PostgreSQL login,
+selected schema demo, and displayed all three views including seeded people/request rows.
+Compose default service list is only db; Adminer is opt-in tools and loopback-bound to 8081.
+
+evidence: Raw git-ignored output under `agent-patches/.work/runs/`: `t2-tests-before.txt`,
+`t2-tests-after.txt`, `t2-full-backend.txt`, `t2-adminer-pull.txt`,
+`t2-baseline-before-upgrade.txt`, `t2-demo-before-upgrade.txt`, `t2-migrate-upgrade.txt`,
+`t2-migrate-fresh.txt`, `t2-migrate-repeat.txt`, `t2-migrate-status.txt`,
+`t2-real-view-checks.txt`, `t2-adminer-smoke.txt` and `t2-compose-config.json`.
+Isolation used project communityconnect-t2-check, separate volume and host database port 55433;
+production and the user's existing database/sample rows were not used for migration checks.
+
+risk: Adminer is an administrative local tool; its postgres login can modify base tables,
+even though supplied joined views reject writes. Never deploy it to production. Views inspect
+all rows in the selected schema and are not API authorization boundaries. Payments start empty
+in the untouched demo loader; dedicated fixtures cover Paid/Failed/Pending attempts and totals.
+Rollback directives supplied but not executed. No real payment processing, new runtime setting,
+API endpoint or base-table change. No push. See docs/sample-data.md for setup and queries.
+
+### Entry 137 — T3 S-19 design and optional demo workflow
+
+artifact: `docs/design/S-19.md`, `docs/sample-data.md`, `prompts/147-PROD-S19-Design.md` and this entry, through `agent-patches/AGENT-140-PROD-S19-Design.patch`.
+Branch `feat/production-v1`, based on `fcbd258`. Commit: the commit adding this entry.
+
+tool: OpenAI Codex, 2026-12-08; main agent; t3_design_review independently reviewed access/snapshot, metrics and demo semantics.
+
+prompts: Gustavo Abreu's approval of all seven T3 steps, quoted verbatim in `prompts/147-PROD-S19-Design.md`.
+
+review: Gustavo Abreu approved scope and execution; he has not reviewed the resulting files.
+Main agent reviewed the diff and design references. No human review is invented.
+
+checks: Documentation only; patch application, whitespace and scope checks passed. No tests run before contract/tests stages.
+
+evidence: Approved T3 plan; production v1 handover T3; S-1 R2; S-6 OQ4; current demo loader/page conventions.
+
+risk: Design precedes implementation. No base-table, loader, dependency or application change. Buckets are display groups, not SLAs. Optional admin refuses unsupported layouts.
+
+### Entry 138 — T3 S-19 API contract and invariants
+
+artifact: `docs/backend-design.md`, `prompts/148-PROD-S19-API-Contract.md` and this entry, through `agent-patches/AGENT-141-PROD-S19-API-Contract.patch`.
+Branch `feat/production-v1`, based on `4066f6f`. Commit: the commit adding this entry.
+
+tool: OpenAI Codex, 2026-12-08; main agent, building on independently reviewed S-19 design.
+
+prompts: Gustavo Abreu's approval of all seven T3 steps, quoted verbatim in `prompts/148-PROD-S19-API-Contract.md`.
+
+review: Gustavo Abreu approved scope and execution; he has not reviewed the resulting files.
+Main agent reviewed the diff and design references. No human review is invented.
+
+checks: Documentation only; patch, whitespace and scope checks passed. No tests run before test-writing step.
+
+evidence: docs/design/S-19.md; approved T3 plan; existing caller/error contract.
+
+risk: Contract precedes implementation. Existing endpoints retain their contract; aggregate response introduces no base-table migration.
+
+### Entry 139 — T3 S-19 acceptance criteria and traceability
+
+artifact: `docs/requirements/backlog.md`, `docs/requirements/traceability.md`, `prompts/149-PROD-S19-Acceptance-Criteria.md` and this entry, through `agent-patches/AGENT-142-PROD-S19-Acceptance-Criteria.patch`.
+Branch `feat/production-v1`, based on `6a0212f`. Commit: the commit adding this entry.
+
+tool: OpenAI Codex, 2026-12-08; main agent, criteria derived from approved S-19 design and API contract.
+
+prompts: Gustavo Abreu's approval of all seven T3 steps, quoted verbatim in `prompts/149-PROD-S19-Acceptance-Criteria.md`.
+
+review: Gustavo Abreu approved scope and execution; he has not reviewed the resulting files.
+Main agent reviewed the diff and design references. No human review is invented.
+
+checks: Documentation only; AC/INV ranges checked against accepted/proposed IDs, patch application and whitespace/scope checks passed. No tests run before tests-first step.
+
+evidence: docs/design/S-19.md; backend design INV-77..83 and estate contract; approved human request.
+
+risk: Traceability names planned artifacts, not passing tests. No existing acceptance criterion or test expected value changed.
+
+### Entry 140 — T3 S-19 backend tests before implementation
+
+artifact: `tests/test_estate_summary.py`, `tests/test_estate_demo.py`, `tests/test_export_openapi.py`, `prompts/150-PROD-S19-Backend-Tests-Provenance.md` and this entry, through `agent-patches/AGENT-144-PROD-S19-Backend-Tests-Provenance.patch`.
+Branch `feat/production-v1`, based on `3674886`. Commit: the commit adding this entry.
+
+tool: OpenAI Codex, 2026-12-08; t3_backend_test_writer wrote tests from committed docs only; main agent generated/applied AGENT-143 and ran the draft. No app/scripts source was inspected by test-writer.
+
+prompts: Gustavo Abreu's approval of all seven T3 steps, quoted verbatim in `prompts/150-PROD-S19-Backend-Tests-Provenance.md`.
+
+review: Gustavo Abreu approved scope and execution; he has not reviewed the resulting files.
+Main agent reviewed the diff and design references. No human review is invented.
+
+checks: Before implementation, .venv/bin/python -m pytest tests/test_estate_summary.py tests/test_estate_demo.py tests/test_export_openapi.py -q: 22 failed, 14 passed, 12 errors, 1 warning (29.29 s). Failures identify missing route/models/provisioning CLI/helper; fixture errors identify the not-yet-added age setting. Patch/whitespace checks passed.
+
+evidence: agent-patches/.work/runs/t3-backend-before.txt; S-19; backend INV-77..83; AC-60..66. Test artifacts from AGENT-143-PROD-S19-Backend-Tests.patch; this provenance from AGENT-144.
+
+risk: Tests intentionally fail before code. Only the explicitly approved OpenAPI route/model set additions change existing expectations. Existing selector assertion remains unchanged as the user requested. Snapshot tests cover no persisted writes/freshness; actual isolation semantics require code review.
+
+### Entry 141 — T3 S-19 backend implementation and demo admin
+
+artifact: `app/access.py`, `app/db.py`, `app/main.py`, `app/models.py`, `app/seed.py`, `app/settings.py`, `scripts/add_demo_admin.py`, `docs/openapi.json`, `prompts/151-PROD-S19-Backend-Provenance.md` and this entry, through `agent-patches/AGENT-147-PROD-S19-Backend-Provenance.patch`.
+Branch `feat/production-v1`, based on `85ad49f`. Commit: the commit adding this entry.
+
+tool: OpenAI Codex, 2026-12-08; main agent; t3_backend_review independently reviewed SQL scope, snapshots, counts, Paid/age/month semantics, safe fields and serialized demo provisioning, with no blocking findings (including a final CLI-argument review).
+
+prompts: Gustavo Abreu's approval of all seven T3 steps, quoted verbatim in `prompts/151-PROD-S19-Backend-Provenance.md`.
+
+review: Gustavo Abreu approved scope and execution; he has not reviewed the resulting files.
+Main agent reviewed the diff and design references. No human review is invented.
+
+checks: Focused before code:22 failed/14 passed/12 errors; after code:48 passed,1 warning(32.05s); final CLI-targeted tests:16 passed,1 warning(4.04s), help exits0 and unknown args exit1 before any database connection. Full backend: 1098 passed, 1 warning in 2725.54s (0:45:25). OpenAPI export/check, patch and whitespace checks passed. Real HTTP on isolated server8013 verified admin MR/PH scope, counts/status, non-admin404 and unauthenticated401, caller query IDs ignored, fresh Paid totals and zero-filled months after two manual demo records.
+
+evidence: AGENT-145 backend patch, AGENT-146 OpenAPI patch, AGENT-155 CLI argument safeguard; raw agent-patches/.work/runs/t3-backend-before.txt, t3-backend-after.txt, t3-full-backend.txt, t3-openapi-export.txt, t3-openapi-check.txt, t3-api-smoke.txt, t3-isolated-admin.txt, t3-demo-final.txt, t3-demo-help.txt, t3-demo-unknown-argument.txt. Isolated project communityconnect-t3-check, databaseport55434/schema t3_demo.
+
+risk: No base-table migration, real processor operation, default-loader or locked-test change. Membership reads stay in access.py; GET uses one REPEATABLE READ READ ONLY snapshot. Demo helper refuses unsupported standard-layout/sequence states and requires fake/demo settings. Page/tests steps follow separately. User subsequently authorized a normal feature-branch push after all seven steps/checks.
+
+### Entry 142 — T3 S-19 page tests before implementation
+
+artifact: `web/src/panels/estate.test.jsx`, `web/src/api/data.test.js`, `web/src/test/fakeApi.js`, `prompts/152-PROD-S19-Page-Tests-Provenance.md` and this entry, through `agent-patches/AGENT-150-PROD-S19-Page-Tests-Provenance.patch`.
+Branch `feat/production-v1`, based on `79f73ad`. Commit: the commit adding this entry.
+
+tool: OpenAI Codex, 2026-12-08; t3_page_test_writer authored tests/fake route from S-19 and contract without production-source inspection; main agent applied patches and ran them.
+
+prompts: Gustavo Abreu's approval of all seven T3 steps, quoted verbatim in `prompts/152-PROD-S19-Page-Tests-Provenance.md`.
+
+review: Gustavo Abreu approved scope and execution; he has not reviewed the resulting files.
+Main agent reviewed the diff and design references. No human review is invented.
+
+checks: Before page code, root Node22 run: 15 failed | 81 passed (96). Earlier identical scratch run:15 failed/81 passed(10.47s). Existing tests/expectations untouched; whitespace/patch checks passed.
+
+evidence: AGENT-148 page tests, AGENT-149 four-digit fake years, AGENT-156 numeric max-year termination; raw t3-page-before.txt and t3-page-root-before.txt.
+
+risk: Tests intentionally fail until page code. User declined editing web/src/demo.test.js, which remains unchanged; base USERS stays eight and optional admin is exposed separately in step7. Fake changes model only the approved estate contract, not production implementation.
+
+### Entry 143 — T3 S-19 admin estate page
+
+artifact: `web/src/panels/EstatePanel.jsx`, `web/src/App.jsx`, `web/src/demo.js`, `web/src/api/data.js`, `web/src/styles/components.css`, `vite.config.js`, `package.json`, `package-lock.json`, `prompts/153-PROD-S19-Page-Provenance.md` and this entry, through `agent-patches/AGENT-154-PROD-S19-Page-Provenance.patch`.
+Branch `feat/production-v1`, based on `c20dce0`. Commit: the commit adding this entry.
+
+tool: OpenAI Codex, 2026-12-08; main agent; t3_page_review independently reviewed scope, accessibility, async safety, optional-admin/base-user contract and lazy loading with no blocking findings.
+
+prompts: Gustavo Abreu's approval of all seven T3 steps, quoted verbatim in `prompts/153-PROD-S19-Page-Provenance.md`.
+
+review: Gustavo Abreu approved scope and execution; he has not reviewed the resulting files.
+Main agent reviewed the diff and design references. No human review is invented.
+
+checks: Root Node22 page tests: 96 passed (96), lines 98.98%, 80% gate passed; npm build passed. Candidate checks:96 passed,98.98% lines. Original selector assertion untouched and passes. OpenAPI export/check passed; backend full result recorded in Entry141. Browser preview showed one ADMIN estate with2 communities/4 units/4 residents, real status/paid/age tables and charts, plus resident view without estate. HTTP checks confirmed role denials, fresh totals and zero-filled months.
+
+evidence: AGENT-151 page, AGENT-152 lazy charts, AGENT-153 exact dependency pins, this AGENT-154 provenance; raw t3-page-final-coverage.txt, t3-page-final-build.txt, t3-node22-ci.txt, t3-lazy-candidate-coverage.txt/build.txt, t3-api-smoke.txt and t3-openapi-final-check.txt, plus t3-candidate-audit.json; native browser observations at8014/app.
+
+risk: No sign-in mode, base table, default-loader, old data-module behavior, locked file or original selector test changed. Installed node@22 symlink points to25.6; checks use official SHA256-verified Node22.22.2 in ignored scratch, without altering system tools. Existing six moderate dev-only Allure advisories remain. Charts load only when needed; initial bundle244kB and lazy chart chunk455kB in candidate. Preview data remains isolated; no real payments. User subsequently authorized pushing the finished feature branch to origin after all seven commits/checks; no force-push or merge. The successful push result will be verified against remote HEAD and reported separately.

@@ -12,5 +12,33 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d:ro
+  # Opt-in migration tool. PostgreSQL JDBC is pinned in the approved derived image.
+  liquibase:
+    profiles: [tools]
+    build:
+      context: ./db
+      dockerfile: liquibase.Dockerfile
+    depends_on:
+      - db
+    volumes:
+      - ./db/changelog:/liquibase/changelog:ro
+    environment:
+      LIQUIBASE_COMMAND_URL: jdbc:postgresql://db:5432/communityconnect
+      LIQUIBASE_COMMAND_USERNAME: postgres
+      LIQUIBASE_COMMAND_PASSWORD: postgres
+      LIQUIBASE_COMMAND_DEFAULT_SCHEMA_NAME: ${COMMUNITYCONNECT_DB_SCHEMA:-public}
+      LIQUIBASE_SEARCH_PATH: /liquibase/changelog
+      LIQUIBASE_COMMAND_CHANGELOG_FILE: db.changelog-master.yaml
+    command: [update]
+  # Development/demo inspection only. Never enable this tool in production.
+  adminer:
+    image: adminer:6.3.1-standalone
+    profiles: [tools]
+    depends_on:
+      - db
+    ports:
+      - "127.0.0.1:8081:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: db
 volumes:
   pgdata:

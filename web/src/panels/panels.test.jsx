@@ -138,8 +138,14 @@ describe('resident: maintenance requests (S-1 AC-1 to AC-6, FA-1)', () => {
     const list = await within(resident).findByRole('list', { name: 'My requests' })
     const items = within(list).getAllByRole('listitem').map((li) => li.textContent)
     expect(items.length).toBe(1)
+    // AC-1 requires the date; approved quick fix from the production-readiness review.
+    // The fake sets created_at from the clock, so the shown date is today's UTC date (YYYY-MM-DD).
+    const createdAt = api.state.requests[0].created_at
+    const today = new Date().toISOString().slice(0, 10)
+    expect(createdAt.slice(0, 10)).toBe(today)
     // S-1 D9: the description is stored trimmed; a new request is Open.
-    expect(items[0]).toMatch(/^#\d+ Electrical: Hallway light is out — Open$/)
+    expect(items[0]).toMatch(new RegExp(`^#\\d+ Electrical: Hallway light is out — Open ${today}$`))
+    expect(within(list).getByRole('listitem').querySelector('time').getAttribute('dateTime')).toBe(createdAt)
     expect(alerts(resident)).toEqual([])
     // The description box is cleared after a successful submit.
     expect(within(form(resident, 'New request')).getByRole('textbox').value).toBe('')

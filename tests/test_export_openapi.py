@@ -1,6 +1,7 @@
 """Tests for scripts/export_openapi.py (backend-plan task 12, handout 2b).
 
-Sources: docs/backend-design.md section 4 (the eight routes; POST /payment-runs exists only
+Sources: docs/backend-design.md section 4 (the eight routes, plus the five S-2 routes added by
+docs/design/S-2.md section 4 and D12; POST /payment-runs exists only
 when DEMO_MODE is on, S-6 D36) and section 7 ("docs/openapi.json is exported after the last
 contract change"; the typed models are published in the OpenAPI document; ScheduleOut has no
 token, INV-8); docs/plans/backend-plan.md task 12 ("The file matches /openapi.json").
@@ -17,8 +18,10 @@ from fastapi.testclient import TestClient
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = REPO_ROOT / "scripts" / "export_openapi.py"
 
-# backend-design section 4: the eight contract routes (GET and POST share one path key).
+# backend-design section 4: the eight contract routes (GET and POST share one path key),
+# plus the five S-2 routes (S-2 section 4, D12; backend-design section 4 S-2 rows).
 CONTRACT_PATHS = {
+    "/admin/estate-summary": {"get"},
     "/communities/{community_id}/requests": {"get", "post"},
     "/requests/{request_id}": {"get"},
     "/communities/{community_id}/payment-schedules": {"post"},
@@ -26,10 +29,22 @@ CONTRACT_PATHS = {
     "/communities/{community_id}/payments": {"get"},
     "/payment-runs": {"post"},
     "/communities/{community_id}/units/{unit_id}/manual-payments": {"post"},
+    "/communities/{community_id}/manager/requests": {"get"},
+    "/requests/{request_id}/status": {"post"},
+    "/requests/{request_id}/reopen": {"post"},
+    "/requests/{request_id}/status-changes": {"get"},
+    "/requests/{request_id}/follow-ups": {"post"},
 }
 
-# backend-design section 7: four request models and the four response models of section 4.
+# backend-design section 7: four request models and the four response models of section 4,
+# plus S-2's StatusIn, ManagerRequestOut and StatusChangeOut (backend-design section 4).
 MODEL_NAMES = {
+    "RequestCountsOut",
+    "RequestAgeBucketOut",
+    "MonthlyPaidOut",
+    "EstateTotalsOut",
+    "EstateCommunityOut",
+    "EstateSummaryOut",
     "RequestIn",
     "ScheduleIn",
     "ManualPaymentIn",
@@ -38,6 +53,9 @@ MODEL_NAMES = {
     "ScheduleOut",
     "PaymentOut",
     "RunResultOut",
+    "StatusIn",
+    "ManagerRequestOut",
+    "StatusChangeOut",
 }
 
 HTTP_METHODS = {"get", "put", "post", "delete", "options", "head", "patch", "trace"}
@@ -53,7 +71,8 @@ def exporter(db_schema):
 
 
 def test_task12_build_has_exactly_the_contract_paths_and_methods(exporter):
-    # backend-design section 4: eight routes on seven path keys, nothing else.
+    # backend-design section 4: thirteen routes (eight, plus S-2's five) on twelve path keys,
+    # nothing else.
     doc = exporter.build()
     assert set(doc["paths"]) == set(CONTRACT_PATHS)
     for path, methods in CONTRACT_PATHS.items():

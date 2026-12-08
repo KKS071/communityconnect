@@ -92,3 +92,36 @@ export function recordManualPayment(communityId, unitId, billingMonth) {
     { billing_month: billingMonth },
   )
 }
+
+// ---------------------------------------------------------------- S-2 (docs/design/S-2.md §4)
+
+/** A manager's list of a community's requests, oldest Open first (S-2 D5). */
+export function listManagerRequests(communityId) {
+  return call('GET', `/communities/${id(communityId)}/manager/requests`)
+}
+
+/** A manager moves a request to "In progress" or "Resolved" (S-2 D1-D3). */
+export function changeStatus(requestId, status) {
+  return call('POST', `/requests/${id(requestId)}/status`, { status })
+}
+
+/** The submitter reopens a Resolved request within REOPEN_WINDOW_DAYS (S-2 R4, AC-9). */
+export function reopenRequest(requestId) {
+  return call('POST', `/requests/${id(requestId)}/reopen`)
+}
+
+/** The submitter reports the same problem again, linked to the old request (S-2 D10, AC-42). */
+export function followUpRequest(requestId, { category, description } = {}) {
+  return call('POST', `/requests/${id(requestId)}/follow-ups`, { category, description })
+}
+
+/** A request's status history, oldest first (S-2 D7). */
+export function listStatusChanges(requestId) {
+  return call('GET', `/requests/${id(requestId)}/status-changes`)
+}
+
+
+/** S-19: the server scopes this live summary to the caller's admin communities. */
+export function getEstateSummary() {
+  return call('GET', '/admin/estate-summary')
+}

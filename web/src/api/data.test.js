@@ -152,6 +152,70 @@ describe('routes, methods and bodies (backend-design §4)', () => {
   })
 })
 
+// S-2 routes: docs/design/S-2.md §4 and docs/backend-design.md §4 (the S-2 rows).
+describe('S-2 routes, methods and bodies (S-2 §4)', () => {
+  test('S-2 §4, AC-39: listManagerRequests GETs /communities/{id}/manager/requests with no body', async () => {
+    data.setCurrentUser(6)
+    await data.listManagerRequests(1)
+    const { url, init } = lastCall()
+    expect(url).toBe('/communities/1/manager/requests')
+    expect(init.method).toBe('GET')
+    expect(init.body).toBe(undefined)
+    expect(init.headers).toEqual({ 'X-User-Id': '6' })
+  })
+
+  test('S-2 §4, AC-7: changeStatus POSTs {"status": ...} to /requests/{id}/status', async () => {
+    data.setCurrentUser(6)
+    await data.changeStatus(5, 'In progress')
+    const { url, init } = lastCall()
+    expect(url).toBe('/requests/5/status')
+    expect(init.method).toBe('POST')
+    expect(init.headers).toEqual({ 'X-User-Id': '6', 'Content-Type': 'application/json' })
+    expect(JSON.parse(init.body)).toEqual({ status: 'In progress' })
+  })
+
+  test('S-2 §4, AC-9: reopenRequest POSTs to /requests/{id}/reopen with no body', async () => {
+    data.setCurrentUser(1)
+    await data.reopenRequest(5)
+    const { url, init } = lastCall()
+    expect(url).toBe('/requests/5/reopen')
+    expect(init.method).toBe('POST')
+    expect(init.body).toBe(undefined)
+    expect(init.headers).toEqual({ 'X-User-Id': '1' })
+  })
+
+  test('S-2 §4, D10, AC-42: followUpRequest POSTs {category, description} to /requests/{id}/follow-ups', async () => {
+    data.setCurrentUser(1)
+    await data.followUpRequest(5, { category: 'Plumbing', description: 'Leaking again' })
+    const { url, init } = lastCall()
+    expect(url).toBe('/requests/5/follow-ups')
+    expect(init.method).toBe('POST')
+    expect(init.headers).toEqual({ 'X-User-Id': '1', 'Content-Type': 'application/json' })
+    expect(JSON.parse(init.body)).toEqual({ category: 'Plumbing', description: 'Leaking again' })
+  })
+
+  test('S-2 §4, D7, AC-40: listStatusChanges GETs /requests/{id}/status-changes with no body', async () => {
+    data.setCurrentUser(1)
+    await data.listStatusChanges(5)
+    const { url, init } = lastCall()
+    expect(url).toBe('/requests/5/status-changes')
+    expect(init.method).toBe('GET')
+    expect(init.body).toBe(undefined)
+    expect(init.headers).toEqual({ 'X-User-Id': '1' })
+  })
+
+  test('S-2 §4, D3: a 409 from changeStatus resolves to {ok: false, status, detail}', async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(409, { detail: 'Status must move to In progress first' }, 'Conflict'),
+    )
+    expect(await data.changeStatus(5, 'Resolved')).toEqual({
+      ok: false,
+      status: 409,
+      detail: 'Status must move to In progress first',
+    })
+  })
+})
+
 describe('results (backend-design §3)', () => {
   test('§4: a success resolves to {ok: true, status, data} with the JSON body', async () => {
     const body = { id: 3, unit_id: 1, method: 'debit', day_of_month: 5, active: true }
@@ -214,5 +278,29 @@ describe('resetStore (5b)', () => {
     expect(data.resetStore()).toBe(undefined)
     expect(fetchMock).not.toHaveBeenCalled()
     expect(data.getCurrentUser()).toBe(6)
+  })
+})
+
+
+// S-19 D12: the estate export retains the existing shared result/header contract.
+describe('S-19 estate summary (AC-60, AC-64, AC-65)', () => {
+  test('AC-65: getEstateSummary GETs the unfiltered endpoint as the current caller without a body', async () => {
+    data.setCurrentUser(9)
+    const body = { as_of: '2026-12-08T12:00:00Z', totals: {}, communities: [], paid_by_month: [] }
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, body))
+    expect(await data.getEstateSummary()).toEqual({ ok: true, status: 200, data: body })
+    expect(lastCall()).toEqual({ url: '/admin/estate-summary', init: {
+      method: 'GET', headers: { 'X-User-Id': '9' },
+    } })
+  })
+  test.each([[401, 'Unknown user'], [404, 'Not found'], [500, 'Internal server error']])(
+    'AC-60/64: estate %i retains the server detail', async (status, detail) => {
+      fetchMock.mockResolvedValueOnce(jsonResponse(status, { detail }))
+      expect(await data.getEstateSummary()).toEqual({ ok: false, status, detail })
+    },
+  )
+  test('AC-65: estate network failure uses the shared reachable-server error', async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    expect(await data.getEstateSummary()).toEqual({ ok: false, status: 0, detail: 'The server could not be reached' })
   })
 })

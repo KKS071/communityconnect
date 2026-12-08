@@ -7,7 +7,7 @@ path ids and the membership check (404), so the S-1 D6 order holds. Responses ar
 models, so the stored token is never returned (INV-8)."""
 
 import re
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Request
@@ -18,9 +18,10 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import clock, db, models, payments, processor, settings
-from app.access import (NotFound, require_any_manager, require_manager, require_payment_viewer,
-                        require_resident, require_unit_in_community)
+from app import clock, db, events, models, payments, processor, settings
+from app.access import (NotFound, estate_resident_counts, require_admin_anywhere, require_any_manager, require_manager, require_payment_viewer,
+                        require_request_viewer, require_resident, require_submitter,
+                        require_unit_in_community)
 from app.auth import current_user
 
 _ID = re.compile(r"[1-9][0-9]*")
@@ -33,12 +34,15 @@ _MAX_ID = 9223372036854775807
 _PUBLISHED_MODELS = (
     models.RequestIn, models.ScheduleIn, models.ManualPaymentIn, models.PaymentRunIn,
     models.RequestOut, models.ScheduleOut, models.PaymentOut, models.RunResultOut,
-    models.ErrorOut,
+    models.ErrorOut, models.StatusIn, models.ManagerRequestOut, models.StatusChangeOut,
+    models.RequestCountsOut, models.RequestAgeBucketOut, models.MonthlyPaidOut,
+    models.EstateTotalsOut, models.EstateCommunityOut, models.EstateSummaryOut,
 )
 
 # The error statuses each route can return (backend-design section 4), published in the OpenAPI
 # document with the section 3 body {"detail": "<message>"} (contract check 5c, finding 3).
 _ERROR_STATUSES = {
+    ("get", "/admin/estate-summary"): ("401", "404", "500"),
     ("post", "/communities/{community_id}/requests"): ("401", "404", "422"),
     ("get", "/communities/{community_id}/requests"): ("401", "404"),
     ("get", "/requests/{request_id}"): ("401", "404"),
@@ -48,7 +52,16 @@ _ERROR_STATUSES = {
     ("post", "/payment-runs"): ("401", "404", "409", "422", "500"),
     ("post", "/communities/{community_id}/units/{unit_id}/manual-payments"):
         ("401", "404", "409", "422"),
+    # S-2 (docs/design/S-2.md §4)
+    ("get", "/communities/{community_id}/manager/requests"): ("401", "404"),
+    ("post", "/requests/{request_id}/status"): ("401", "404", "409", "422"),
+    ("post", "/requests/{request_id}/reopen"): ("401", "404", "409"),
+    ("post", "/requests/{request_id}/follow-ups"): ("401", "404", "409", "422"),
+    ("get", "/requests/{request_id}/status-changes"): ("401", "404"),
 }
+
+# S-2 D3: the order of the statuses, for "Status cannot move back".
+_STATUS_RANK = {"Open": 0, "In progress": 1, "Resolved": 2}
 _ERROR_DESCRIPTIONS = {
     "401": "Unknown user", "404": "Not found", "409": "Conflict with the current state",
     "422": "Invalid request", "500": "Internal server error",
@@ -103,6 +116,58 @@ def community_manager_unit(community_id: str, unit_id: str,
     return {"community_id": cid, "unit_id": uid}
 
 
+# ------------------------------------------------------------ S-2 ordered dependencies (§5)
+
+
+def _the_request(conn, request_id: str) -> dict:
+    """Step 2 and the first part of step 3 for /requests/{request_id}/...: a valid id of an
+    existing request, otherwise 404 (S-1 D14, INV-2)."""
+    row = conn.execute("SELECT * FROM requests WHERE id = %s", (_parse_id(request_id),)).fetchone()
+    if row is None:
+        raise NotFound()
+    return row
+
+
+def community_manager(community_id: str, user: int = Depends(current_user)) -> int:
+    """S-2 manager list: the caller (401), the path id (404), a manager of the community (404)."""
+    cid = _parse_id(community_id)
+    with db.connect() as conn:
+        require_manager(conn, user, cid)
+    return cid
+
+
+def request_manager(request_id: str, user: int = Depends(current_user)) -> dict:
+    """S-2 R1, INV-18: a manager of the request's community; everyone else 404."""
+    with db.connect() as conn:
+        row = _the_request(conn, request_id)
+        require_manager(conn, user, row["community_id"])
+    return {"request": row, "user": user}
+
+
+def request_submitter(request_id: str, user: int = Depends(current_user)) -> dict:
+    """S-2 R4, INV-21: the submitter, still a resident of the request's community; else 404."""
+    with db.connect() as conn:
+        row = _the_request(conn, request_id)
+        require_submitter(conn, user, row)
+    return {"request": row, "user": user}
+
+
+def request_viewer(request_id: str, user: int = Depends(current_user)) -> dict:
+    """S-2 D7: a manager of the request's community, or its submitter-resident; else 404."""
+    with db.connect() as conn:
+        row = _the_request(conn, request_id)
+        require_request_viewer(conn, user, row)
+    return {"request": row, "user": user}
+
+
+def _timestamp() -> str:
+    return clock.now().strftime("%Y-%m-%dT%H:%M:%SZ")  # S-2 D6 (S-6 D24)
+
+
+def _conflict(detail: str) -> JSONResponse:
+    return JSONResponse(status_code=409, content={"detail": detail})
+
+
 def json_body(model, access_dependency):
     """Step 4 and 5: validate the body only after the access dependency has passed (ADR 0004).
     Content-Type is not read (S-1 D15). FastAPI caches the access dependency per request, so it
@@ -152,6 +217,16 @@ def create_app() -> FastAPI:
     async def _server_error(request: Request, exc: Exception):
         # Section 3; S-6 D36 step 6: never a traceback in the body.
         return JSONResponse(status_code=500, content={"detail": "Internal server error"})
+
+    @app.get("/admin/estate-summary", response_model=models.EstateSummaryOut)
+    def get_estate_summary(user: int = Depends(current_user)):
+        # Scope and all aggregates share one read-only MVCC snapshot (S-19 D3).
+        as_of = clock.now().astimezone(timezone.utc).replace(microsecond=0)
+        with db.connect() as conn:
+            conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+            community_ids = require_admin_anywhere(conn, user)
+            resident_counts, resident_total = estate_resident_counts(conn, community_ids)
+            return db.estate_summary(conn, community_ids, resident_counts, resident_total, as_of)
 
     @app.post("/communities/{community_id}/requests", status_code=201,
               response_model=models.RequestOut, openapi_extra=_request_body(models.RequestIn))
@@ -259,6 +334,79 @@ def create_app() -> FastAPI:
         except payments.DuesNotConfigured:
             detail = "Dues are not set"
         return JSONResponse(status_code=409, content={"detail": detail})
+
+    # ------------------------------------------------------------------ S-2 status workflow
+
+    @app.get("/communities/{community_id}/manager/requests",
+             response_model=list[models.ManagerRequestOut])
+    def list_manager_requests(community_id: int = Depends(community_manager)):  # D5, INV-22
+        with db.connect() as conn:
+            return db.manager_requests(conn, community_id)
+
+    @app.post("/requests/{request_id}/status", response_model=models.ManagerRequestOut,
+              openapi_extra=_request_body(models.StatusIn))
+    def change_status(
+        target: dict = Depends(request_manager),  # steps 1-3, INV-18
+        body: models.StatusIn = Depends(json_body(models.StatusIn, request_manager)),  # 4-5
+    ):
+        rid = target["request"]["id"]
+        with db.connect_read_committed() as conn:
+            current = db.lock_request(conn, rid)["status"]  # D4: serialized under the row lock
+            new = body.status
+            if new == current:
+                return _conflict("Status is unchanged")
+            if current == "Open" and new == "Resolved":
+                return _conflict("Status must move to In progress first")  # AC-8
+            if _STATUS_RANK[new] < _STATUS_RANK[current]:
+                return _conflict("Status cannot move back")  # D3, OQ1 (no backward moves)
+            change = db.change_request_status(conn, rid, current, new, target["user"],
+                                              _timestamp())
+            events.request_status_changed(conn, {**change, "community_id":
+                                                 target["request"]["community_id"],
+                                                 "unit_id": target["request"]["unit_id"]})
+            return db.manager_request(conn, rid)
+
+    @app.post("/requests/{request_id}/reopen", response_model=models.RequestOut)
+    def reopen_request(target: dict = Depends(request_submitter)):  # INV-21; body ignored
+        rid = target["request"]["id"]
+        with db.connect_read_committed() as conn:
+            row = db.lock_request(conn, rid)
+            if row["status"] != "Resolved":
+                return _conflict("Only a resolved request can be reopened")
+            resolved_at = db.last_resolved_at(conn, rid)  # D11: no history, no reopen
+            window = timedelta(days=settings.REOPEN_WINDOW_DAYS)
+            if resolved_at is None or clock.now() - datetime.strptime(
+                    resolved_at, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc) >= window:
+                return _conflict("Reopen window has passed")
+            change = db.change_request_status(conn, rid, "Resolved", "Open", target["user"],
+                                              _timestamp())
+            events.request_status_changed(conn, {**change, "community_id": row["community_id"],
+                                                 "unit_id": row["unit_id"]})
+            return conn.execute("SELECT * FROM requests WHERE id = %s", (rid,)).fetchone()
+
+    @app.post("/requests/{request_id}/follow-ups", status_code=201,
+              response_model=models.RequestOut, openapi_extra=_request_body(models.RequestIn))
+    def follow_up_request(
+        target: dict = Depends(request_submitter),  # D10, INV-21
+        body: models.RequestIn = Depends(json_body(models.RequestIn, request_submitter)),
+    ):
+        old = target["request"]
+        with db.connect_read_committed() as conn:
+            if db.lock_request(conn, old["id"])["status"] != "Resolved":
+                return _conflict("Only a resolved request can have a follow-up")
+            return conn.execute(  # INV-23: same community and unit; the link never changes
+                "INSERT INTO requests (community_id, unit_id, submitted_by, category, description,"
+                " status, created_at, related_request_id)"
+                " VALUES (%s, %s, %s, %s, %s, 'Open', %s, %s) RETURNING *",
+                (old["community_id"], old["unit_id"], target["user"], body.category,
+                 body.description, _now(), old["id"]),
+            ).fetchone()
+
+    @app.get("/requests/{request_id}/status-changes",
+             response_model=list[models.StatusChangeOut])
+    def list_status_changes(target: dict = Depends(request_viewer)):  # D7
+        with db.connect() as conn:
+            return db.status_changes(conn, target["request"]["id"])
 
     if settings.DEMO_MODE:  # S-6 D36: the route exists only in demo mode; otherwise 404 (D21)
 

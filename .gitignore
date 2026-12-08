@@ -16,3 +16,7 @@ mutants/
 node_modules/
 web/dist/
 coverage/
+
+# Allure test reports (make report)
+allure-results/
+allure-report/

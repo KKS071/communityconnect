@@ -16,6 +16,11 @@ The test names for S-1 and S-6 are the names in each design doc’s section 9. A
 | E-2              | S-2      | AC-8  | Not yet written                                                                     | — |
 | E-1              | S-2      | AC-9  | Not yet written                                                                     | — |
 | E-3              | S-2      | AC-10 | Not yet written                                                                     | — |
+| E-1, E-12        | S-2      | AC-39 | Not yet written                                                                     | — |
+| E-2              | S-2      | AC-40 | Not yet written                                                                     | — |
+| Q-6 (DD-5)       | S-2      | AC-41 | Not yet written                                                                     | — |
+| Q-6 (DD-5)       | S-2      | AC-42 | Not yet written                                                                     | — |
+| — (S-1 R2)       | S-2      | AC-43 | Not yet written                                                                     | — |
 | E-3              | S-3      | AC-11 | Not yet written                                                                     | — |
 | E-3              | S-3      | AC-12 | Not yet written                                                                     | — |
 | E-5, E-20        | S-4      | AC-13 | Not yet written                                                                     | — |
@@ -53,3 +58,19 @@ Final execution evidence is available in:
 
 The final regression execution reported 202 passed
 and 94.34% combined statement and branch coverage.
+
+## Production v1 S-19 (planned tests; not a passing-results claim)
+
+Source: Gustavo Abreu's approved admin estate request and docs/design/S-19.md, backed by the
+backend contract INV-77..83. The tests below are to be written first by the test-writer role.
+Execution results are recorded in LEDGER.md, not inferred from this matrix.
+
+| Story | AC | Contract | Planned test artifact |
+|---|---|---|---|
+| S-19 | AC-60 | INV-77 | tests/test_estate_summary.py; tests/test_export_openapi.py |
+| S-19 | AC-61 | INV-78 | tests/test_estate_summary.py |
+| S-19 | AC-62 | INV-79 | tests/test_estate_summary.py |
+| S-19 | AC-63 | INV-80 | tests/test_estate_summary.py |
+| S-19 | AC-64 | INV-81, INV-82 | tests/test_estate_summary.py |
+| S-19 | AC-65 | S-19 D12–D17 | web/src/panels/estate.test.jsx; web/src/api/data.test.js |
+| S-19 | AC-66 | INV-83 | tests/test_estate_demo.py |

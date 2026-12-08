@@ -13,7 +13,7 @@ export default defineConfig({
   plugins: [react()],
   build: { outDir: 'dist', emptyOutDir: true },
   server: {
-    proxy: { '/communities': api, '/requests': api, '/payment-runs': api },
+    proxy: { '/admin': api, '/communities': api, '/requests': api, '/payment-runs': api },
   },
   test: {
     root: repoRoot,
@@ -23,6 +23,13 @@ export default defineConfig({
     include: process.env.CHARACTERIZATION
       ? ['tests/characterization/**/*.test.{js,jsx}']
       : ['web/src/**/*.test.{js,jsx}'],
+    // Allure (make report): ALLURE=1 adds the Allure reporter; results go to allure-results/.
+    ...(process.env.ALLURE
+      ? {
+          setupFiles: ['allure-vitest/setup'],
+          reporters: ['default', ['allure-vitest/reporter', { resultsDir: 'allure-results' }]],
+        }
+      : {}),
     coverage: {
       provider: 'v8',
       include: ['web/src/**/*.{js,jsx}'],
