@@ -1692,3 +1692,19 @@ checks: `python -m pytest tests/test_runtime_settings.py`: **36 passed in 0.76 s
 evidence: CS 690 Final Project Milestone handout 4d; `docs/design/S-6.md` D20, D28, D29, D38; `docs/backend-design.md` §6; `docs/plans/backend-plan.md` task 4.
 
 risk: With the defaults (`stripe_test`) every scheduled charge stays `Pending`, because `StripeTestProcessor` is still a placeholder that raises `ProcessorUnavailable` (D20, D38); the demo must set `COMMUNITYCONNECT_PROCESSOR=fake`. A `FakeProcessor` installed from the settings lives in the server process, so its stored results are lost on restart (D29). `DEMO_MODE` has no effect until task 6. The runtime-settings tests reload `app.settings`; they restore it afterwards, but a future test that keeps a reference to an old settings value could see a stale value.
+
+### Entry 98 — Task 5: Manager and Unit Access Helpers (INV-2, INV-16, INV-17)
+
+artifact: `tests/test_access.py` (new; 14 test functions, 35 cases), from `agent-patches/AGENT-56-FINAL-task-5-access-tests.patch`, written first; `app/access.py` (`require_manager`, `require_any_manager`, `require_unit_in_community`; `require_payment_viewer` unchanged), from `agent-patches/AGENT-57-FINAL-task-5-access-helpers.patch`. `prompts/108-FINAL-task-5-Access-Helpers.md` and this entry, from `agent-patches/AGENT-58-FINAL-ledger-and-prompt-task-5.patch`. Plan task 5 of `docs/plans/backend-plan.md`. Branch `feat/final-milestone`, based on `588d1e5`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026. The `test-writer` subagent wrote `tests/test_access.py` from backend-design §2, S-6 D8, D23, D36 step 2, D37 steps 3–4, OQ4 and CD-001 before the code changed; the main agent wrote the helpers, applied the patches and ran the checks.
+
+prompts: Continue with Phase 5, task 5; approved, go ahead with task 5; commit task 5 when the suite finishes (`prompts/108-FINAL-task-5-Access-Helpers.md`, section 1).
+
+review: Gustavo Abreu approved the bounded-task plan (files: `app/access.py`, `tests/test_access.py`) and asked for the commit once the full suite finished. He did not review the test patch separately. Details the docs do not settle, taken from the approved plan and flagged by test-writer: `require_manager` returns the membership row, the other two helpers return None; an unknown user id gets `NotFound` from the helpers (the routes give 401 earlier, S-6 D36 and D37 step 1). Agent-side: all SQL stays in `app/access.py` with `%s` placeholders; `require_manager` reuses `require_member`.
+
+checks: `python -m pytest tests/test_access.py`: **35 passed in 38.85 s**. Full `python -m pytest`: **104 failed, 676 passed, 1 warning in 655.12 s**; the 104 failures are the same test ids as after task 4 (compared), all in the locked `tests/api/`; 676 = 641 + 35 new. No other test changed.
+
+evidence: CS 690 Final Project Milestone handout 4d; `docs/backend-design.md` §2 INV-2, INV-16, INV-17; `docs/design/S-6.md` D8, D23, D36, D37, OQ4; `docs/decisions/CD-001-architecture-decisions-for-acceptance.md` CD-1; `docs/plans/backend-plan.md` task 5.
+
+risk: No route uses the helpers until tasks 6 and 7, so INV-17 is not yet enforced over HTTP. `require_any_manager` gives any manager of any community the run (CD-1 option A, accepted residual risk in ADR 0006). `require_unit_in_community` checks only that the unit belongs to the community; whether the community has dues is checked later, in `record_manual_payment` (task 7).
