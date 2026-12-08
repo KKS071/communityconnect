@@ -20,3 +20,20 @@ DATABASE_SCHEMA = os.environ.get("COMMUNITYCONNECT_DB_SCHEMA", "public")
 # settings.NAME when used, so tests can override them.
 RETRY_DELAY_DAYS = 3
 MAX_PAYMENT_ATTEMPTS = 2
+
+
+def _token_list(raw: str) -> frozenset[str]:
+    """A comma-separated list; entries are stripped and empty entries dropped (S-6 D38)."""
+    return frozenset(token.strip() for token in raw.split(",") if token.strip())
+
+
+# S-6 D38 (FA-2): runtime settings, read from the environment. Deployment configuration, not
+# interview-set values (docs/backend-design.md section 6).
+# `stripe_test` (default) or `fake`; any other value stops the app from starting
+# (checked in app.processor.configure_from_settings).
+PROCESSOR = os.environ.get("COMMUNITYCONNECT_PROCESSOR", "stripe_test")
+# Tokens the fake processor declines; used only with PROCESSOR = "fake".
+FAKE_DECLINED_TOKENS = _token_list(
+    os.environ.get("COMMUNITYCONNECT_FAKE_DECLINED_TOKENS", "pm_card_chargeDeclined"))
+# Turns on POST /payment-runs and its `today` (S-6 D36): `true` or `1`; default off.
+DEMO_MODE = os.environ.get("COMMUNITYCONNECT_DEMO_MODE", "").lower() in ("true", "1")

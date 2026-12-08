@@ -16,7 +16,7 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import clock, db, models
+from app import clock, db, models, processor
 from app.access import NotFound, require_payment_viewer, require_resident
 from app.auth import current_user
 
@@ -219,10 +219,12 @@ _app = None
 
 def __getattr__(name: str):
     """`app.main:app` for uvicorn (D16), built on first use so that importing this module
-    does not need a running database."""
+    does not need a running database. The processor is set here, once, from the settings
+    (S-6 D28, D38); create_app() never changes it."""
     global _app
     if name == "app":
         if _app is None:
+            processor.configure_from_settings()  # an unknown PROCESSOR stops the start
             _app = create_app()
         return _app
     raise AttributeError(name)
