@@ -18,11 +18,15 @@ export default defineConfig({
   test: {
     root: repoRoot,
     environment: 'jsdom',
-    include: ['web/src/**/*.test.{js,jsx}', 'tests/characterization/**/*.test.{js,jsx}'],
+    // The characterization tests (5a) call the data module, which calls a running API since 5b;
+    // they run only with `npm run test:characterization` (CHARACTERIZATION=1, VITE_API_BASE set).
+    include: process.env.CHARACTERIZATION
+      ? ['tests/characterization/**/*.test.{js,jsx}']
+      : ['web/src/**/*.test.{js,jsx}'],
     coverage: {
       provider: 'v8',
       include: ['web/src/**/*.{js,jsx}'],
-      exclude: ['web/src/**/*.test.{js,jsx}', 'web/src/main.jsx'],
+      exclude: ['web/src/**/*.test.{js,jsx}', 'web/src/main.jsx', 'web/src/test/**'],
       thresholds: { lines: 80 }, // handout 6a: the page's coverage gate
     },
   },

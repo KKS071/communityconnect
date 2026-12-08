@@ -1,10 +1,15 @@
 // Component tests for the page (S-1 FA-1; S-6 FA-1, FA-2, D36, D37). Each test renders <App/>,
 // chooses a user with the "User" selector and works through the panels as a person would.
 // Expected values come from S-1 §4 and D1 to D21, and S-6 §4, D1, D21 to D25, D34, D36, D37.
+//
+// Since handout 5b the data module calls the API with fetch. These tests install an in-memory
+// fake of the eight contract routes (docs/backend-design.md §4; ../test/fakeApi.js, whose header
+// lists its simplifications) as the global fetch, so the flows run without a server.
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import App from '../App.jsx'
 import * as data from '../api/data.js'
+import { createFakeApi } from '../test/fakeApi.js'
 
 const R1 = 1 // resident of Mountain Ridge (community 1), unit "12"
 const R3 = 3 // another resident of Mountain Ridge, unit "20"
@@ -16,14 +21,17 @@ const B1 = 8 // board member of Mountain Ridge
 const RUN_MONTH = '2099-01'
 const RUN_DATE = '2099-01-05'
 
+let api
+
 beforeEach(() => {
-  localStorage.clear()
-  data.resetStore()
+  api = createFakeApi()
+  vi.stubGlobal('fetch', api.fetch)
   data.setCurrentUser(null)
 })
 
 afterEach(() => {
   cleanup()
+  vi.unstubAllGlobals()
 })
 
 function chooseUser(id) {
@@ -392,5 +400,30 @@ describe('roles (S-6 OQ4, D7; S-1 FA-1)', () => {
       'manager in community 2',
     ])
     expect(screen.getAllByRole('heading', { name: 'Manager' }).length).toBe(2)
+  })
+})
+
+describe('the page talks to the API (S-1 D1, D14; backend-design §3, §4)', () => {
+  test('S-1 D1: every call the page makes carries the chosen user in X-User-Id', async () => {
+    render(<App />)
+    chooseUser(R1)
+    const resident = region('resident in community 1')
+    await submitRequest(resident, 'Plumbing', 'Leak under the sink')
+    await within(resident).findByRole('list', { name: 'My requests' })
+    expect(api.state.calls.length).toBeGreaterThan(0)
+    expect(api.state.calls.map((c) => c.headers.get('X-User-Id'))).toEqual(
+      api.state.calls.map(() => String(R1)),
+    )
+    // backend-design §4: the request list is read from GET /communities/1/requests.
+    expect(api.state.calls.some((c) => c.method === 'GET' && c.path === '/communities/1/requests')).toBe(true)
+  })
+
+  test('5b: when the server cannot be reached the panel shows "The server could not be reached"', async () => {
+    vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Failed to fetch')))
+    render(<App />)
+    chooseUser(R1)
+    const resident = region('resident in community 1')
+    await waitFor(() => expect(alerts(resident)).toEqual(['The server could not be reached']))
+    expect(within(resident).getByText('No requests yet.')).toBeTruthy()
   })
 })

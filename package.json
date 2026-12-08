@@ -13,7 +13,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
-    "test:characterization": "vitest run tests/characterization"
+    "test:characterization": "CHARACTERIZATION=1 vitest run"
   },
   "dependencies": {
     "react": "19.3.1",

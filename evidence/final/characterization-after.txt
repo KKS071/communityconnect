@@ -1,0 +1,1666 @@
+$ CHARACTERIZATION=1 VITE_API_BASE=http://127.0.0.1:8010 npx vitest run   # data.js v1 (fetch) against uvicorn: schema char_users_1796711100 with the demo users, communities, units and Mountain Ridge dues only; PROCESSOR=fake; DEMO_MODE=true
+
+ RUN  v5.1.2 /Users/gustavoabreu/njit/cs690/communityconnect
+
+ ❯ tests/characterization/data.characterization.test.js (107 tests | 46 failed) 9360ms
+   ❯ resetStore (4)
+     × removes stored requests, schedules and payments 225ms
+     × restarts id generation: the first id after a reset equals the first id before it 155ms
+     × a corrupt store makes every data call reject until resetStore is called 54ms
+   ❯ submitRequest (18)
+     × a non-canonical community id such as '01' is accepted as community 1 18ms
+     × a null body rejects with a TypeError 1ms
+     × length is counted in UTF-16 code units: 1001 emoji -> Description is too long 56ms
+     × a rejected submission stores nothing 123ms
+   ❯ listRequests (6)
+     × empty data -> 200 [] 54ms
+     × returns only the caller own requests, newest first 268ms
+     × a numeric-string community id is accepted 104ms
+   ❯ getRequest (7)
+     × a non-canonical id such as '01' is accepted 53ms
+     × empty data -> 404 36ms
+   ❯ createSchedule (16)
+     × a resident creates an active schedule for their unit; token is not returned 53ms
+     × the schedule has no created_at field 52ms
+     × requests, schedules and payments share one id counter 105ms
+     × all three methods and days 1 and 28 are accepted 52ms
+     × the token is stored as given, not trimmed 50ms
+     × a null body rejects with a TypeError 1ms
+     × day 15.0 is accepted as an integer 51ms
+     × a second schedule for the same unit -> 409 Schedule already exists; values checked first 52ms
+     × a rejected create stores nothing 84ms
+   ❯ getMySchedule (5)
+     × returns the caller schedule without the token 52ms
+     × empty data -> 404 Not found (same body as a hidden record) 50ms
+     × a neighbor's schedule is not returned 50ms
+     × manager, board member, resident of another community, unknown community -> 404 51ms
+   ❯ listPayments (8)
+     × empty data -> 200 [] for a manager and for a resident 36ms
+     × a manager sees every unit of the community for that month, ordered by unit 206ms
+     × a resident sees only their own unit's payments 152ms
+   ❯ runPayments (18)
+     × charges card schedules due by today; declined token -> Failed; ach is skipped silently 54ms
+     × payments carry no failed_on, processor_id or idempotency_key 140ms
+     × a second run counts the Paid unit as skipped and does not retry the Failed one 52ms
+     × a schedule whose day has not come yet is not charged and not counted 53ms
+     × a new month is charged again 53ms
+     × only the current month is charged; an earlier unpaid month is not caught up 52ms
+     × a manager of any community runs payments for every community (M2 charges MR) 52ms
+     × a manual payment for the month makes the run count the unit as skipped 51ms
+     × malformed or non-string today -> 422 Invalid date 351ms
+     × an impossible calendar date such as 2026-02-30 is accepted 76ms
+     × month 13 is accepted and creates a payment with an invalid billing_month 88ms
+     × day 00 is accepted and charges nothing 56ms
+     × without today, the run uses the real clock (UTC date) 56ms
+     × without today, the month comes from the UTC date, not the local date 52ms
+   ❯ recordManualPayment (14)
+     × a manager records a Paid manual payment at the community dues 55ms
+     × the payment shows in the list 101ms
+     × a month already Paid by a run -> 409 Payment already recorded 53ms
+     × after a Failed scheduled payment, a manual payment is allowed and also has attempt 1 53ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 46 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > resetStore > removes stored requests, schedules and payments
+AssertionError: expected null not to be null // Object.is equality
+ ❯ tests/characterization/data.characterization.test.js:161:49
+    159|     as(M1)
+    160|     await data.recordManualPayment(MR, 1, '2026-03')
+    161|     expect(localStorage.getItem(STORE_KEY)).not.toBe(null)
+       |                                                 ^
+    162|
+    163|     data.resetStore()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > resetStore > restarts id generation: the first id after a reset equals the first id before it
+AssertionError: expected 4 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 4
+
+ ❯ tests/characterization/data.characterization.test.js:178:22
+    176|     data.resetStore()
+    177|     const again = await submit(R1, MR, { category: 'Plumbing', descrip…
+    178|     expect(again.id).toBe(first.id)
+       |                      ^
+    179|   })
+    180|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > resetStore > a corrupt store makes every data call reject until resetStore is called
+AssertionError: promise resolved "{ ok: true, status: 200, …(1) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "data": [
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "three",
++       "id": 4,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "two",
++       "id": 3,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "one",
++       "id": 2,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:04Z",
++       "description": "Leak",
++       "id": 1,
++       "status": "Open",
++       "unit_id": 1,
++     },
++   ],
++   "ok": true,
++   "status": 200,
+  }
+
+ ❯ tests/characterization/data.characterization.test.js:187:40
+    185|     localStorage.setItem(STORE_KEY, 'not json')
+    186|     as(R1)
+    187|     await expect(data.listRequests(MR)).rejects.toThrow(SyntaxError)
+       |                                        ^
+    188|     data.resetStore()
+    189|     expect(await data.listRequests(MR)).toStrictEqual({ ok: true, stat…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > submitRequest > a non-canonical community id such as '01' is accepted as community 1
+AssertionError: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ tests/characterization/data.characterization.test.js:286:24
+    284|     as(R1)
+    285|     const res = await data.submitRequest('01', { category: 'Plumbing',…
+    286|     expect(res.status).toBe(201)
+       |                        ^
+    287|     expect(res.data.community_id).toBe(1)
+    288|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > submitRequest > a null body rejects with a TypeError
+TypeError: Cannot destructure property 'category' of '(intermediate value)(intermediate value)(intermediate value)' as it is null.
+ ❯ Module.submitRequest web/src/api/data.js:52:46
+     50| const id = (value) => encodeURIComponent(String(value))
+     51|
+     52| export function submitRequest(communityId, { category, description } =…
+       |                                              ^
+     53|   return call('POST', `/communities/${id(communityId)}/requests`, { ca…
+     54| }
+ ❯ tests/characterization/data.characterization.test.js:305:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > submitRequest > length is counted in UTF-16 code units: 1001 emoji -> Description is too long
+AssertionError: expected { ok: true, status: 201, …(1) } to strictly equal { ok: false, status: 422, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "detail": "Description is too long",
+-   "ok": false,
+-   "status": 422,
++   "data": {
++     "category": "Plumbing",
++     "community_id": 1,
++     "created_at": "2026-12-08T06:25:06Z",
++     "description": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
++     "id": 16,
++     "status": "Open",
++     "unit_id": 1,
++   },
++   "ok": true,
++   "status": 201,
+  }
+
+ ❯ tests/characterization/data.characterization.test.js:336:107
+    334|     // PostgreSQL char_length count code points), but v0 counts 2002 a…
+    335|     as(R1)
+    336|     expect(await data.submitRequest(MR, { category: 'Plumbing', descri…
+       |                                                                                                           ^
+    337|       ok: false,
+    338|       status: 422,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > submitRequest > a rejected submission stores nothing
+AssertionError: expected { ok: true, status: 200, …(1) } to strictly equal { ok: true, status: 200, data: [] }
+
+- Expected
++ Received
+
+  {
+-   "data": [],
++   "data": [
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:06Z",
++       "description": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
++       "id": 16,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:06Z",
++       "description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++       "id": 15,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Other",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "x",
++       "id": 14,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Pool",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "x",
++       "id": 13,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Landscaping",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "x",
++       "id": 12,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Electrical",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "x",
++       "id": 11,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "x",
++       "id": 10,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "a",
++       "id": 7,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "Leak",
++       "id": 5,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "three",
++       "id": 4,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "two",
++       "id": 3,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "one",
++       "id": 2,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:04Z",
++       "description": "Leak",
++       "id": 1,
++       "status": "Open",
++       "unit_id": 1,
++     },
++   ],
+    "ok": true,
+    "status": 200,
+  }
+
+ ❯ tests/characterization/data.characterization.test.js:370:41
+    368|     await data.submitRequest(MR, { category: 'Roof', description: 'x' …
+    369|     await data.submitRequest(MR, { category: 'Plumbing', description: …
+    370|     expect(await data.listRequests(MR)).toStrictEqual({ ok: true, stat…
+       |                                         ^
+    371|   })
+    372| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > listRequests > empty data -> 200 []
+AssertionError: expected { ok: true, status: 200, …(1) } to strictly equal { ok: true, status: 200, data: [] }
+
+- Expected
++ Received
+
+  {
+-   "data": [],
++   "data": [
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:06Z",
++       "description": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
++       "id": 16,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:06Z",
++       "description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++       "id": 15,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Other",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "x",
++       "id": 14,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Pool",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "x",
++       "id": 13,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Landscaping",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "x",
++       "id": 12,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Electrical",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "x",
++       "id": 11,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "x",
++       "id": 10,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "a",
++       "id": 7,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "Leak",
++       "id": 5,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "three",
++       "id": 4,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "two",
++       "id": 3,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "one",
++       "id": 2,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:04Z",
++       "description": "Leak",
++       "id": 1,
++       "status": "Open",
++       "unit_id": 1,
++     },
++   ],
+    "ok": true,
+    "status": 200,
+  }
+
+ ❯ tests/characterization/data.characterization.test.js:378:41
+    376|   test('empty data -> 200 []', async () => {
+    377|     as(R1)
+    378|     expect(await data.listRequests(MR)).toStrictEqual({ ok: true, stat…
+       |                                         ^
+    379|   })
+    380|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > listRequests > returns only the caller own requests, newest first
+AssertionError: expected { ok: true, status: 200, …(1) } to strictly equal { ok: true, status: 200, …(1) }
+
+- Expected
++ Received
+
+@@ -25,9 +25,126 @@
+        "description": "first",
+        "id": 17,
+        "status": "Open",
+        "unit_id": 1,
+      },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:06Z",
++       "description": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
++       "id": 16,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:06Z",
++       "description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++       "id": 15,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Other",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "x",
++       "id": 14,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Pool",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "x",
++       "id": 13,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Landscaping",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "x",
++       "id": 12,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Electrical",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "x",
++       "id": 11,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "x",
++       "id": 10,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "a",
++       "id": 7,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "Leak",
++       "id": 5,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "three",
++       "id": 4,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "two",
++       "id": 3,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "one",
++       "id": 2,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:04Z",
++       "description": "Leak",
++       "id": 1,
++       "status": "Open",
++       "unit_id": 1,
++     },
+    ],
+    "ok": true,
+    "status": 200,
+  }
+
+ ❯ tests/characterization/data.characterization.test.js:387:41
+    385|     const c = await submit(R1, MR, { category: 'Electrical', descripti…
+    386|     as(R1)
+    387|     expect(await data.listRequests(MR)).toStrictEqual({ ok: true, stat…
+       |                                         ^
+    388|   })
+    389|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > listRequests > a numeric-string community id is accepted
+AssertionError: expected { ok: true, status: 200, …(1) } to strictly equal { ok: true, status: 200, …(1) }
+
+- Expected
++ Received
+
+@@ -7,9 +7,153 @@
+        "description": "x",
+        "id": 21,
+        "status": "Open",
+        "unit_id": 1,
+      },
++     {
++       "category": "Electrical",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:06Z",
++       "description": "third",
++       "id": 20,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Other",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:06Z",
++       "description": "second",
++       "id": 19,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:06Z",
++       "description": "first",
++       "id": 17,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:06Z",
++       "description": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
++       "id": 16,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:06Z",
++       "description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++       "id": 15,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Other",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "x",
++       "id": 14,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Pool",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "x",
++       "id": 13,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Landscaping",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "x",
++       "id": 12,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Electrical",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "x",
++       "id": 11,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "x",
++       "id": 10,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "a",
++       "id": 7,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "Leak",
++       "id": 5,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "three",
++       "id": 4,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "two",
++       "id": 3,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:05Z",
++       "description": "one",
++       "id": 2,
++       "status": "Open",
++       "unit_id": 1,
++     },
++     {
++       "category": "Plumbing",
++       "community_id": 1,
++       "created_at": "2026-12-08T06:25:04Z",
++       "description": "Leak",
++       "id": 1,
++       "status": "Open",
++       "unit_id": 1,
++     },
+    ],
+    "ok": true,
+    "status": 200,
+  }
+
+ ❯ tests/characterization/data.characterization.test.js:393:42
+    391|     const a = await submit(R1, MR, { category: 'Plumbing', description…
+    392|     as(R1)
+    393|     expect(await data.listRequests('1')).toStrictEqual({ ok: true, sta…
+       |                                          ^
+    394|   })
+    395|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > getRequest > a non-canonical id such as '01' is accepted
+AssertionError: expected 25 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 25
+
+ ❯ tests/characterization/data.characterization.test.js:436:18
+    434|     // with 404 "Not found"; v0 converts '01' to 1.
+    435|     const a = await submit(R1, MR, { category: 'Plumbing', description…
+    436|     expect(a.id).toBe(1) // first id after reset in this test
+       |                  ^
+    437|     as(R1)
+    438|     expect(await data.getRequest('01')).toStrictEqual({ ok: true, stat…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > getRequest > empty data -> 404
+AssertionError: expected { ok: true, status: 200, …(1) } to strictly equal { ok: false, status: 404, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "detail": "Not found",
+-   "ok": false,
+-   "status": 404,
++   "data": {
++     "category": "Plumbing",
++     "community_id": 1,
++     "created_at": "2026-12-08T06:25:04Z",
++     "description": "Leak",
++     "id": 1,
++     "status": "Open",
++     "unit_id": 1,
++   },
++   "ok": true,
++   "status": 200,
+  }
+
+ ❯ tests/characterization/data.characterization.test.js:443:38
+    441|   test('empty data -> 404', async () => {
+    442|     as(R1)
+    443|     expect(await data.getRequest(1)).toStrictEqual(NOT_FOUND)
+       |                                      ^
+    444|   })
+    445|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > createSchedule > a resident creates an active schedule for their unit; token is not returned
+AssertionError: expected { ok: false, status: 409, …(1) } to strictly equal { ok: true, status: 201, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "data": {
+-     "active": true,
+-     "day_of_month": 15,
+-     "id": Any<Number>,
+-     "method": "debit",
+-     "unit_id": 1,
+-   },
+-   "ok": true,
+-   "status": 201,
++   "detail": "Schedule already exists",
++   "ok": false,
++   "status": 409,
+  }
+
+ ❯ tests/characterization/data.characterization.test.js:474:17
+    472|     as(R1)
+    473|     const res = await data.createSchedule(MR, { method: 'debit', day_o…
+    474|     expect(res).toStrictEqual({
+       |                 ^
+    475|       ok: true,
+    476|       status: 201,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > createSchedule > the schedule has no created_at field
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ schedule tests/characterization/data.characterization.test.js:58:22
+     56|   as(user)
+     57|   const res = await data.createSchedule(community, body)
+     58|   expect(res.status).toBe(201)
+       |                      ^
+     59|   return res.data
+     60| }
+ ❯ tests/characterization/data.characterization.test.js:486:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > createSchedule > requests, schedules and payments share one id counter
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ schedule tests/characterization/data.characterization.test.js:58:22
+     56|   as(user)
+     57|   const res = await data.createSchedule(community, body)
+     58|   expect(res.status).toBe(201)
+       |                      ^
+     59|   return res.data
+     60| }
+ ❯ tests/characterization/data.characterization.test.js:501:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > createSchedule > all three methods and days 1 and 28 are accepted
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ tests/characterization/data.characterization.test.js:507:100
+    505|   test('all three methods and days 1 and 28 are accepted', async () =>…
+    506|     as(R1)
+    507|     expect((await data.createSchedule(MR, { method: 'ach', day_of_mont…
+       |                                                                                                    ^
+    508|     as(R3)
+    509|     expect((await data.createSchedule(MR, { method: 'credit', day_of_m…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > createSchedule > the token is stored as given, not trimmed
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ schedule tests/characterization/data.characterization.test.js:58:22
+     56|   as(user)
+     57|   const res = await data.createSchedule(community, body)
+     58|   expect(res.status).toBe(201)
+       |                      ^
+     59|   return res.data
+     60| }
+ ❯ tests/characterization/data.characterization.test.js:520:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > createSchedule > a null body rejects with a TypeError
+TypeError: Cannot destructure property 'method' of '(intermediate value)(intermediate value)(intermediate value)' as it is null.
+ ❯ Module.createSchedule web/src/api/data.js:64:47
+     62| }
+     63|
+     64| export function createSchedule(communityId, { method, day_of_month, to…
+       |                                               ^
+     65|   return call('POST', `/communities/${id(communityId)}/payment-schedul…
+     66|     method,
+ ❯ tests/characterization/data.characterization.test.js:564:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > createSchedule > day 15.0 is accepted as an integer
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ tests/characterization/data.characterization.test.js:570:24
+    568|     as(R1)
+    569|     const res = await data.createSchedule(MR, { method: 'debit', day_o…
+    570|     expect(res.status).toBe(201)
+       |                        ^
+    571|     expect(res.data.day_of_month).toBe(15)
+    572|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > createSchedule > a second schedule for the same unit -> 409 Schedule already exists; values checked first
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ schedule tests/characterization/data.characterization.test.js:58:22
+     56|   as(user)
+     57|   const res = await data.createSchedule(community, body)
+     58|   expect(res.status).toBe(201)
+       |                      ^
+     59|   return res.data
+     60| }
+ ❯ tests/characterization/data.characterization.test.js:622:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > createSchedule > a rejected create stores nothing
+AssertionError: expected { ok: true, status: 200, …(1) } to strictly equal { ok: false, status: 404, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "detail": "Not found",
+-   "ok": false,
+-   "status": 404,
++   "data": {
++     "active": true,
++     "day_of_month": 1,
++     "id": 1,
++     "method": "debit",
++     "unit_id": 1,
++   },
++   "ok": true,
++   "status": 200,
+  }
+
+ ❯ tests/characterization/data.characterization.test.js:639:42
+    637|     as(R1)
+    638|     await data.createSchedule(MR, { method: 'debit', day_of_month: 29,…
+    639|     expect(await data.getMySchedule(MR)).toStrictEqual(NOT_FOUND)
+       |                                          ^
+    640|   })
+    641| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > getMySchedule > returns the caller schedule without the token
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ schedule tests/characterization/data.characterization.test.js:58:22
+     56|   as(user)
+     57|   const res = await data.createSchedule(community, body)
+     58|   expect(res.status).toBe(201)
+       |                      ^
+     59|   return res.data
+     60| }
+ ❯ tests/characterization/data.characterization.test.js:646:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > getMySchedule > empty data -> 404 Not found (same body as a hidden record)
+AssertionError: expected { ok: true, status: 200, …(1) } to strictly equal { ok: false, status: 404, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "detail": "Not found",
+-   "ok": false,
+-   "status": 404,
++   "data": {
++     "active": true,
++     "day_of_month": 1,
++     "id": 1,
++     "method": "debit",
++     "unit_id": 1,
++   },
++   "ok": true,
++   "status": 200,
+  }
+
+ ❯ tests/characterization/data.characterization.test.js:660:42
+    658|   test('empty data -> 404 Not found (same body as a hidden record)', a…
+    659|     as(R1)
+    660|     expect(await data.getMySchedule(MR)).toStrictEqual(NOT_FOUND)
+       |                                          ^
+    661|   })
+    662|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > getMySchedule > a neighbor's schedule is not returned
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ schedule tests/characterization/data.characterization.test.js:58:22
+     56|   as(user)
+     57|   const res = await data.createSchedule(community, body)
+     58|   expect(res.status).toBe(201)
+       |                      ^
+     59|   return res.data
+     60| }
+ ❯ tests/characterization/data.characterization.test.js:664:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > getMySchedule > manager, board member, resident of another community, unknown community -> 404
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ schedule tests/characterization/data.characterization.test.js:58:22
+     56|   as(user)
+     57|   const res = await data.createSchedule(community, body)
+     58|   expect(res.status).toBe(201)
+       |                      ^
+     59|   return res.data
+     60| }
+ ❯ tests/characterization/data.characterization.test.js:670:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > listPayments > empty data -> 200 [] for a manager and for a resident
+AssertionError: expected { ok: true, status: 200, …(1) } to strictly equal { ok: true, status: 200, data: [] }
+
+- Expected
++ Received
+
+  {
+-   "data": [],
++   "data": [
++     {
++       "amount_cents": 18500,
++       "attempt": 1,
++       "billing_month": "2026-03",
++       "created_at": "2026-12-08T06:25:04Z",
++       "id": 1,
++       "method": "manual",
++       "status": "Paid",
++       "unit_id": 1,
++     },
++   ],
+    "ok": true,
+    "status": 200,
+  }
+
+ ❯ tests/characterization/data.characterization.test.js:691:52
+    689|   test('empty data -> 200 [] for a manager and for a resident', async …
+    690|     as(M1)
+    691|     expect(await data.listPayments(MR, '2026-03')).toStrictEqual({ ok:…
+       |                                                    ^
+    692|     as(R1)
+    693|     expect(await data.listPayments(MR, '2026-03')).toStrictEqual({ ok:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > listPayments > a manager sees every unit of the community for that month, ordered by unit
+AssertionError: expected { ok: true, status: 200, …(1) } to strictly equal { ok: true, status: 200, …(1) }
+
+- Expected
++ Received
+
+@@ -1,8 +1,17 @@
+  {
+    "data": [
+-     undefined,
++     {
++       "amount_cents": 18500,
++       "attempt": 1,
++       "billing_month": "2026-03",
++       "created_at": "2026-12-08T06:25:04Z",
++       "id": 1,
++       "method": "manual",
++       "status": "Paid",
++       "unit_id": 1,
++     },
+      {
+        "amount_cents": 18500,
+        "attempt": 1,
+        "billing_month": "2026-03",
+        "created_at": "2026-12-08T06:25:09Z",
+
+ ❯ tests/characterization/data.characterization.test.js:701:52
+    699|     const p1 = (await data.recordManualPayment(MR, 1, '2026-03')).data
+    700|     await data.recordManualPayment(MR, 2, '2026-04')
+    701|     expect(await data.listPayments(MR, '2026-03')).toStrictEqual({ ok:…
+       |                                                    ^
+    702|   })
+    703|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > listPayments > a resident sees only their own unit's payments
+AssertionError: expected { ok: true, status: 200, …(1) } to strictly equal { ok: true, status: 200, …(1) }
+
+- Expected
++ Received
+
+  {
+    "data": [
+-     undefined,
++     {
++       "amount_cents": 18500,
++       "attempt": 1,
++       "billing_month": "2026-03",
++       "created_at": "2026-12-08T06:25:04Z",
++       "id": 1,
++       "method": "manual",
++       "status": "Paid",
++       "unit_id": 1,
++     },
+    ],
+    "ok": true,
+    "status": 200,
+  }
+
+ ❯ tests/characterization/data.characterization.test.js:709:52
+    707|     await data.recordManualPayment(MR, 2, '2026-03')
+    708|     as(R1)
+    709|     expect(await data.listPayments(MR, '2026-03')).toStrictEqual({ ok:…
+       |                                                    ^
+    710|     as(R5)
+    711|     expect(await data.listPayments('1', '2026-03')).toStrictEqual({ ok…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > runPayments > charges card schedules due by today; declined token -> Failed; ach is skipped silently
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ schedule tests/characterization/data.characterization.test.js:58:22
+     56|   as(user)
+     57|   const res = await data.createSchedule(community, body)
+     58|   expect(res.status).toBe(201)
+       |                      ^
+     59|   return res.data
+     60| }
+ ❯ tests/characterization/data.characterization.test.js:761:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > runPayments > payments carry no failed_on, processor_id or idempotency_key
+TypeError: Cannot read properties of null (reading 'payments')
+ ❯ tests/characterization/data.characterization.test.js:807:34
+    805|     as(M1)
+    806|     await data.runPayments('2026-03-02')
+    807|     expect(Object.keys(rawStore().payments[0]).sort()).toStrictEqual(
+       |                                  ^
+    808|       ['amount_cents', 'attempt', 'billing_month', 'created_at', 'id',…
+    809|     )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > runPayments > a second run counts the Paid unit as skipped and does not retry the Failed one
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ schedule tests/characterization/data.characterization.test.js:58:22
+     56|   as(user)
+     57|   const res = await data.createSchedule(community, body)
+     58|   expect(res.status).toBe(201)
+       |                      ^
+     59|   return res.data
+     60| }
+ ❯ tests/characterization/data.characterization.test.js:815:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > runPayments > a schedule whose day has not come yet is not charged and not counted
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ schedule tests/characterization/data.characterization.test.js:58:22
+     56|   as(user)
+     57|   const res = await data.createSchedule(community, body)
+     58|   expect(res.status).toBe(201)
+       |                      ^
+     59|   return res.data
+     60| }
+ ❯ tests/characterization/data.characterization.test.js:837:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > runPayments > a new month is charged again
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ schedule tests/characterization/data.characterization.test.js:58:22
+     56|   as(user)
+     57|   const res = await data.createSchedule(community, body)
+     58|   expect(res.status).toBe(201)
+       |                      ^
+     59|   return res.data
+     60| }
+ ❯ tests/characterization/data.characterization.test.js:849:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > runPayments > only the current month is charged; an earlier unpaid month is not caught up
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ schedule tests/characterization/data.characterization.test.js:58:22
+     56|   as(user)
+     57|   const res = await data.createSchedule(community, body)
+     58|   expect(res.status).toBe(201)
+       |                      ^
+     59|   return res.data
+     60| }
+ ❯ tests/characterization/data.characterization.test.js:860:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > runPayments > a manager of any community runs payments for every community (M2 charges MR)
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ schedule tests/characterization/data.characterization.test.js:58:22
+     56|   as(user)
+     57|   const res = await data.createSchedule(community, body)
+     58|   expect(res.status).toBe(201)
+       |                      ^
+     59|   return res.data
+     60| }
+ ❯ tests/characterization/data.characterization.test.js:880:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > runPayments > a manual payment for the month makes the run count the unit as skipped
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ schedule tests/characterization/data.characterization.test.js:58:22
+     56|   as(user)
+     57|   const res = await data.createSchedule(community, body)
+     58|   expect(res.status).toBe(201)
+       |                      ^
+     59|   return res.data
+     60| }
+ ❯ tests/characterization/data.characterization.test.js:890:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > runPayments > malformed or non-string today -> 422 Invalid date
+AssertionError: expected { ok: false, status: 422, …(1) } to strictly equal { ok: false, status: 422, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "detail": "Invalid date",
++   "detail": "Invalid request body",
+    "ok": false,
+    "status": 422,
+  }
+
+ ❯ tests/characterization/data.characterization.test.js:928:45
+    926|       new Date('2026-03-01'),
+    927|     ]) {
+    928|       expect(await data.runPayments(today)).toStrictEqual({ ok: false,…
+       |                                             ^
+    929|     }
+    930|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > runPayments > an impossible calendar date such as 2026-02-30 is accepted
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ schedule tests/characterization/data.characterization.test.js:58:22
+     56|   as(user)
+     57|   const res = await data.createSchedule(community, body)
+     58|   expect(res.status).toBe(201)
+       |                      ^
+     59|   return res.data
+     60| }
+ ❯ tests/characterization/data.characterization.test.js:935:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > runPayments > month 13 is accepted and creates a payment with an invalid billing_month
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ schedule tests/characterization/data.characterization.test.js:58:22
+     56|   as(user)
+     57|   const res = await data.createSchedule(community, body)
+     58|   expect(res.status).toBe(201)
+       |                      ^
+     59|   return res.data
+     60| }
+ ❯ tests/characterization/data.characterization.test.js:949:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > runPayments > day 00 is accepted and charges nothing
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ schedule tests/characterization/data.characterization.test.js:58:22
+     56|   as(user)
+     57|   const res = await data.createSchedule(community, body)
+     58|   expect(res.status).toBe(201)
+       |                      ^
+     59|   return res.data
+     60| }
+ ❯ tests/characterization/data.characterization.test.js:962:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > runPayments > without today, the run uses the real clock (UTC date)
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ schedule tests/characterization/data.characterization.test.js:58:22
+     56|   as(user)
+     57|   const res = await data.createSchedule(community, body)
+     58|   expect(res.status).toBe(201)
+       |                      ^
+     59|   return res.data
+     60| }
+ ❯ tests/characterization/data.characterization.test.js:972:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > runPayments > without today, the month comes from the UTC date, not the local date
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ schedule tests/characterization/data.characterization.test.js:58:22
+     56|   as(user)
+     57|   const res = await data.createSchedule(community, body)
+     58|   expect(res.status).toBe(201)
+       |                      ^
+     59|   return res.data
+     60| }
+ ❯ tests/characterization/data.characterization.test.js:995:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > recordManualPayment > a manager records a Paid manual payment at the community dues
+AssertionError: expected { ok: false, status: 409, …(1) } to strictly equal { ok: true, status: 201, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "data": {
+-     "amount_cents": 18500,
+-     "attempt": 1,
+-     "billing_month": "2026-03",
+-     "created_at": StringMatching /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/,
+-     "id": Any<Number>,
+-     "method": "manual",
+-     "status": "Paid",
+-     "unit_id": 1,
+-   },
+-   "ok": true,
+-   "status": 201,
++   "detail": "Payment already recorded",
++   "ok": false,
++   "status": 409,
+  }
+
+ ❯ tests/characterization/data.characterization.test.js:1006:62
+    1004|   test('a manager records a Paid manual payment at the community dues'…
+    1005|     as(M1)
+    1006|     expect(await data.recordManualPayment(MR, 1, '2026-03')).toStrictE…
+       |                                                              ^
+    1007|       ok: true,
+    1008|       status: 201,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > recordManualPayment > the payment shows in the list
+AssertionError: expected { ok: true, status: 200, …(1) } to strictly equal { ok: true, status: 200, …(1) }
+
+- Expected
++ Received
+
+  {
+    "data": [
+-     undefined,
++     {
++       "amount_cents": 18500,
++       "attempt": 1,
++       "billing_month": "2026-03",
++       "created_at": "2026-12-08T06:25:04Z",
++       "id": 1,
++       "method": "manual",
++       "status": "Paid",
++       "unit_id": 1,
++     },
++     {
++       "amount_cents": 18500,
++       "attempt": 1,
++       "billing_month": "2026-03",
++       "created_at": "2026-12-08T06:25:10Z",
++       "id": 4,
++       "method": "manual",
++       "status": "Paid",
++       "unit_id": 2,
++     },
++     {
++       "amount_cents": 18500,
++       "attempt": 1,
++       "billing_month": "2026-03",
++       "created_at": "2026-12-08T06:25:09Z",
++       "id": 2,
++       "method": "manual",
++       "status": "Paid",
++       "unit_id": 3,
++     },
+    ],
+    "ok": true,
+    "status": 200,
+  }
+
+ ❯ tests/characterization/data.characterization.test.js:1033:52
+    1031|     as(M1)
+    1032|     const p = (await data.recordManualPayment(MR, 2, '2026-03')).data
+    1033|     expect(await data.listPayments(MR, '2026-03')).toStrictEqual({ ok:…
+       |                                                    ^
+    1034|   })
+    1035|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > recordManualPayment > a month already Paid by a run -> 409 Payment already recorded
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ schedule tests/characterization/data.characterization.test.js:58:22
+     56|   as(user)
+     57|   const res = await data.createSchedule(community, body)
+     58|   expect(res.status).toBe(201)
+       |                      ^
+     59|   return res.data
+     60| }
+ ❯ tests/characterization/data.characterization.test.js:1048:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[45/46]⎯
+
+ FAIL  tests/characterization/data.characterization.test.js > recordManualPayment > after a Failed scheduled payment, a manual payment is allowed and also has attempt 1
+AssertionError: expected 409 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 409
+
+ ❯ schedule tests/characterization/data.characterization.test.js:58:22
+     56|   as(user)
+     57|   const res = await data.createSchedule(community, body)
+     58|   expect(res.status).toBe(201)
+       |                      ^
+     59|   return res.data
+     60| }
+ ❯ tests/characterization/data.characterization.test.js:1064:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[46/46]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  46 failed | 61 passed (107)
+   Start at  01:25:03
+   Duration  10.38s (tests 93%, environment 7%)
+
