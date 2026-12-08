@@ -1,248 +1,131 @@
 # CommunityConnect
 
-A community management portal for property-management companies that look after
-several homeowner associations (HOAs). One login per person. Residents, board members,
-community managers and a management-company admin each see only what their role and
-their communities allow.
+A web portal for a property-management company that runs several homeowner associations (HOAs).
+Residents submit maintenance requests and pay monthly dues; managers work each community's
+request queue; an admin sees an overview of the whole estate. Each person has one account and
+sees only what their role in each community allows.
 
 CS 690 AI-Assisted Software Engineering, Fall 2026. Team: Gustavo Abreu (project lead),
-Kundan Singh (requirements lead; also quality and test lead since Matthew Belanger left the
-team), Sandeep Garg (architecture lead).
+Kundan Singh (requirements, quality and test lead), Sandeep Garg (architecture lead).
 
-## Project status — Milestones 1 and 2
+**No real money is ever charged.** Payments use a fake processor (or Stripe test mode).
 
-| Story | Milestone 1 | Milestone 2 |
-|---|---|---|
-| S-1: Maintenance requests | Implemented; S-1 tests passing | Retained and covered by regression tests |
-| S-6: Scheduled monthly dues payment | Designed; five acceptance tests initially skipped | Implemented; AC-18 through AC-22 exercised by acceptance tests |
+---
 
-Milestone 1 delivered the resident maintenance-request workflow and prepared the S-6 design and acceptance tests. 
-Milestone 2 implemented S-6 scheduling and payment processing, expanded regression tests, and evaluated test effectiveness with mutation testing. See MILESTONE2.md for the 
-Milestone 2 summary.
+## 1. What you need
 
-Interviews: `docs/interviews/`. Evidence log, backlog and traceability: `docs/requirements/`.
-Design docs and gap checks: `docs/design/`. Build plan: `docs/plans/`. AI provenance: `LEDGER.md`
-and `prompts/`.
+Install these first. `make check` (step 2) tells you if anything is missing and how to fix it.
 
-## Install
+| Tool | Version | Get it | Check |
+|---|---|---|---|
+| Git | any recent | https://git-scm.com/downloads | `git --version` |
+| Python | 3.11 or newer (3.12 recommended) | https://www.python.org/downloads/ · macOS: `brew install python@3.12` | `python3.12 --version` |
+| Node.js and npm | 22 or 24 LTS | https://nodejs.org/ · macOS: `brew install node@22` | `node --version` |
+| Docker with Compose v2 | Docker Desktop, running | https://www.docker.com/products/docker-desktop/ | `docker compose version` |
+| make | any | macOS: `xcode-select --install` · Ubuntu: `sudo apt install make` | `make --version` |
 
-Requires Python 3.11 or newer and PostgreSQL 14 or newer.
+- **Windows:** use WSL 2 (Ubuntu) and run every command inside it.
+- **Free ports:** 5432 (database), 8000 (app), 8081 (Adminer, optional). If 5432 is taken by
+  another PostgreSQL, see [Troubleshooting](#7-troubleshooting).
+- **Disk and network:** about 2 GB for the Docker images and dependencies, downloaded once.
+
+## 2. Get the code and check your machine
 
 ```bash
-git clone git@github.com:KKS071/communityconnect.git communityconnect
+git clone https://github.com/KKS071/communityconnect.git
 cd communityconnect
-python3 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+cp .env.example .env
+make check
 ```
 
-### Start PostgreSQL
+Every line in **Part 1** must say `PASS` (a `WARN` is fine). If one says `FAIL`, do what its
+`fix:` line says and run `make check` again. **Part 2** shows `....` for the steps below that you
+have not done yet; that is expected now.
 
-Either with Docker (creates the `communityconnect` and `communityconnect_test` databases,
-user `postgres`, password `postgres`, on port 5432):
+## 3. Install, set up the database and load the demo data
 
 ```bash
-docker compose up -d db
+make install         # Python virtual environment (.venv) and page dependencies (node_modules)
+make setup-db        # start PostgreSQL in Docker, create the schema, apply the Liquibase migrations
+make demo-data       # load the sample communities, people and requests (prints the users)
+make demo-admin      # optional: add the ADMIN user for the estate overview
 ```
 
-Or with a PostgreSQL server you already run, create the two databases yourself:
+If `python3` on your machine is older than 3.11, run `make install PYTHON=python3.12` instead.
+The first `make setup-db` builds the Liquibase image, which takes a minute or two.
+
+## 4. Run it
 
 ```bash
-createdb communityconnect
-createdb communityconnect_test
+make run
 ```
 
-The defaults are `postgresql://postgres:postgres@localhost:5432/communityconnect` for the app and
-`postgresql://postgres:postgres@localhost:5432/communityconnect_test` for the tests. Change them
-with the environment variables `COMMUNITYCONNECT_DATABASE_URL` and
-`COMMUNITYCONNECT_TEST_DATABASE_URL` (S-1 design doc, D16 and D18).
+Wait for `Application startup complete`, then open **http://localhost:8000/app/**.
+`make run` stays in the foreground; stop it with Ctrl+C. Your data stays in the Docker volume,
+so it is still there the next time you run it.
 
-## Run all the tests
+**Try it:** pick a person in the user selector at the top.
+- **R1** (resident, Mountain Ridge): submit a request, look one up, see its status history.
+- **M1** (manager of Mountain Ridge and Pine Hollow): move requests to In progress and Resolved,
+  record a manual payment, start a demo payment run.
+- **ADMIN** (after `make demo-admin`): the Estate overview, with charts of requests and money paid.
 
-With PostgreSQL running:
+There is no password: in local demo mode you choose who you are. Real sign-in is planned.
+
+## 5. Check that everything works
 
 ```bash
-python -m pytest
+make check     # every line PASS: prerequisites, .venv, node_modules, database, migrations, data, app
+make test      # all backend tests (coverage at least 80%), then the page tests
+make report    # the same tests, as one Allure report; open it with: make report-open
 ```
 
-Each test creates its own schema in the test database and drops it afterwards, so the tests never
-touch the app's data. At Milestone 1, every S-1 test passed while the five S-6 acceptance tests
-(AC-18 through AC-22) were skipped pending implementation. At Milestone 2, S-6 is implemented
-and those acceptance tests are no longer skipped. If PostgreSQL is not reachable, tests fail
-with a message naming the database URL they tried.
+`make test` starts the database if needed and takes about 20 minutes, mostly the backend suite; each test uses its own schema in a separate test database, so your demo data is never
+touched. When it ends, the last backend line says `passed` with no `failed`, and the page tests end
+with `Tests  … passed`.
 
-Run the Milestone 2, S-6 acceptance tests specifically:
+## 6. Where to look
 
-```bash
-python -m pytest tests/acceptance/test_s6_acceptance.py
-```
-
-Run branch-aware coverage:
-
-```bash
-python -m pytest --cov=app --cov-branch --cov-report=term-missing --cov-fail-under=80
-```
-
-The recorded Milestone 2 regression run reported **202 passed** and **94.34% branch-aware
-coverage**, exceeding the 80% threshold. These are recorded results, not a fresh test run
-performed for this README. See `evidence/coverage.txt`.
-
-## Run the API locally (optional)
-
-```bash
-uvicorn app.main:app --reload
-```
-
-The tables are created on start-up (S-1 D16). Users, communities and memberships are created only
-with the functions in `app/seed.py` (S-1 D13, D17); there are no sign-up endpoints. Callers
-identify themselves with the `X-User-Id` header (S-1 D1). The tests are the main way to exercise
-the API.
-
-The local FastAPI API documentation is available at `http://127.0.0.1:8000/docs` when the
-server is running. A seeded database and an authorized user's ID are needed to exercise
-endpoints interactively.
-
-## Milestone 2 — Scheduled monthly dues payments (S-6)
-
-Milestone 2 implements AC-18 through AC-22. Residents can create a monthly payment
-schedule, retrieve their schedule, and view payment history for a selected month.
-Scheduled **debit and credit** payments are processed through the Python payment-run
-function in the tested workflow. A prior manual payment prevents a duplicate scheduled
-charge; retries and interrupted-run recovery follow the S-6 design rules.
-
-### Payment schedule and history API
-
-Create a schedule (resident authorization required):
-
-```http
-POST /communities/{community_id}/payment-schedules
-X-User-Id: {resident_user_id}
-Content-Type: application/json
-```
-
-Example JSON body using an illustrative test token:
-
-```json
-{"method": "ach", "day_of_month": 5, "token": "test_token"}
-```
-
-A successful request returns HTTP 201. The scheduling day must be 1–28, and the
-payment token is not returned in the API response. ACH scheduling is supported,
-**but automatic ACH charging/settlement is not implemented**.
-
-Retrieve the resident's schedule:
-
-```http
-GET /communities/{community_id}/payment-schedules/mine
-X-User-Id: {resident_user_id}
-```
-
-Retrieve payment history for an authorized viewer:
-
-```http
-GET /communities/{community_id}/payments?month=2026-12
-X-User-Id: {authorized_user_id}
-```
-
-### Scheduled processing and reproducible demonstration
-
-The payment runner is a Python function rather than a standalone daily-run CLI:
-
-```python
-from datetime import date
-from app.payments import run_due_payments
-
-result = run_due_payments(date(2026, 12, 5))
-print(result)
-```
-
-This example requires a running initialized database, suitable seeded schedules and
-dues, and a configured payment processor; it is not a turnkey live-payment demo.
-The most reproducible demonstration is the acceptance-test suite:
-
-```bash
-python -m pytest -v tests/acceptance/test_s6_acceptance.py
-```
-
-The acceptance tests exercise schedule creation/display (AC-18), a due-day charge
-(AC-19), crash/restart idempotency (AC-20), manual-payment protection (AC-21),
-and declined-payment retries (AC-22). The charging tests use `FakeProcessor`.
-
-### Mutation-testing evidence
-
-The Milestone 2 mutation experiment generated 603 mutants in the configured source
-files and **executed 30 selected mutants**. The baseline killed 25/30 (83.33%);
-after three additional deterministic regression tests, 28/30 (93.33%) were killed.
-Adding Hypothesis properties to the baseline selection did not increase the number
-killed. These scores apply only to the selected 30 mutants, not the entire source.
-
-Two selected mutants remained: one raises an unresolved concurrency-policy question,
-and one is equivalent through the reviewed public API. See
-[docs/audits/mutation-summary.md](docs/audits/mutation-summary.md) and the raw
-`evidence/mutation-*.txt` files for details and reproducibility caveats.
-
-### Known limitations
-
-- ACH schedules can be created and viewed, but automatic ACH settlement is excluded.
-- `StripeTestProcessor` is a placeholder that raises `ProcessorUnavailable`; live
-  Stripe payments are not verified.
-- The standalone `python -m app.run_payments` daily-run CLI is not implemented.
-- The application is an API service; a browser-based payment UI is not delivered.
-- Editing, pausing, or cancelling schedules is outside the current S-6 scope.
-- The mutation after-run reused a cached mutmut workspace; the evidence documents
-  the associated configuration and reproducibility limitations.
-
-## Try the story
-
-Story S-6 demonstrates scheduled monthly dues payments through the CommunityConnect API and payment-processing functions.
-
-### Start the application
-
-With PostgreSQL running and the virtual environment activated:
-
-```bash
-uvicorn app.main:app --reload
-```
-
-The API documentation is available at http://127.0.0.1:8000/docs.
-
-### Run the acceptance demonstration
-
-```bash
-python -m scripts.demo_s6
-```
-
-The demonstration executes each of the five locked acceptance tests individually using the test database and pauses after each successful scenario for inspection.
-
-| Acceptance Criterion | Demonstrated Behavior | Screenshot |
+| What | Where | How |
 |---|---|---|
-| AC-18 | ACH schedule creation and retrieval | [Screenshot](evidence/screens/AC-18-schedule.png) |
-| AC-19 | Exactly-once scheduled payment | [Screenshot](evidence/screens/AC-19-exactly-once.png) |
-| AC-20 | Simulated interruption and idempotent recovery | [Screenshot](evidence/screens/AC-20-restart.png) |
-| AC-21 | Manual payment prevents duplicate scheduled charging | [Screenshot](evidence/screens/AC-21-manual-payment.png) |
-| AC-22 | Declined payment and delayed retry | [Screenshot](evidence/screens/AC-22-retry.png) |
+| The app | http://localhost:8000/app/ | `make run` |
+| API reference (OpenAPI) | http://localhost:8000/docs | `make run`; the exported contract is `docs/openapi.json` |
+| The data, in a browser | http://localhost:8081 | `docker compose --profile tools up -d adminer`; log in with System **PostgreSQL**, Server **db**, Username and Password **postgres**, Database **communityconnect**, then choose schema **demo** |
+| Ready-made data queries | [docs/sample-data.md](docs/sample-data.md) | the people, requests and payments views |
+| Test report | `allure-report/` | `make report`, then `make report-open` |
+| Architecture diagrams | [docs/architecture/](docs/architecture/) | context, containers, components, deployment, flows, data model, constraints |
 
-The demonstration uses FakeProcessor and synthetic test data. No real payments are processed. The screenshots document acceptance-test execution rather than individual API response bodies or browser-based payment screens.
+Other commands: `make dev` (API with auto-reload), `make migrate-status` (pending migrations),
+`make openapi` (re-export the contract). The page can also run with hot reload: `make dev` in one
+terminal, `npm run dev` in another, then open the address Vite prints.
 
-The recorded demonstration output is available in [evidence/demo-s6.txt](evidence/demo-s6.txt).
+## 7. Troubleshooting
 
-## Layout
+| Problem | Fix |
+|---|---|
+| `make check` says port 5432 is in use | Another PostgreSQL is running. Stop it, or in `.env` set `COMMUNITYCONNECT_DB_PORT=5433` and change `5432` to `5433` in both database URLs, then `make setup-db` again |
+| `Cannot connect to the Docker daemon` | Start Docker Desktop and wait until it says it is running |
+| `make demo-data` says the schema is not empty | The demo is already loaded. Nothing to do; to start over, a person deletes the `pgdata` Docker volume deliberately |
+| `make demo-admin` says `Unsupported demo layout` | It only works on the untouched standard demo, in demo mode with the fake processor (the defaults in `.env.example`) |
+| `npm` error about a missing `@rolldown/binding-…` package | Run `npm ci` again with the Node version from step 1 |
+| `make mutation` fails building `libcst` on an Intel Mac | Install Rust (https://rustup.rs) first; mutation testing is optional |
+| The page shows "Not found" for a record | That is the privacy rule: anything you may not see looks missing |
+
+## 8. How the project is organised
 
 ```
-app/                API service (FastAPI + PostgreSQL), including S-6 payments
-tests/              pytest suites, regression tests and property-based tests
-tests/acceptance/   locked acceptance tests with AC IDs in test names
-docs/design/        design docs (docs/design/<story ID>.md) and AI gap-check replies
-docs/plans/         build plans (docs/plans/<story ID>-plan.md)
-docs/interviews/    interview questions, participation table, raw notes
-docs/requirements/  proposal follow-up, evidence log, backlog, traceability
-docs/audits/        mutation-testing audit and supporting analysis
-prompts/            every prompt referenced from LEDGER.md
-evidence/           preserved tool output
-agent-patches/      retained agent patch proposals
-LEDGER.md           provenance ledger
-MILESTONE2.md       Milestone 2 submission summary
-AGENTS.md           standing instructions for AI coding tools
-docker-compose.yml  local PostgreSQL for development and tests
-db/init/            SQL run once when the Docker database is first created
+app/                 API (FastAPI, PostgreSQL through psycopg; no ORM)
+web/                 the page (React + Vite), served by the API at /app/
+db/changelog/        Liquibase migrations: the only definition of the database schema
+tests/               backend tests; tests/acceptance and tests/api are locked
+scripts/             demo data, setup check, OpenAPI export, review helpers
+docs/                design docs, contract (backend-design.md), ADRs, architecture, plans
+LEDGER.md, prompts/  how AI tools were used: every agent change and its prompt
+evidence/            raw tool output kept as evidence
 ```
+
+- **The API contract** is [docs/backend-design.md](docs/backend-design.md); stories are in
+  [docs/design/](docs/design/), decisions in [docs/adr/](docs/adr/).
+- **For AI coding tools and contributors:** [AGENTS.md](AGENTS.md) has the working rules.
+- **Milestone history:** [MILESTONE2.md](MILESTONE2.md) and [FINAL.md](FINAL.md). Production v1
+  work and what is left: [docs/plans/production-v1-handover.md](docs/plans/production-v1-handover.md).

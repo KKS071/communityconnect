@@ -2557,3 +2557,35 @@ checks: Root Node22 page tests: 96 passed (96), lines 98.98%, 80% gate passed; n
 evidence: AGENT-151 page, AGENT-152 lazy charts, AGENT-153 exact dependency pins, this AGENT-154 provenance; raw t3-page-final-coverage.txt, t3-page-final-build.txt, t3-node22-ci.txt, t3-lazy-candidate-coverage.txt/build.txt, t3-api-smoke.txt and t3-openapi-final-check.txt, plus t3-candidate-audit.json; native browser observations at8014/app.
 
 risk: No sign-in mode, base table, default-loader, old data-module behavior, locked file or original selector test changed. Installed node@22 symlink points to25.6; checks use official SHA256-verified Node22.22.2 in ignored scratch, without altering system tools. Existing six moderate dev-only Allure advisories remain. Charts load only when needed; initial bundle244kB and lazy chart chunk455kB in candidate. Preview data remains isolated; no real payments. User subsequently authorized pushing the finished feature branch to origin after all seven commits/checks; no force-push or merge. The successful push result will be verified against remote HEAD and reported separately.
+
+### Entry 144 — T4 Mermaid / C4 Architecture Diagrams
+
+artifact: `docs/architecture/01-context.md`, `02-containers.md`, `03-components.md`, `04-deployment.md`, `05-sequences.md`, `06-data-model.md`, `07-constraints.md` (all new), `docs/architecture.md` (contents section), `prompts/154-PROD-T4-Architecture-Diagrams.md` and this entry, from `agent-patches/AGENT-157-PROD-t4-architecture-diagrams.patch`. Branch `feat/production-v1`, based on `0249555`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent. Drafted while ChatGPT Codex built T3 (Entries 137 to 143) and committed after it.
+
+prompts: Gustavo Abreu's request for Mermaid/C4 diagrams and his go-ahead for T4, quoted in `prompts/154-PROD-T4-Architecture-Diagrams.md`, section 1.
+
+review: Gustavo Abreu chose the location; he has not reviewed the diagrams. The architecture lead (Sandeep Garg) owns `docs/architecture.md`; the pages say the contract wins if they differ.
+
+checks: Documentation only; no tests run. Every named table, column, view, route, message, setting, default, port and file was checked against the code at `0249555` (four first-draft errors fixed, listed in prompt 154). Rendering was **not** checked: no Mermaid parser is installed and none was added.
+
+evidence: `db/changelog/sql/001-baseline.sql`, `002-sample-data-views.sql`; `app/main.py`, `app/payments.py`, `app/db.py`, `app/settings.py`; `docker-compose.yml`; `web/src/App.jsx`, `web/src/panels/EstatePanel.jsx`; `docs/design/S-19.md`; `docs/backend-design.md` §2.
+
+risk: Mermaid's C4 diagram types are experimental; a page may not render on GitHub until checked. The diagrams go out of date as S-9, S-12 and NFR-1 land; each story should update the page it changes.
+
+### Entry 145 — T5 Cold-Reader README and Setup Check
+
+artifact: `README.md` (rewritten), `scripts/check_setup.sh` (new), `Makefile` (`check`, `setup-db`, `demo-admin`), `.env.example` (schema `demo`), `prompts/155-PROD-T5-Cold-Reader-README.md` and this entry, from `agent-patches/AGENT-158-PROD-t5-readme-setup-check.patch`. Branch `feat/production-v1`, based on `433fef1`. Commit: the commit on that branch that adds this entry. Supersedes the unapplied README patches AGENT-77 and AGENT-104.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent.
+
+prompts: Gustavo Abreu's request for a cold-reader README with prerequisites and a way to validate the setup, quoted in `prompts/155-PROD-T5-Cold-Reader-README.md`, section 1.
+
+review: Gustavo Abreu authorized the agent, for this task only, to rewrite and commit `README.md`, which AGENTS.md otherwise reserves for humans. He has not reviewed the result. AGENTS.md's "Commands" section still says the commands are provisional until a team member tries them on a fresh clone.
+
+checks: On the developer's Mac: `bash scripts/check_setup.sh`: Part 1 all PASS or WARN (Node 25.6 is outside `package.json` engines: WARN), exit 0; Part 2 reported the missing `.env` and the unmigrated `public` schema correctly. On a throwaway schema `t5check`: `make setup-db` (2 changesets applied), `make demo-data` (8 users), `make demo-admin` (`ADMIN user_id=9`) all succeeded. `COMMUNITYCONNECT_DB_SCHEMA='bad;name' make setup-db` stopped with "Invalid COMMUNITYCONNECT_DB_SCHEMA". No test suite was run: no application code or test changed.
+
+evidence: The command output above, run by the agent on 2026-12-08.
+
+risk: **Not yet followed on a fresh clone by a person**, which is the real test of a cold-reader README (handout 4a). The check script is tested only on macOS (bash 3.2); Linux and WSL are untested. The throwaway schema `t5check` remains in the local `communityconnect` database; a person may drop it.
