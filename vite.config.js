@@ -13,7 +13,7 @@ export default defineConfig({
   plugins: [react()],
   build: { outDir: 'dist', emptyOutDir: true },
   server: {
-    proxy: { '/communities': api, '/requests': api, '/payment-runs': api },
+    proxy: { '/admin': api, '/communities': api, '/requests': api, '/payment-runs': api },
   },
   test: {
     root: repoRoot,

@@ -16,6 +16,9 @@ export const UNITS = [
   { id: 5, community: 3, label: '5' },
 ]
 
+// Optional account provisioned by scripts/add_demo_admin.py; base USERS stays eight.
+export const OPTIONAL_ADMIN = { id: 9, name: 'ADMIN' }
+
 // One entry per membership (S-1 D17): M1 manages two communities.
 export const MEMBERSHIPS = [
   { user: 1, name: 'R1', community: 1, role: 'resident', unit: 1 },
@@ -27,9 +30,11 @@ export const MEMBERSHIPS = [
   { user: 6, name: 'M1', community: 2, role: 'manager', unit: null },
   { user: 7, name: 'M2', community: 3, role: 'manager', unit: null },
   { user: 8, name: 'B1', community: 1, role: 'board_member', unit: null },
+  { user: OPTIONAL_ADMIN.id, name: OPTIONAL_ADMIN.name, community: 1, role: 'admin', unit: null },
+  { user: OPTIONAL_ADMIN.id, name: OPTIONAL_ADMIN.name, community: 2, role: 'admin', unit: null },
 ]
 
-export const USERS = [...new Map(MEMBERSHIPS.map((m) => [m.user, m.name])).entries()].map(
+export const USERS = [...new Map(MEMBERSHIPS.filter((m) => m.user !== OPTIONAL_ADMIN.id).map((m) => [m.user, m.name])).entries()].map(
   ([id, name]) => ({ id, name }),
 )
 

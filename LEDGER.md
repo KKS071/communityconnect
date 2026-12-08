@@ -2539,3 +2539,21 @@ checks: Before page code, root Node22 run: 15 failed | 81 passed (96). Earlier i
 evidence: AGENT-148 page tests, AGENT-149 four-digit fake years, AGENT-156 numeric max-year termination; raw t3-page-before.txt and t3-page-root-before.txt.
 
 risk: Tests intentionally fail until page code. User declined editing web/src/demo.test.js, which remains unchanged; base USERS stays eight and optional admin is exposed separately in step7. Fake changes model only the approved estate contract, not production implementation.
+
+### Entry 143 — T3 S-19 admin estate page
+
+artifact: `web/src/panels/EstatePanel.jsx`, `web/src/App.jsx`, `web/src/demo.js`, `web/src/api/data.js`, `web/src/styles/components.css`, `vite.config.js`, `package.json`, `package-lock.json`, `prompts/153-PROD-S19-Page-Provenance.md` and this entry, through `agent-patches/AGENT-154-PROD-S19-Page-Provenance.patch`.
+Branch `feat/production-v1`, based on `c20dce0`. Commit: the commit adding this entry.
+
+tool: OpenAI Codex, 2026-12-08; main agent; t3_page_review independently reviewed scope, accessibility, async safety, optional-admin/base-user contract and lazy loading with no blocking findings.
+
+prompts: Gustavo Abreu's approval of all seven T3 steps, quoted verbatim in `prompts/153-PROD-S19-Page-Provenance.md`.
+
+review: Gustavo Abreu approved scope and execution; he has not reviewed the resulting files.
+Main agent reviewed the diff and design references. No human review is invented.
+
+checks: Root Node22 page tests: 96 passed (96), lines 98.98%, 80% gate passed; npm build passed. Candidate checks:96 passed,98.98% lines. Original selector assertion untouched and passes. OpenAPI export/check passed; backend full result recorded in Entry141. Browser preview showed one ADMIN estate with2 communities/4 units/4 residents, real status/paid/age tables and charts, plus resident view without estate. HTTP checks confirmed role denials, fresh totals and zero-filled months.
+
+evidence: AGENT-151 page, AGENT-152 lazy charts, AGENT-153 exact dependency pins, this AGENT-154 provenance; raw t3-page-final-coverage.txt, t3-page-final-build.txt, t3-node22-ci.txt, t3-lazy-candidate-coverage.txt/build.txt, t3-api-smoke.txt and t3-openapi-final-check.txt, plus t3-candidate-audit.json; native browser observations at8014/app.
+
+risk: No sign-in mode, base table, default-loader, old data-module behavior, locked file or original selector test changed. Installed node@22 symlink points to25.6; checks use official SHA256-verified Node22.22.2 in ignored scratch, without altering system tools. Existing six moderate dev-only Allure advisories remain. Charts load only when needed; initial bundle244kB and lazy chart chunk455kB in candidate. Preview data remains isolated; no real payments. User subsequently authorized pushing the finished feature branch to origin after all seven commits/checks; no force-push or merge. The successful push result will be verified against remote HEAD and reported separately.

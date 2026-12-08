@@ -248,3 +248,22 @@
     color: var(--color-text-muted);
   }
 }
+
+
+/* S-19 estate overview ----------------------------------------------------- */
+.estate-panel { margin-bottom: var(--space-6); }
+.estate-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.estate-heading h2 { margin-top: var(--space-2); }
+.estate-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-3); }
+.estate-metrics > .card { margin: 0; }
+.estate-metrics dt { font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.estate-metrics dd { margin: var(--space-2) 0 0; font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold); overflow-wrap: anywhere; }
+.estate-charts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.estate-charts > .card { min-width: 0; }
+.estate-chart { width: 100%; min-width: 0; }
+.estate-panel caption { text-align: left; font-weight: var(--font-weight-bold); color: var(--color-text); padding: var(--space-2) 0; }
+.estate-panel .recharts-default-tooltip { color: var(--color-text); background: var(--color-surface) !important; border-color: var(--color-border) !important; }
+.estate-panel .recharts-legend-item-text { color: var(--color-text) !important; }
+@media (min-width: 960px) {
+  .estate-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

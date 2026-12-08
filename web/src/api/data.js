@@ -119,3 +119,9 @@ export function followUpRequest(requestId, { category, description } = {}) {
 export function listStatusChanges(requestId) {
   return call('GET', `/requests/${id(requestId)}/status-changes`)
 }
+
+
+/** S-19: the server scopes this live summary to the caller's admin communities. */
+export function getEstateSummary() {
+  return call('GET', '/admin/estate-summary')
+}
