@@ -76,8 +76,11 @@ export default function RequestsPanel({ communityId }) {
         <label className="field">
           <span className="field__label">Request id</span>
           <input
-            value={lookupId}
+            type="number"
+            min="1"
+            step="1"
             inputMode="numeric"
+            value={lookupId}
             onChange={(e) => setLookupId(e.target.value)}
           />
         </label>

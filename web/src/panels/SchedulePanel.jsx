@@ -2,6 +2,9 @@
 import { useEffect, useState } from 'react'
 import * as data from '../api/data.js'
 import { METHODS } from '../demo.js'
+
+// S-6 D1: a schedule's day is 1 to 28, so every month has it.
+const DAYS = Array.from({ length: 28 }, (_, i) => String(i + 1))
 import Message from './Message.jsx'
 
 export default function SchedulePanel({ communityId }) {
@@ -54,7 +57,11 @@ export default function SchedulePanel({ communityId }) {
           </label>
           <label className="field">
             <span className="field__label">Day</span>
-            <input value={day} inputMode="numeric" onChange={(e) => setDay(e.target.value)} />
+            <select value={day} onChange={(e) => setDay(e.target.value)}>
+              {DAYS.map((d) => (
+                <option key={d}>{d}</option>
+              ))}
+            </select>
           </label>
           <label className="field">
             <span className="field__label">Payment token</span>

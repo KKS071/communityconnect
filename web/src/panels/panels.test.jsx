@@ -5,6 +5,13 @@
 // Since handout 5b the data module calls the API with fetch. These tests install an in-memory
 // fake of the eight contract routes (docs/backend-design.md §4; ../test/fakeApi.js, whose header
 // lists its simplifications) as the global fetch, so the flows run without a server.
+//
+// Since AGENT-106 the page uses native form controls: "Request id" is <input type="number">, "Day"
+// is a <select> of 1 to 28 (S-6 D1), "Month" and "Billing month" are <input type="month">, and
+// "Run date (demo)" is <input type="date">. The tests find each field by its label and enter only
+// values the control accepts. Values a control cannot hold (day 29, month "2026-13", a run date
+// like "5 December") are refused by the server, and those server rules stay tested in
+// tests/test_models.py, tests/test_s6_payments.py and tests/api/test_contract_errors_api.py.
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import App from '../App.jsx'
@@ -65,33 +72,32 @@ async function submitRequest(resident, category, description) {
 
 async function createSchedule(resident, method, day, token) {
   const f = await within(resident).findByRole('form', { name: 'New schedule' })
-  fireEvent.change(within(f).getByRole('combobox'), { target: { value: method } })
-  const [dayInput, tokenInput] = within(f).getAllByRole('textbox')
-  type(dayInput, String(day))
-  type(tokenInput, token)
+  fireEvent.change(within(f).getByLabelText('Method'), { target: { value: method } })
+  fireEvent.change(within(f).getByLabelText('Day'), { target: { value: String(day) } })
+  type(within(f).getByLabelText('Payment token'), token)
   fireEvent.click(within(f).getByRole('button', { name: 'Create schedule' }))
 }
 
 async function showPayments(container, month) {
   const f = form(container, 'Payment history')
-  type(within(f).getByRole('textbox'), month)
+  type(within(f).getByLabelText('Month'), month)
   fireEvent.click(within(f).getByRole('button', { name: 'Show payments' }))
 }
 
 async function recordManual(manager, unitLabel, month) {
   const f = form(manager, 'Manual payment')
-  const unit = within(f).getByRole('combobox')
+  const unit = within(f).getByLabelText('Unit')
   const option = within(unit)
     .getAllByRole('option')
     .find((o) => o.textContent === unitLabel)
   fireEvent.change(unit, { target: { value: option.value } })
-  type(within(f).getByRole('textbox'), month)
+  type(within(f).getByLabelText('Billing month'), month)
   fireEvent.click(within(f).getByRole('button', { name: 'Record manual payment' }))
 }
 
 async function startRun(manager, date) {
   const f = form(manager, 'Payment run')
-  type(within(f).getByRole('textbox'), date)
+  type(within(f).getByLabelText('Run date (demo)'), date)
   fireEvent.click(within(f).getByRole('button', { name: 'Start payment run' }))
 }
 
@@ -157,7 +163,7 @@ describe('resident: maintenance requests (S-1 AC-1 to AC-6, FA-1)', () => {
     const id = within(list).getAllByRole('listitem')[0].textContent.match(/^#(\d+)/)[1]
 
     const f = form(resident, 'Look up a request')
-    type(within(f).getByRole('textbox'), id)
+    type(within(f).getByLabelText('Request id'), id)
     fireEvent.click(within(f).getByRole('button', { name: 'Look up' }))
 
     const shown = await within(resident).findByLabelText('Looked-up request')
@@ -169,7 +175,7 @@ describe('resident: maintenance requests (S-1 AC-1 to AC-6, FA-1)', () => {
     chooseUser(R1)
     const resident = region('resident in community 1')
     const f = form(resident, 'Look up a request')
-    type(within(f).getByRole('textbox'), '999')
+    type(within(f).getByLabelText('Request id'), '999')
     fireEvent.click(within(f).getByRole('button', { name: 'Look up' }))
     await waitFor(() => expect(alerts(resident)).toEqual(['Not found']))
     expect(within(resident).queryByLabelText('Looked-up request')).toBe(null)
@@ -187,7 +193,7 @@ describe('resident: maintenance requests (S-1 AC-1 to AC-6, FA-1)', () => {
     const neighbour = region('resident in community 1')
     expect(await within(neighbour).findByText('No requests yet.')).toBeTruthy()
     const f = form(neighbour, 'Look up a request')
-    type(within(f).getByRole('textbox'), id)
+    type(within(f).getByLabelText('Request id'), id)
     fireEvent.click(within(f).getByRole('button', { name: 'Look up' }))
     await waitFor(() => expect(alerts(neighbour)).toEqual(['Not found']))
   })
@@ -222,13 +228,19 @@ describe('resident: payment schedule (S-6 AC-18, FA-1)', () => {
     expect(document.body.textContent).not.toContain('pm_test_ach')
   })
 
-  test('S-6 D21: day 29 is refused with "Day must be 1 to 28"', async () => {
+  // Replaces "S-6 D21: day 29 is refused with 'Day must be 1 to 28'": the Day select cannot hold
+  // 29. The server rule (D21, "Day must be 1 to 28") stays tested in tests/test_models.py,
+  // tests/test_s6_payments.py and tests/api/test_contract_errors_api.py.
+  test('S-6 D1: the Day select offers exactly the days 1 to 28', async () => {
     render(<App />)
     chooseUser(R1)
     const resident = region('resident in community 1')
-    await createSchedule(resident, 'credit', 29, 'pm_card_visa')
-    await waitFor(() => expect(alerts(resident)).toEqual(['Day must be 1 to 28']))
-    expect(within(resident).getByRole('form', { name: 'New schedule' })).toBeTruthy()
+    const f = await within(resident).findByRole('form', { name: 'New schedule' })
+    const day = within(f).getByLabelText('Day')
+    expect(day.tagName).toBe('SELECT')
+    const expected = Array.from({ length: 28 }, (_, i) => String(i + 1))
+    expect(within(day).getAllByRole('option').map((o) => o.value)).toEqual(expected)
+    expect(within(day).getAllByRole('option').map((o) => o.textContent)).toEqual(expected)
   })
 
   test('S-6 D21: a whitespace-only token is refused with "Token is required"', async () => {
@@ -251,11 +263,15 @@ describe('resident: payment history (S-6 AC-19 to AC-22, D8, FA-1)', () => {
     expect(within(resident).queryByRole('table', { name: 'Payments' })).toBe(null)
   })
 
-  test('S-6 §4: month "2026-13" is refused with "Invalid month"', async () => {
+  // Replaces 'month "2026-13" is refused with "Invalid month"': a type="month" control cannot hold
+  // "2026-13", but it can be left empty, which the server refuses with the same message. Month
+  // "2026-13" itself stays tested in tests/test_s6_payments.py and tests/api/test_contract_errors_api.py.
+  test('S-6 §4: an empty month is refused with "Invalid month"', async () => {
     render(<App />)
     chooseUser(R1)
     const resident = region('resident in community 1')
-    await showPayments(resident, '2026-13')
+    expect(within(form(resident, 'Payment history')).getByLabelText('Month').type).toBe('month')
+    await showPayments(resident, '')
     await waitFor(() => expect(alerts(resident)).toEqual(['Invalid month']))
     expect(within(resident).queryByRole('table', { name: 'Payments' })).toBe(null)
   })
@@ -306,11 +322,16 @@ describe('manager: manual payment (S-6 D37, FA-2)', () => {
     await waitFor(() => expect(alerts(pine)).toEqual(['Dues are not set']))
   })
 
-  test('D37: billing month "2026-13" is refused with "Invalid billing month"', async () => {
+  // Replaces 'billing month "2026-13" is refused with "Invalid billing month"': a type="month"
+  // control cannot hold "2026-13", but it can be left empty, which the server refuses with the same
+  // message. Billing month "2026-13" itself stays tested in tests/test_models.py and
+  // tests/api/test_contract_errors_api.py.
+  test('D37: an empty billing month is refused with "Invalid billing month"', async () => {
     render(<App />)
     chooseUser(M1)
     const manager = region('manager in community 1')
-    await recordManual(manager, '12', '2026-13')
+    expect(within(form(manager, 'Manual payment')).getByLabelText('Billing month').type).toBe('month')
+    await recordManual(manager, '12', '')
     await waitFor(() => expect(alerts(manager)).toEqual(['Invalid billing month']))
   })
 
@@ -369,12 +390,24 @@ describe('manager: payment run, demo mode (S-6 D36, D25, D34, FA-2)', () => {
     expect(await within(manager).findByText('Charged 0, failed 0, skipped 0')).toBeTruthy()
   })
 
-  test('D36: an invalid run date is refused with "Invalid date"', async () => {
+  // Replaces 'D36: an invalid run date is refused with "Invalid date"': the run date control is
+  // type="date", so text like "5 December" cannot be entered. The server rule (D36, "Invalid date")
+  // stays tested in tests/test_models.py and tests/api/test_contract_errors_api.py.
+  test('D36: the run date is a date control; left empty, the run is sent without today', async () => {
     render(<App />)
     chooseUser(M1)
     const manager = region('manager in community 1')
-    await startRun(manager, '5 December')
-    await waitFor(() => expect(alerts(manager)).toEqual(['Invalid date']))
+    const date = within(form(manager, 'Payment run')).getByLabelText('Run date (demo)')
+    expect(date.type).toBe('date')
+    expect(date.value).toBe('')
+    fireEvent.click(within(form(manager, 'Payment run')).getByRole('button', { name: 'Start payment run' }))
+    // D25: with no schedules nothing is due, charged, failed or skipped.
+    expect(await within(manager).findByText('Charged 0, failed 0, skipped 0')).toBeTruthy()
+    expect(alerts(manager)).toEqual([])
+    const runs = api.state.calls.filter((c) => c.method === 'POST' && c.path === '/payment-runs')
+    expect(runs.length).toBe(1)
+    // D36: without a date the server uses its own UTC date, so the body carries no `today`.
+    expect(JSON.parse(runs[0].body)).toEqual({})
   })
 })
 

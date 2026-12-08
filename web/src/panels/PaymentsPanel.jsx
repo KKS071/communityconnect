@@ -24,7 +24,7 @@ export default function PaymentsPanel({ communityId }) {
       <form className="form form--inline" onSubmit={show} aria-label="Payment history">
         <label className="field">
           <span className="field__label">Month</span>
-          <input value={month} placeholder="YYYY-MM" onChange={(e) => setMonth(e.target.value)} />
+          <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
         </label>
         <div>
           <button type="submit" className="btn btn--secondary">

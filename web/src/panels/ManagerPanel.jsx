@@ -38,7 +38,7 @@ export default function ManagerPanel({ communityId }) {
         </label>
         <label className="field">
           <span className="field__label">Billing month</span>
-          <input value={month} placeholder="YYYY-MM" onChange={(e) => setMonth(e.target.value)} />
+          <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
         </label>
         <div>
           <button type="submit" className="btn btn--primary">
@@ -51,7 +51,7 @@ export default function ManagerPanel({ communityId }) {
       <form className="form form--inline" onSubmit={startRun} aria-label="Payment run">
         <label className="field">
           <span className="field__label">Run date (demo)</span>
-          <input value={today} onChange={(e) => setToday(e.target.value)} placeholder="YYYY-MM-DD" />
+          <input type="date" value={today} onChange={(e) => setToday(e.target.value)} />
         </label>
         <div>
           <button type="submit" className="btn btn--secondary">

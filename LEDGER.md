@@ -1980,3 +1980,19 @@ checks: `npm run coverage`: **59 passed** with no test changed; lines 100% (121/
 evidence: Human request; AGENTS.md (no new dependency without asking); `docs/design/S-1.md` FA-1, `docs/design/S-6.md` FA-1/FA-2; WCAG 2.2 AA (contrast, target size, focus visible).
 
 risk: The layout has not been looked at on a real phone or screen reader yet; automated checks cover only contrast, the tests and the build. No accessibility audit tool (such as axe) was run. Dark mode follows the operating system and was checked only by contrast numbers.
+
+### Entry 116 — Native Form Controls on the Page
+
+artifact: `web/src/panels/RequestsPanel.jsx` (request id `type="number"`), `SchedulePanel.jsx` (day as a 1–28 `<select>`), `PaymentsPanel.jsx` and `ManagerPanel.jsx` (`type="month"` and `type="date"`), from `agent-patches/AGENT-106-FINAL-native-form-controls.patch`; `web/src/panels/panels.test.jsx` updated, from `agent-patches/AGENT-107-FINAL-page-tests-native-controls.patch`; `evidence/final/coverage-frontend.txt` updated. `prompts/126-FINAL-Native-Form-Controls.md` and this entry, from `agent-patches/AGENT-108-FINAL-ledger-and-prompt-native-controls.patch`. Branch `feat/final-milestone`, based on `0f384a5`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026. The main agent changed the controls; the `test-writer` subagent updated the page tests (run first in a scratch copy).
+
+prompts: Let's use some of the common form controls like calendar lookups; let's finish the product (`prompts/126-FINAL-Native-Form-Controls.md`, section 1).
+
+review: Gustavo Abreu asked for common form controls; when asked to choose between options he declined the question and said "let's finish the product", so the agent used its recommended option (native controls, no quick picks) and records that here as the agent's choice. Page tests: 17 changed only how they find fields (by label instead of the `textbox` role), with no expected value or visible text changed. Three cases the native controls make impossible to enter were replaced, not deleted, each with a comment naming where the server rule is still tested: "day 29 refused" became "the Day select offers exactly 1 to 28" (still tested in `tests/test_models.py`, `tests/test_s6_payments.py`, `tests/api/test_contract_errors_api.py`); "invalid run date refused" became "the run date is a date control; left empty, the run is sent without `today`" ("Invalid date" still tested in `tests/test_models.py`, `tests/api/test_contract_errors_api.py`); the two "month 2026-13" tests now submit an empty month and still expect "Invalid month" / "Invalid billing month" (month `2026-13` still tested in the backend tests). Gustavo Abreu has not reviewed the replaced tests.
+
+checks: `npm run coverage`: **59 passed**; lines 100% (123/123), branches 95.06%. `npm run build`: OK. No backend file changed. Not yet looked at in a real browser.
+
+evidence: Human request; HTML input types `date`, `month`, `number`; S-6 D1, D21, D36 step 3, D37 step 5; S-6 §4 (month).
+
+risk: Native date and month pickers look different in each browser, and older desktop Safari shows `type="month"` as a plain text box, where an invalid month still gets the server's message. Three page tests now test the control instead of the server's message; the server rules are covered only by the backend and API tests.
