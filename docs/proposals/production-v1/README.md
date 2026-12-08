@@ -49,6 +49,37 @@ No human has reviewed them yet.
 - Sign-in is an **email magic link**, invite-only, with TOTP for managers and board members.
 - Payments use **Stripe, in test mode only**, through Stripe's hosted forms. No real money.
 
+## Decisions made by Gustavo Abreu, second round (2026-12-08, after the team discussed them)
+
+1. **Sign-in mode for tests (blocking 1): accepted as recommended.**
+   - Header mode (`X-User-Id`) stays the default outside production, so the locked tests keep
+     working.
+   - Production refuses header mode and DEMO_MODE.
+   - **In demo mode** the sign-in screen offers **pre-filled sample accounts**: the demo users,
+     one click each.
+   - The magic-link design has no passwords. See the note on "passwords" below.
+2. **Owner/tenant model (blocking 2): S-9 accepted, discussed offline with the team.**
+   - `resident` stays the account holder.
+   - A new `tenant` role is added.
+   - Memberships get `starts_on` and `ends_on`.
+3. **AC-38 versus DD-9 (blocking 3): follow DD-9.**
+   - The card fee applies to **credit cards only**, never to debit or ACH. AC-38 is to be
+     reworded to match before S-18 is accepted.
+   - **DD-9's legal check is still required**, and the fee stays off (`CARD_FEE_ENABLED` false)
+     until it is done.
+4. **ACH charging (blocking 4): accepted as recommended,** behind `ACH_CHARGING_ENABLED`, off by
+   default.
+5. **Email provider (blocking 5): Mailpit,** for development and the demo.
+   - Mailpit is a local SMTP mail catcher with a web inbox, run as a dev-only service in
+     `docker-compose.yml` (image `axllent/mailpit`; SMTP port 1025, inbox at
+     http://localhost:8025).
+   - The app sends with Python's standard `smtplib`, so there is no new Python dependency.
+   - A production email provider is still to be chosen before launch.
+
+**"Passwords" in item 1, decided by Gustavo Abreu (2026-12-08):** follow the recommendation.
+- Demo mode signs a sample account in with **one click and no password**.
+- The real sign-in stays the magic link (ADR 0008), which stores no passwords.
+
 ## Decisions the team must make before any P0 code
 
 **Blocking**

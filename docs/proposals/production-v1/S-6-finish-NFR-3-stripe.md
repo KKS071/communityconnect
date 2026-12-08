@@ -171,9 +171,9 @@ returned-payment fee is added, and R1 and the manager are notified.*
 - Shown before confirming: `POST /communities/{cid}/payment-schedules/quote` (or a field on the
   payment-setup response) returns `{dues_cents, fee_cents, total_cents}` for the saved method;
   the page shows all three and requires an explicit confirm. Shown on the receipt (§7).
-- **Conflict to resolve:** AC-38 says "debit or credit card" gets the fee; DD-9 and the
-  2026-12-08 decision say no fee on debit. This draft follows DD-9. AC-38 must be reworded by a
-  human. Owner: Sandeep Garg.
+- **Conflict resolved (Gustavo Abreu, 2026-12-08):** follow DD-9. The fee applies to credit
+  cards only, never to debit or ACH; AC-38 is to be reworded to say so before S-18 is accepted.
+  The DD-9 legal check is still required and the fee stays off until it is done.
 - Legal note (not legal advice): surcharging rules differ by state and by card network rules
   (including advance notice to the networks and caps). This is why the feature is off; DD-9's
   legal check must clear each community's state before `CARD_FEE_STATES` lists it.

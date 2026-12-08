@@ -2172,3 +2172,19 @@ checks: In `web/`: `npm test -- --coverage`: **81 passed** (6 files), 99.33% of 
 evidence: `docs/design/S-2.md`; `docs/backend-design.md` §4 (S-2 rows, page calls); backlog AC-7 to AC-10, AC-39 to AC-43; run output `agent-patches/.work/runs/s2-page-cov.txt` (git-ignored).
 
 risk: The page has no follow-up button yet; AC-42 is covered on the page only through `data.followUpRequest`. Not checked by hand in a browser or by the `contract-checker` yet.
+
+### Entry 128 — Second-Round Decisions on the Production v1 Proposals
+
+artifact: `docs/proposals/production-v1/README.md` (new section with the five decisions and the "Passwords" decision), `docs/proposals/production-v1/S-6-finish-NFR-3-stripe.md` (the AC-38 conflict note becomes "Conflict resolved"), `prompts/138-PROD-Second-Round-Decisions.md` and this entry, from `agent-patches/AGENT-126-PROD-second-round-decisions.patch`. Branch `feat/production-v1`, based on `dea60d7`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent.
+
+prompts: Gustavo Abreu's two answers, quoted in `prompts/138-PROD-Second-Round-Decisions.md`, section 1.
+
+review: The decisions are Gustavo Abreu's; for S-9 he states the team discussed it offline. The agent only recorded them. The proposals stay PROPOSED until each is moved into `docs/design/`, `docs/backend-design.md` and the backlog.
+
+checks: Documentation only; no tests run, no code changed. `git apply --check` on AGENT-126: passed.
+
+evidence: The two answers above; `docs/proposals/production-v1/README.md` "Decisions the team must make before any P0 code".
+
+risk: DD-9's legal check and the production email provider remain open. AC-38 still needs rewording by a human before S-18 is accepted.
