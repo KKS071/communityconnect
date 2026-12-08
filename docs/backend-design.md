@@ -7,7 +7,8 @@ merges it, and it must be merged before any build commit (handout 2, SEQ-1). The
 **Sources:**
 - `docs/design/S-1.md` and `docs/design/S-6.md`, including the final milestone amendments FA-1 to
   FA-4 (commit `4faeefc`).
-- The schema in `app/db.py`.
+- The schema contract below; production v1 T1 moves its DDL from `app/db.py` to
+  `db/changelog/` (ADR 0010; implementation follows this documentation commit).
 
 **Rule for changes:** this file is the API contract. The agent changes the contract only after the
 team has changed this file (and the story design doc) first, then the test, then the code, each in
@@ -18,7 +19,29 @@ its own commit (handout 4e).
 
 ## 1. Data model
 
-PostgreSQL 16 (S-1 D12), schema `DATABASE_SCHEMA`. Tables are created by `app/db.py::init_db()`.
+PostgreSQL 16 (S-1 D12), schema `DATABASE_SCHEMA`.
+
+**Production v1 T1 schema source (ADR 0010; implementation pending):**
+`db/changelog/db.changelog-master.yaml` includes ordered Liquibase formatted-SQL files under
+`db/changelog/sql/`. These files are the single source of schema DDL. The first baseline,
+`001-baseline.sql`, preserves the existing tables, columns, constraints and indexes, including
+all additive `ALTER TABLE … ADD COLUMN` statements currently in `init_db()`. Changesets have
+stable author/id pairs and explicit rollback SQL. Later schema changes add changesets rather
+than rewrite applied ones. `002-sample-data-views.sql` is reserved for T2's read-only views;
+this documentation step does not define their columns or implement them.
+
+Liquibase applies the changelog to development, demo and production databases before the app
+serves requests. Its tracking and locking tables are migration metadata, separate from the
+application tables listed below. `app/db.py::init_db()` remains compatible with S-1 D18 and
+locked `tests/conftest.py`: create the selected schema if missing, then execute forward SQL
+from the same changeset blocks in changelog order in that schema, without inline duplicate
+DDL. The test runner does not execute rollback directives or emulate Liquibase's tracking,
+checksums or locking. Repeated initialization must preserve existing data. The current
+baseline's repeatable DDL supports existing databases as well as empty schemas; future
+changesets must account for this compatibility path explicitly. No locked fixture changes.
+
+Until the T1 implementation commit, the inline DDL in `app/db.py` remains the implementation;
+the paragraphs above specify the approved target, not a completed migration.
 All ids are `BIGINT GENERATED ALWAYS AS IDENTITY`, and every `created_at` is TEXT in UTC
 `YYYY-MM-DDTHH:MM:SSZ` (S-1 D5).
 
@@ -188,13 +211,24 @@ Read in `app/settings.py`. `.env.example` lists every setting with a placeholder
 | Setting | Environment variable | Default | Purpose |
 |---|---|---|---|
 | DATABASE_URL | `COMMUNITYCONNECT_DATABASE_URL` | `postgresql://postgres:postgres@localhost:5432/communityconnect` | App database (S-1 D16) |
-| DATABASE_SCHEMA | `COMMUNITYCONNECT_DB_SCHEMA` | `public` | Schema |
+| DATABASE_SCHEMA | `COMMUNITYCONNECT_DB_SCHEMA` | `public` | App schema and Liquibase default schema (ADR 0010); the test fixture overrides this per test |
 | (tests) | `COMMUNITYCONNECT_TEST_DATABASE_URL` | `…/communityconnect_test` | Test database (S-1 D18) |
 | PROCESSOR | `COMMUNITYCONNECT_PROCESSOR` | `stripe_test` | `stripe_test` or `fake` (S-6 D38) |
 | FAKE_DECLINED_TOKENS | `COMMUNITYCONNECT_FAKE_DECLINED_TOKENS` | `pm_card_chargeDeclined` | Tokens the fake processor declines |
 | DEMO_MODE | `COMMUNITYCONNECT_DEMO_MODE` | off | Turns on `POST /payment-runs` and `today` |
 | (compose) | `COMMUNITYCONNECT_DB_PORT` | `5432` | Host port for the Docker database (task 11) |
 | (unused) | `STRIPE_TEST_KEY` | placeholder | Named in S-6 D20; the Stripe processor is not built |
+
+**T1 migration configuration (implementation pending):** the Docker Compose `liquibase`
+service uses the official `liquibase/liquibase` image, a pinned tag to be approved before it is
+added, the `tools` profile and a read-only mount of `db/changelog/`. In Compose its JDBC URL is
+`jdbc:postgresql://db:5432/communityconnect` (the database service's internal port), and
+`--default-schema-name` comes from `COMMUNITYCONNECT_DB_SCHEMA`, default `public`, matching the
+app. Credentials are deployment configuration and must not introduce real secrets into Git.
+`make migrate` applies the master changelog; `make migrate-status` reports pending changesets.
+The operator targets the intended database and provisions the selected schema before running
+Liquibase. No host Java or new Python dependency is required. Named application settings stay
+in `app/settings.py`; this decision adds no new application setting or startup mode flag.
 
 REQUEST_CATEGORIES, MAX_DESCRIPTION_CHARS, RETRY_DELAY_DAYS, MAX_PAYMENT_ATTEMPTS and REOPEN_WINDOW_DAYS
 (S-2 D9: `7` days, to be confirmed by Kundan Singh, review DD-5) stay named settings in

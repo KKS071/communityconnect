@@ -2220,3 +2220,31 @@ checks: Documentation only; no tests run. Every commit, file path, ledger number
 evidence: `git log` of `feat/production-v1`; `docs/proposals/production-v1/README.md`; `app/db.py` (`init_db`); `tests/conftest.py` (per-test schema).
 
 risk: The plan goes out of date as tasks finish; whoever finishes a task should update its numbering table (§2). The Liquibase design must keep the locked `tests/conftest.py` working; the plan says how, but it is untested.
+
+### Entry 131 — T1 Liquibase Schema Ownership: Design First
+
+artifact: `docs/adr/0010-liquibase-owns-the-schema.md` (new), `docs/design/S-1.md` D16,
+`docs/backend-design.md` §1 and §6, `prompts/141-PROD-Liquibase-Design.md` and this entry,
+from `agent-patches/AGENT-129-PROD-liquibase-design.patch`. Branch `feat/production-v1`,
+based on `00ed4f7`. Commit: the commit on that branch that adds this entry.
+
+tool: OpenAI Codex, 2026-12-08, main agent; read-only design reviewer subagent.
+
+prompts: Gustavo Abreu's explicit approval to prepare, check, apply and commit the T1
+documentation plan, quoted verbatim in `prompts/141-PROD-Liquibase-Design.md`.
+
+review: Gustavo Abreu approved the scope and execution; he has not reviewed the resulting
+text. The agent reviewed the design against the handover, existing D16/D18, startup DDL,
+settings and locked per-test fixture. No human review of the patch is claimed.
+
+checks: Documentation only; `git apply --check` and diff whitespace/scope checks passed.
+No tests run: the approved step changes documentation only; migration tests, the full backend
+suite and real fresh-database migration remain required in the implementation step.
+
+evidence: `docs/plans/production-v1-handover.md` T1/T2; S-1 D16/D18; ADR 0001;
+`app/db.py::init_db()`, `app/settings.py`, `tests/conftest.py` (read only).
+
+risk: Target design precedes implementation. The compatibility SQL runner is not Liquibase;
+future changesets must account for repeat initialization and its supported subset. The
+Liquibase image tag remains unselected and requires approval before adding the dependency.
+Local `.claude/settings.json` and `.gitignore` edits are excluded. No runtime behavior changes.
