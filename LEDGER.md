@@ -1868,3 +1868,19 @@ checks: `npm test`: **1 passed** (after the engine change too). `npm run coverag
 evidence: CS 690 Final Project Milestone handout 5 and 6a (page coverage gate); ADR 0005; `docs/plans/backend-plan.md` Phase 6; AGENTS.md (no dependency without asking; `package.json` with its committed `package-lock.json`).
 
 risk: The page checks ran on Node 25.6.0, an odd-numbered release outside the supported range; they should be re-run on Node 22.22.2 or later (`nvm install 22`). A plain `npm ci` on this machine has twice skipped the native Rolldown binding; the cause is not found, so a fresh clone may need the same `--no-save` install, which the README should mention if it recurs. AGENTS.md still says "Node 22 LTS" without the minor version.
+
+### Entry 109 — API Property Test (Deliverable 6b; INV-9, INV-13, INV-14)
+
+artifact: `tests/test_api_properties.py` (new), from `agent-patches/AGENT-75-FINAL-phase7-api-property-test.patch`; `evidence/final/property-test.txt` (raw output of its run). `prompts/119-FINAL-API-Property-Test.md` and this entry, from `agent-patches/AGENT-87-FINAL-ledger-and-prompt-property-test.patch`. Branch `feat/final-milestone`, based on `a76e060`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026. The `test-writer` subagent wrote the test (expected values from `docs/backend-design.md` §2–§5 and S-6 D16, D18, D25, D27, D30, D35, D36, D37, OQ4, OQ5); the main agent applied and ran it.
+
+prompts: Is there a way to parallelize the work; yes, start B to E in parallel; please help me get to the final outcome if we can parallelize (`prompts/119-FINAL-API-Property-Test.md`, section 1).
+
+review: Gustavo Abreu approved stream C (Phase 7 drafts) and asked to parallelize toward the final outcome; he has not reviewed the test itself. The test: Hypothesis draws 1 to 15 API requests per example (schedules as R1 or R3 with valid and invalid method, day and token; `POST /payment-runs` as M1 with a valid, absent, invalid or non-string `today`; manual payments as M1, R1 or B1 with a valid, invalid or non-string month; payment lists as R1, M1 or B1) on a fresh schema, and after every request checks: never 500; every 4xx body exactly `{"detail": <str>}`; exact status and message where the contract fixes them; through the API, at most one Paid payment per unit and month (INV-9), every amount > 0 and month 2026-12 (INV-14), and no completed payment changes once seen (INV-13). Settings: `max_examples=25`, `derandomize=True`, `deadline=None`. Test-writer open points: strict-type cases rely on §7's "strict types" wording; `"20261205"` style dates were avoided as not clearly settled.
+
+checks: `python -m pytest -v tests/test_api_properties.py`: **1 passed, 1 warning in 24.37 s** (`evidence/final/property-test.txt`). Not yet part of a full-suite run; the next full run will include it.
+
+evidence: CS 690 Final Project Milestone handout 6b; `docs/backend-design.md` §2 (INV-9, INV-13, INV-14), §3–§5; Entries 87, 107.
+
+risk: With `derandomize=True` the same 25 examples run every time, so the test finds nothing new on re-runs; more examples (or `derandomize=False` in a separate run) would explore more. It checks INV-9, INV-13 and INV-14 only through the API's list, so a bug that hides a row from the list would also hide it from the check.
