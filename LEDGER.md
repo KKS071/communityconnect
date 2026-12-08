@@ -2108,3 +2108,19 @@ checks: Documentation only; no tests run, no code changed. Every evidence ID cit
 evidence: `docs/interviews/interviews.md` (participation table, quotations INT-02:P12, INT-03:P11); `docs/requirements/evidence-log.md`; production-readiness review (Claude Doc, 2026-12-08); `docs/proposals/production-v1/README.md`.
 
 risk: Personas can be mistaken for research; the doc says they are composites and that resident and tenant interviews must test them (A-1, A-3, no tenant interviewed). Story statuses will go out of date as stories are built.
+
+### Entry 124 — Fix: S-2 Design Doc Status Line, and D11 for an Unchanged Status
+
+artifact: `docs/design/S-2.md` (status line now says ACCEPTED, as Entry 122 intended; D11 inserts a history row only when the status changes), `prompts/134-PROD-S2-Design-Status-Fix.md` and this entry, from `agent-patches/AGENT-119-PROD-s2-design-status-fix.patch`. Branch `feat/production-v1`, based on `03a6ea3`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent. The `test-writer` subagent found both problems while writing the S-2 tests.
+
+prompts: Yes, please start the next stage and continue until you are complete with all stages (`prompts/134-PROD-S2-Design-Status-Fix.md`, section 1).
+
+review: Correction of the agent's own mistake in Entry 122: its status-line replacement used a regex anchored at the start of the file and silently matched nothing, so `docs/design/S-2.md` kept saying "DRAFT" although Gustavo Abreu had accepted it. The D11 wording is a clarification forced by the table's `from_status <> to_status` CHECK, not a new decision.
+
+checks: Documentation only. `git apply --check` on AGENT-119: passed. `grep -c DRAFT docs/design/S-2.md` is 0 after the fix.
+
+evidence: Entry 122; `docs/backend-design.md` §1 (`request_status_changes` CHECK); the test-writer's report for AGENT-118.
+
+risk: None beyond the correction; the agent now asserts that each text replacement changed what it meant to.
