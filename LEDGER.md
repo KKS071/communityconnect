@@ -1420,3 +1420,611 @@ checks: Executed `python -m pytest --cov=app --cov-branch --cov-report=term-miss
 evidence: `evidence/final-verification.txt` contains the fresh-clone commit SHA, execution timestamp, Python version, PostgreSQL connectivity status, regression results, uncovered statements, partial branches, and successful coverage threshold verification.
 
 risk: The fresh clone used an existing local PostgreSQL installation rather than a newly provisioned database server. Dependency versions are not fully pinned, although the newly installed versions reproduced the recorded results. The Starlette TestClient deprecation warning remains a future maintenance consideration. The verification does not establish live payment-provider integration or resolve previously disclosed historical evidence limitations.
+
+### Entry 81 — Final Milestone Expectations (AISE Stage 1)
+
+artifact: `.agentic-sdlc/artifacts/01-requirements.md` (new), applied from `agent-patches/AGENT-24-FINAL-milestone-expectations-v2.patch`; `prompts/91-FINAL-01-Milestone-Expectations-AISE.md`; this entry. Branch `docs/final-milestone-expectations`, based on `ecd4b823b1950bfecb0332a44522d776a14706c3`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026, main agent using the skill `agentic-sdlc:requirements` 0.3.4; independent read-only review by the subagent `agentic-sdlc:review-agent`. The prompt file and this entry were drafted by the main agent at the human's request and applied from `agent-patches/AGENT-25-FINAL-ledger-and-prompt.patch`.
+
+prompts: Derive measurable, ranked expectations from the Final Project Milestone handout for S-1 and S-6 (`prompts/91-FINAL-01-Milestone-Expectations-AISE.md`, sections 1 to 3); read-only review of the draft against the handout and the repository (same file, section 4).
+
+review: Gustavo Abreu decided that a minimal page will be built (the project was API-only), that the output is a patch at the AISE path, and that the expectations are ranked for the December 8 deadline; read the draft while the review ran; required that the work be tracked on a feature branch; and kept the uncommitted `.claude/settings.json` change out of this commit. The review-agent returned 23 findings (11 blocking). The main agent verified the major ones against the repository and the handout and incorporated all 23. Corrections included the ledger count (80 entries, not 55), the backlog cut line (only S-8 and S-9 are below it), the conflict between the page decision and S-6 D10 ("no user interface is built"), AC-19 to AC-22 having no HTTP endpoint, and the missing requirement that a coding agent do the API tests, build, review and contract check. One finding was partly disputed: the December 7 local test run happened but was not saved as evidence, so it is not counted as evidence. The first patch file was malformed (`git apply --check` failed); it was not overwritten, and the `-v2` patch replaced it.
+
+checks: `git apply --check` on the `-v2` patch: passed; `git apply` on the branch: applied cleanly. `git apply --check` on the ledger and prompt patch: passed. Counted in the artifact: 71 expectation rows, 38 of them P0 (2 HAVE, 5 PARTIAL, 30 MISSING, 1 human action). No tests were run: this change adds documentation only and touches no code or tests.
+
+evidence: CS 690 Final Project Milestone handout, Deliverables 1 to 12 and the AI policy; stories S-1 (AC-1 to AC-6) and S-6 (AC-18 to AC-22); `docs/design/S-6.md` D10 and section 8; `docs/requirements/backlog.md` section 4e.
+
+risk: The Canvas rubric was not read, so the priorities are inferred (ASM-3). The handout's "suggested schedule" and "Optional Work" sections are missing from the .docx (AMB-16). The hour estimates (about 65 hours) have not been checked. The December 7 local test run (202 passed, 94.34 % combined line and branch coverage) was not saved under `evidence/`. Decision gates G-1 to G-6 are unanswered, so the contract, API tests and page work cannot start yet. The artifact has not yet been read in full by Kundan Singh or Sandeep Garg.
+
+### Entry 82 — Final Milestone Implementation Plan and Design Amendments FA-1 to FA-4
+
+artifact: `docs/design/S-1.md` and `docs/design/S-6.md`, amended by FA-1 to FA-4 from `agent-patches/AGENT-26-FINAL-design-amendments-FA1-FA4.patch`; `prompts/92-FINAL-02-Implementation-Plan-and-Design-Amendments.md`; this entry. Branch `docs/final-design-amendments`. Commit: the commit on that branch that adds this entry. The approved implementation plan is kept outside the repository (`~/.claude/plans/let-s-go-ahead-and-foamy-hamster-of-e4ae94c2-a3ba-4580-a3bf-51ca5be9796b.md`); it is not `docs/plans/backend-plan.md` (handout 4c).
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026, main agent (plan mode for the plan); the built-in Claude Code `Plan` subagent (read-only) designed the phased plan. The prompt file and this entry were drafted by the main agent at the human's request and applied from `agent-patches/AGENT-27-FINAL-ledger-and-prompt-FINAL-02.patch`.
+
+prompts: Create the implementation plan for the final milestone (`prompts/92-FINAL-02-Implementation-Plan-and-Design-Amendments.md`, section 1); gate decisions G-1, G-2, G-4 and G-6 (section 2); the `Plan` subagent prompt (section 3); draft the ledger entry and prompt for AGENT-26 (section 2).
+
+review: Gustavo Abreu made four decisions: a React and Vite page (G-1), new API endpoints for the payment run and manual payments (G-2), Pydantic models with unchanged messages (G-4), and no timeline constraint for the plan (G-6). He approved the plan and opened AGENT-26 in the IDE. Gustavo Abreu, the reviewing team member, accepted AGENT-26 as applied, with no changes to the amendment text, and approved the commit on December 7, 2026. He did not separately confirm the four open D36 and D37 choices, which stay open for the team. The agent rejected the `Plan` subagent's option of validating with a plain Pydantic body parameter, after confirming in FastAPI 0.165.2 (`fastapi/routing.py:472` vs `:529`) that the body is parsed before dependencies run, which would break S-1 D6 and D15 and `tests/test_s1_requests.py:215`. FA-3 therefore requires validation inside a dependency that runs after the 401 and 404 checks. The agent also confirmed the subagent's finding that the uncommitted `.claude/settings.json` change removes the `git push` deny rules, and reported it to the human rather than acting on it. Four choices in D36 and D37 are left for the team to confirm: run authorization, `today` only in demo mode, `409` for dues not set, and the error-message wording.
+
+checks: `git apply --check` on AGENT-26: passed (`docs/design/S-1.md`, `docs/design/S-6.md`). `git apply --check` on AGENT-27: passed, on top of the staged Entry 81. No tests were run: this change edits design documents only, and no code or test depends on FA-1 to FA-4 yet.
+
+evidence: CS 690 Final Project Milestone handout 4e (change the design doc first), 2a to 2c and 5; S-1 D6, D7, D13, D15, D17 and D21; S-6 D10, D13, D19, D27, D28, D32 and settled OQ2, OQ4 and OQ5; stories S-1 (AC-1 to AC-6) and S-6 (AC-18 to AC-22); FINAL-01 gates G-1 to G-6 (`.agentic-sdlc/artifacts/01-requirements.md`).
+
+risk: D36 lets any community's manager start a run that charges every community, accepted only in demo mode and not reviewed by the team. The advisory lock in D32 covers only runs started through D36, not direct calls to `run_due_payments`. A fake processor configured by D38 loses its stored results on a server restart, so a restarted demo server cannot replay earlier fake charges by key. The plan's step counts and the Node and Vite version requirements (Node 22.12 or later assumed) were not checked against current releases. G-3 and G-5 are still undecided, so the build phases cannot start. This entry and patch assume Entry 81 (FINAL-01) is committed first.
+
+### Entry 83 — Backend Design Document (Deliverable 2)
+
+artifact: `docs/backend-design.md` (new: data model, INV-1 to INV-17, error shape, API contract, check order, runtime settings, spec layer), applied from `agent-patches/AGENT-29-FINAL-backend-design.patch`; `prompts/93-FINAL-03-Backend-Design.md`; this entry. Branch `feat/final-milestone`, based on `4faeefc`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026, main agent; no subagent. The document, the prompt file and this entry were drafted by the main agent and applied from `agent-patches/AGENT-29-FINAL-backend-design.patch`.
+
+prompts: Continue with the approved plan after the branches were created, and work on one branch with a single final pull request (`prompts/93-FINAL-03-Backend-Design.md`, section 1); the agent's Phase 1 instructions to itself (section 2).
+
+review: Not yet reviewed by a team member. Gustavo Abreu chose to commit finished work to the single branch `feat/final-milestone` and to review everything in one final pull request, so this entry's review must be completed there. Agent-side checks while drafting: each enforcement point was located with `grep -n` in `app/main.py`, `app/access.py`, `app/db.py` and `app/payments.py` at `4faeefc`. Two invariants (INV-15 run lock, INV-17 manual-payment authorization) are marked planned because no code enforces them yet, rather than citing code that does not exist. The contract's new routes copy S-6 D36 and D37 word for word, so the four open team choices from FINAL-02 carry over unchanged.
+
+checks: `git apply --check` on AGENT-29: passed. No tests were run: the change adds one design document and touches no code or test.
+
+evidence: CS 690 Final Project Milestone handout 2a, 2b and 2c; S-1 §4–§6, D1–D21 and FA-1 to FA-4; S-6 §4–§6, D7–D38; stories S-1 (AC-1 to AC-6) and S-6 (AC-18 to AC-22).
+
+risk: The file:line references are valid only at `4faeefc` and will drift as Phase 5 tasks change `app/main.py`; FINAL.md's invariant table must re-check them at v1.0. INV-15 and INV-17 have no enforcement yet. Each INV still needs a test that tries to break it (handout 2c), which Phase 3 must add. The team has not reviewed the invariant list, so a rule could be missing or worded differently from what the team intends.
+
+### Entry 84 — Architecture Overview, Diagram and ADRs (Deliverable 3)
+
+artifact: `docs/architecture.md`, `docs/architecture.svg`, and `docs/adr/0001-postgresql-without-orm.md`, `0002-hidden-records-return-404.md`, `0003-claim-before-charge-idempotent-payments.md`, `0004-typed-request-models-in-ordered-dependency.md`, `0005-react-vite-page-served-by-fastapi.md`, `0006-payment-run-and-manual-payment-over-api.md` (all new), applied from `agent-patches/AGENT-30-FINAL-architecture-and-adrs.patch`; `prompts/94-FINAL-04-Architecture-and-ADRs.md`; this entry. Branch `feat/final-milestone`, based on `2883916`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026, main agent; no subagent. The documents, the SVG diagram, the prompt file and this entry were drafted by the main agent and applied from `agent-patches/AGENT-30-FINAL-architecture-and-adrs.patch`.
+
+prompts: Use the suggested quality attributes, and record that Sandeep decided the ADRs (`prompts/94-FINAL-04-Architecture-and-ADRs.md`, section 2).
+
+review: Gustavo Abreu chose the quality attributes (data integrity, privacy and isolation, reproducibility) from the agent's suggestion and stated that Sandeep Garg decided the ADRs. Sandeep Garg has not reviewed these drafts. The ADRs record his decision "as stated by Gustavo Abreu", so his review is still needed in the final pull request, as is the rest of the team's review. The agent rejected installing `@mermaid-js/mermaid-cli` to export the diagram, because it is an unapproved new tool. It wrote the SVG by hand instead and checked that it is valid XML with Python's `xml.etree`. The ADRs for past decisions (0001 to 0003) describe decisions already in the design docs and code. The agent did not change those decisions, only recorded options and consequences.
+
+checks: SVG checked as valid XML; all six ADRs checked to contain a "Decided by" line; `git apply --check` on AGENT-30 passed. No tests were run: the change adds documentation only.
+
+evidence: CS 690 Final Project Milestone handout 3a and 3b; S-1 D1, D3, D6, D7, D12, D15, D18, D21 and FA-1; S-6 D4, D10, D26, D31, D32, D35 to D38 and FA-2; `docs/backend-design.md` INV-1 to INV-17; evidence IDs E-5, E-9 and E-20.
+
+risk: Sandeep Garg has not confirmed that he made these decisions or that the option tables match his reasoning. The attribution comes from Gustavo Abreu's statement only. The SVG was written by hand, not rendered from the Mermaid source, so the two can drift apart. The diagram shows planned parts (the page, the typed models, the new endpoints, the demo loader) that do not exist yet. The Node version requirement for Vite stated in ADR 0005 (20.19+ or 22.12+) was not checked against the current Vite release.
+
+### Entry 85 — Agent Setup: AGENTS.md, contract-checker Subagent and Headless Scripts (Deliverable 4a)
+
+artifact: `AGENTS.md` (final-milestone commands, layout, "API contract rule", `tests/api/` lock, Stories) and `.claude/agents/contract-checker.md` (new), from `agent-patches/AGENT-31-FINAL-agents-md-and-contract-checker.patch`, applied by a human; `scripts/review_task.sh` and `scripts/contract_check.sh` (new), `prompts/95-FINAL-05-Agent-Setup-Contract-Checker.md` and this entry, from `agent-patches/AGENT-32-FINAL-headless-scripts-ledger.patch`. Branch `feat/final-milestone`, based on `9a7dabc`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026, main agent; no subagent ran (the `contract-checker` subagent was written, not used).
+
+prompts: Continue with Phase 2, agent setup (`prompts/95-FINAL-05-Agent-Setup-Contract-Checker.md`, section 1).
+
+review: Gustavo Abreu applied AGENT-31 himself on December 7, 2026, because CLAUDE.md forbids the agent from changing AGENTS.md and AGENTS.md makes `.claude/` human-only. He applied it unchanged: the agent compared the applied `AGENTS.md` diff and `.claude/agents/contract-checker.md` with the patch and found them identical. He recorded no further review comments. Agent-side: the subagent's `tools` line was limited to Read, Grep and Glob, matching `reviewer.md`. The `make` commands in AGENTS.md are marked provisional, because they do not exist until Phase 5 task 11 and the handout requires each command to be tried on a fresh clone. The scripts were checked with `bash -n` only; they were not run, since there is no finished build task or page yet.
+
+checks: `git apply --check` on AGENT-31 and AGENT-32: passed. `bash -n scripts/review_task.sh` and `bash -n scripts/contract_check.sh`: passed (shellcheck not installed). No tests were run: no application code or test changed.
+
+evidence: CS 690 Final Project Milestone handout 4a (AGENTS.md commands, backend-design path, contract rule, third subagent), 4d (reviewer report), 5c (contract-check report); `docs/backend-design.md`; ADR 0004 and 0005.
+
+risk: The `make` commands listed in AGENTS.md do not exist yet, so an agent following AGENTS.md before Phase 5 task 11 would fail on them. Neither headless script has been run, so their `claude -p` prompts and output files are untested. The contract-checker's finding fields are not enforced by a JSON schema, unlike the reviewer's, so its Markdown report may omit fields. The settings change that adds the `tests/api/**` deny rule is still to come (Phase 3), so AGENTS.md describes a lock that `.claude/settings.json` does not enforce yet.
+
+### Entry 86 — Critical-Decision Proposal CD-001 for the Architecture Lead
+
+artifact: `docs/decisions/CD-001-architecture-decisions-for-acceptance.md` (new, status PROPOSED), `prompts/96-FINAL-06-Critical-Decision-Proposal-CD-001.md` and this entry, from `agent-patches/AGENT-33-FINAL-critical-decision-proposal.patch`. Branch `feat/final-milestone`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026, main agent; no subagent.
+
+prompts: Apply AGENT-31 and commit, and write a proposal for Sandeep to accept as a critical decision (`prompts/96-FINAL-06-Critical-Decision-Proposal-CD-001.md`, section 1).
+
+review: Gustavo Abreu asked for the proposal. The agent declined to apply AGENT-31 itself (CLAUDE.md: "Never modify AGENTS.md, CLAUDE.md, or .claude/settings.json"; AGENTS.md makes `.claude/` human-only) and left that step to the human. The agent made no decision in CD-001. It lists options, recommends one for each item and leaves the acceptance table and signature blank for Sandeep Garg. Sandeep Garg has not yet read or accepted CD-001.
+
+checks: `git apply --check` on AGENT-33: passed. No tests were run: documentation only.
+
+evidence: CS 690 Final Project Milestone handout 3b (who decided; the choice is the team's) and 4e (change order); S-6 D32, D36 and D37; ADRs 0001–0006; `docs/backend-design.md` §4, INV-15 and INV-17; Entries 82 and 84.
+
+risk: Until Sandeep Garg accepts CD-001, the ADRs' "Decided by" lines rest only on Gustavo Abreu's statement, and the payment-run design (CD-1) is unconfirmed. Phase 3 should not lock `tests/api/` before then. If Sandeep chooses option B or C for CD-1, S-6 D36, `docs/backend-design.md`, ADR 0006 and the plan's tasks 4 to 7 must change, in that order.
+
+### Entry 87 — API Acceptance Tests Drafted Before the Build (Deliverable 4b, not yet locked)
+
+artifact: `tests/api/__init__.py`, `tests/api/conftest.py`, `tests/api/test_s1_api.py`, `tests/api/test_s6_api.py`, `tests/api/test_contract_errors_api.py` and `tests/api/test_spec_layer_api.py` (new; 97 test functions, about 292 cases after parametrize), from `agent-patches/AGENT-35-FINAL-api-tests.patch`; `prompts/97-FINAL-07-API-Acceptance-Tests-Draft.md` and this entry, from `agent-patches/AGENT-36-FINAL-ledger-and-prompt-FINAL-07-v3.patch (v1 and v2 had malformed `diff --git` headers and were not used)`. Branch `feat/final-milestone`, based on `7402dff`. Commit: the commit on that branch that adds this entry. Not locked: no `final-tests-locked` tag, no `evidence/final/api-red.txt`, no `tests/api/**` deny rule yet.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026. The `test-writer` subagent wrote the tests; the main agent briefed it, reviewed the patch and applied both patches on the human's instruction.
+
+prompts: Draft the `tests/api` suite; apply it, commit, and draft the ledger entry (`prompts/97-FINAL-07-API-Acceptance-Tests-Draft.md`, sections 1 and 2).
+
+review: Gustavo Abreu asked for the draft and told the agent to apply and commit it. He has not recorded a line-by-line review. The test lead (Kundan Singh) has not reviewed it yet; handout 4b needs at least two review changes, each in its own commit, before the lock. Agent-side review (prompt 97, section 3): confirmed that the idempotency-key assertions use `FakeProcessor.calls` as specified in S-6 D29, and that the `skipped` counts follow D16 and are never asserted after a replay. Tests that depend on CD-001 items not yet accepted by Sandeep Garg are marked `# CD-001 pending: CD-1/CD-3/CD-4`.
+
+checks: `git apply --check` on AGENT-35 and AGENT-36: passed. `python3 -m py_compile` on all six files: passed. pytest was **not** run: `python -m pytest tests/api` is not in the `.claude/settings.json` allow list. The red/green split is a prediction from the docs by test-writer: AC-1 to AC-6, AC-18's schedule test, the existing error codes and INV-1 to INV-7 should pass now; the tests that use `POST /payment-runs`, the manual-payment endpoint or the OpenAPI models (including INV-8 to INV-17) should fail until Phase 5. About seven 404 cases on the new routes are expected to pass only because the path does not exist yet.
+
+evidence: CS 690 Final Project Milestone handout 4b (tests before code, red run, lock); `docs/backend-design.md` §2–§7; `docs/design/S-1.md`; `docs/design/S-6.md` D16, D29, D31, D32, D36–D38; `docs/requirements/backlog.md` AC-1–AC-6 and AC-18–AC-22; `docs/decisions/CD-001-architecture-decisions-for-acceptance.md`.
+
+risk: The suite is not locked, so it can still change without a hand-edit ledger entry; the lock waits for CD-001, the test lead's review and G-3. If Sandeep chooses CD-1 option B or C, every test marked CD-1 must be rewritten after S-6 D36 and `docs/backend-design.md` change. The 409 "Payment run already in progress" test runs two requests on threads around a gated fake processor and may be timing-sensitive; it waits up to 10 s when the route is missing. Contract gaps found by test-writer are still open: the advisory-lock key is not published (D32); §3 does not say the app itself builds the 500 body; OpenAPI component names are assumed to equal the §7 class names; `today` edge cases (`"20261205"`, `null`, an empty body) are not settled by D36. No one has run these tests, so a predicted pass may fail for a test mistake rather than a missing endpoint.
+
+### Entry 88 — Backend Plan, Made in Plan Mode (Deliverable 4c)
+
+artifact: `docs/plans/backend-plan.md` (new), `prompts/98-FINAL-08-Backend-Plan.md` and this entry, from `agent-patches/AGENT-37-FINAL-backend-plan.patch`. Branch `feat/final-milestone`, based on `b434039`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026, main agent in plan mode; no subagent.
+
+prompts: Continue with Phase 4, the backend plan (`prompts/98-FINAL-08-Backend-Plan.md`, section 1).
+
+review: Gustavo Abreu approved the plan in plan mode (ExitPlanMode) on December 7, 2026, without changes. After approval, the agent ran the plan's own coverage check and added one "Already met" line for AC-3 to AC-5, INV-1 and INV-6, which already pass and had no task row. The team's correction pass (handout 4c: at least one change and its reason, recorded in FINAL.md) has not happened yet; the plan lists four candidate changes for it. Sandeep Garg has not reviewed it.
+
+checks: `git apply --check` on AGENT-37: passed. Every AC-1 to AC-6, AC-18 to AC-22 and INV-1 to INV-17 appears in `docs/plans/backend-plan.md` (checked with `grep -w`). No tests were run: documentation only, and no application code changed.
+
+evidence: CS 690 Final Project Milestone handout 4c and 4d; `docs/backend-design.md` §1–§7; S-1 D6, D7, D15, D17, D21; S-6 D16, D27, D28, D31, D32, D36–D38; `tests/api/` (Entry 87); `docs/decisions/CD-001-architecture-decisions-for-acceptance.md`.
+
+risk: Tasks 4 to 6 build CD-1 option A, which Sandeep Garg has not accepted; option B or C would need the design doc, the contract and this plan changed first. The plan assumes the threaded 409 test works once the run route is a sync route; that is unverified. Every task's check needs `pytest tests/api`, which only a person can run under the current allow list (G-5). The FINAL.md record of a team change does not exist yet.
+
+### Entry 89 — Task 1: Pin Exact Dependency Versions (FM-7-2)
+
+artifact: `requirements.txt` (every dependency pinned with `==`; mutmut removed) and `requirements-mutation.txt` (new: `-r requirements.txt`, `mutmut==3.10.0`, `libcst==1.9.0`), from `agent-patches/AGENT-38-FINAL-task-1-pin-requirements.patch`; `prompts/99-FINAL-task-1-Pin-Requirements.md` and this entry, from `agent-patches/AGENT-39-FINAL-ledger-and-prompt-task-1.patch`. Plan task 1 of `docs/plans/backend-plan.md`. Branch `feat/final-milestone`, based on `261f09b`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026, main agent; no subagent.
+
+prompts: Continue with Phase 5, task 1; commit (`prompts/99-FINAL-task-1-Pin-Requirements.md`, section 1).
+
+review: Gustavo Abreu chose to do task 1 before the `tests/api/` lock (an exception to the plan's order, because pinning changes no application code or test), chose the two-file split, and explicitly told the agent to apply AGENT-38 although AGENTS.md lists `requirements.txt` as human-only. He did not change the patch. He accepted the separate `starlette` and `pydantic` pins as proposed.
+
+checks: `git apply --check` on AGENT-38 and AGENT-39: passed. Each pinned version equals the version installed in the project venv (`pip list --format=freeze`), and `pip check` reported no broken requirements. No clean install from the new files was tried (installing needs separate authorization), and the test suite was not run in this task: the installed packages did not change.
+
+evidence: CS 690 Final Project Milestone handout 7 (lockfiles; a fresh clone must run); `docs/plans/backend-plan.md` task 1; Entry 81 FM-7-2; the Rust/libcst finding recorded at the start of the final milestone (no x86_64 macOS wheel for libcst).
+
+risk: The pins have not been installed from scratch; the fresh-clone check (Phase 8) is the first real test of them. They are exact versions from an Intel Mac with Python 3.12, so another platform could lack a wheel for one of them. README still says nothing about `requirements-mutation.txt` or Rust; that belongs in the Phase 8 README change, done by a human. The lock-order exception means `final-tests-locked` will be tagged after a commit that touches the build; `git diff final-tests-locked HEAD -- tests/api tests/acceptance` is unaffected, because this commit changes no test.
+
+### Entry 90 — FINAL-07 Review Change 1: No Accidental 404 Passes in `tests/api/` (Deliverable 4b)
+
+artifact: `tests/api/test_contract_errors_api.py` and `tests/api/test_spec_layer_api.py`: a positive check added, after the 404 assertions, to `test_payment_runs_404_not_a_manager_api`, `test_manual_payment_404_bad_ids_api`, `test_manual_payment_404_not_a_manager_of_community_api`, `test_manual_payment_404_unit_not_in_community_api`, `test_malformed_json_from_non_member_is_404_api` and `test_malformed_json_from_wrong_role_is_404_api`; a comment on `test_payment_runs_404_demo_mode_off_api`. From `agent-patches/AGENT-40-FINAL-review-no-accidental-404-passes.patch`. `prompts/100-FINAL-07-review-1-No-Accidental-404-Passes.md` and this entry are from `agent-patches/AGENT-42-FINAL-ledger-and-prompt-review-1.patch`. Branch `feat/final-milestone`, based on `fe5c783`. Commit: the commit on that branch that adds this entry. This is review change 1 of handout 4b; its SHA goes in FINAL.md.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026. The `test-writer` subagent wrote the patch; the main agent reviewed it and applied it.
+
+prompts: Prepare Kundan's review changes as patches; apply AGENT-40 and commit (`prompts/100-FINAL-07-review-1-No-Accidental-404-Passes.md`, section 1).
+
+review: The problem was found in the FINAL-07 review: seven 404 cases on the two new routes would pass before the build only because the routes did not exist, which handout 4b does not allow. Gustavo Abreu told the agent to apply AGENT-40 unchanged. Kundan Singh's (test lead) decision on this change has not been reported to the agent; if he changes or rejects it, that is a later hand edit with its own entry. Agent-side: no existing assertion or expected value changed; each new expected value cites §4–§5 or S-6 D16, D18, D25, D27, D36 or D37.
+
+checks: `git apply --check` on AGENT-40 and AGENT-42: passed. `python3 -m py_compile` on every `tests/api/*.py`: passed. pytest was not run (`pytest tests/api` is not in the allow list). Predicted from the docs: the six changed tests now fail before the build on the positive check (404 "Not found" instead of 200, 201 or 422), and pass after tasks 6 and 7 only if the 404 came from the role, id or unit check.
+
+evidence: CS 690 Final Project Milestone handout 4b ("make sure each test fails because the endpoint is missing, not because of a mistake in the test"; at least two review changes with SHAs); `docs/backend-design.md` §4, §5; `docs/design/S-6.md` D16, D18, D25, D27, D36, D37; Entry 87.
+
+risk: The positive checks in the payment-run test depend on CD-1 option A (any manager may run); they are marked `CD-001 pending`. The manual-payment checks always use Mountain Ridge, so no 404 test exercises a same-community control in Pine Hollow or Elm Court. Six open questions from the review (`today: null`, an empty body, the `today` format, GET with demo mode on, 422 while the lock is held, the "Dues are not set" case) still need Kundan's answers before the lock.
+
+### Entry 91 — FINAL-07 Review Change 2: Run-Lock Test Fails Fast, for the Right Reason (Deliverable 4b)
+
+artifact: `tests/api/conftest.py` (`run_in_progress` polls for the gate or for the first run to end, fails at once with the first response's status and body, always releases and joins the thread; new `_first_run_outcome` and `GATE_POLL_S`) and `tests/api/test_spec_layer_api.py` (`test_inv15_one_api_run_at_a_time_and_lock_released_api` asserts `"error" not in first` before reading the response). From `agent-patches/AGENT-41-FINAL-review-run-lock-test-fails-fast.patch`. `prompts/101-FINAL-07-review-2-Run-Lock-Test-Fails-Fast.md` and this entry are from `agent-patches/AGENT-43-FINAL-ledger-and-prompt-review-2.patch`. Branch `feat/final-milestone`, based on `11372b9`. Commit: the commit on that branch that adds this entry. This is review change 2 of handout 4b; its SHA goes in FINAL.md.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026. The `test-writer` subagent wrote the patch; the main agent reviewed it and applied it.
+
+prompts: Prepare Kundan's review changes as patches; apply AGENT-41 and commit (`prompts/101-FINAL-07-review-2-Run-Lock-Test-Fails-Fast.md`, section 1).
+
+review: The problem was found in the FINAL-07 review: with `POST /payment-runs` missing, the run-lock tests waited 10 s and failed with a vague message, so the reason for the failure was not visible. Gustavo Abreu told the agent to apply AGENT-41 unchanged. Kundan Singh's (test lead) decision on this change has not been reported to the agent; if he changes or rejects it, that is a later hand edit with its own entry. Agent-side: the success path is unchanged and no expected value was added or changed.
+
+checks: `git apply --check` on AGENT-41 (on top of `11372b9`) and AGENT-43: passed. `python3 -m py_compile` on every `tests/api/*.py`: passed. pytest was not run (`pytest tests/api` is not in the allow list). Predicted from the docs: before the build, both run-lock tests fail within about 50 ms with "the first run ended before it reached the processor: status 404".
+
+evidence: CS 690 Final Project Milestone handout 4b (each test fails because the endpoint is missing; at least two review changes with SHAs); `docs/design/S-6.md` D32, D36 step 4; Entries 87 and 90.
+
+risk: The fast-failure path and the join check have never run, so their timing on a slow machine is unverified; a slow first request could still reach the 10 s deadline. Python cannot kill a thread: a run that hangs outside the gate fails the test, but its daemon thread may outlive the test and the schema teardown. The 409 test still depends on CD-1 option A and is marked `CD-001 pending`.
+
+### Entry 92 — API Tests Red Run, Before the Lock (Deliverable 4b)
+
+artifact: `evidence/final/api-red.txt` (new; raw output of `python -m pytest tests/api -v` at `3ce3ae3`, 3,063 lines, sha256 `6c048e6ede8e676523dd904d3acd7d4be4f39cfbc5fcaed8bf7a6fb950df94e3`). `prompts/102-FINAL-07-Red-Run.md` and this entry are from `agent-patches/AGENT-45-FINAL-ledger-and-prompt-red-run.patch` (AGENT-44, a combined red-run-and-lock draft, was not used). Branch `feat/final-milestone`, based on `3ce3ae3`. Commit: the commit on that branch that adds this entry. **This commit does not lock `tests/api/`:** the deny rule, the lock commit and the `final-tests-locked` tag come later, in their own commit and entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026, main agent; no subagent. The agent ran the red run on Gustavo Abreu's instruction ("run the red run and save api-red.txt"); the permission settings allowed the command.
+
+prompts: Run the red run and save api-red.txt; commit the red run now, lock later (`prompts/102-FINAL-07-Red-Run.md`, section 1).
+
+review: The agent checked every failure in `api-red.txt`. All 113 failures are tests of the two new routes, the typed models and OpenAPI, or INV-8 to INV-17, and each fails because the route or schema is missing: a `404 {"detail":"Not found"}` from an unknown path, or a missing OpenAPI part (`KeyError` on `requestBody`, `properties` or the new paths; model names absent from `components.schemas`). None fails on a fixture error, a timeout or a wrong expected value. The two passing new-route cases are `test_payment_runs_404_demo_mode_off_api[POST]` and `[GET]`, which are correct before and after the build (S-6 D36). Gustavo Abreu chose to commit the red run before the lock (option b) because Kundan Singh's G-3 decision and his answers to the six open review questions are not in yet. G-3 (may tests of existing behaviour pass in the red run) is not yet decided.
+
+checks: `python -m pytest tests/api -v` at `3ce3ae3`: **113 failed, 179 passed, 1 warning in 644.49 s** (292 cases). Passing: AC-1 to AC-6, AC-18's schedule test, every existing error code, Content-Type on the existing routes, INV-1 to INV-7. The warning is Starlette's deprecation of `httpx` in its `TestClient` (it suggests `httpx2`); no dependency was changed. Entry 87 predicted most of the cases would be red; the measured split is 113 red and 179 green.
+
+evidence: CS 690 Final Project Milestone handout 4b (run the tests and save `evidence/final/api-red.txt`, then the deny rule, commit, tag and push); Entries 87, 90 and 91; `docs/backend-design.md` §2–§7.
+
+risk: Until the lock commit and the pushed `final-tests-locked` tag exist, `tests/api/` can still change without a hand-edit entry, and no build task (task 2 onward) should start. If Kundan Singh's answers change any test before the lock, this red run is out of date and must be run again and saved again. If G-3 is decided "no", the 179 passing cases need a recorded justification or a change of approach. The run took almost 11 minutes because each test creates and drops its own schema.
+
+### Entry 93 — CD-001 Accepted by the Architecture Lead (Offline)
+
+artifact: `docs/decisions/CD-001-architecture-decisions-for-acceptance.md`: Status set to ACCEPTED, the acceptance table filled in (CD-1 option A, CD-2 ADRs 0001–0006 confirmed, CD-3 409, CD-4 the seven messages as written), and the signature line replaced by a statement that the acceptance was given offline and reported by Gustavo Abreu. `prompts/103-FINAL-06-CD-001-Accepted.md` and this entry. All from `agent-patches/AGENT-46-FINAL-cd-001-accepted.patch`. Branch `feat/final-milestone`, based on `d1575cf`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026, main agent; no subagent. The agent recorded a human decision; it decided nothing.
+
+prompts: "they have gotten back to me and agree with the approach offline", with the answers to the agent's follow-up questions (`prompts/103-FINAL-06-CD-001-Accepted.md`, section 1).
+
+review: Sandeep Garg (architecture lead) accepted every item of CD-001 as proposed, offline. Gustavo Abreu reported this to the agent on December 7, 2026, and chose to have the agent record it rather than have Sandeep commit it himself. The agent did not copy or imitate a signature: the file says the acceptance was given offline and reported by Gustavo Abreu. Sandeep Garg has not written in the repository; he may add his own note later. With this acceptance, the "Decided by: Sandeep Garg" lines in ADRs 0001–0006 are confirmed (CD-2), and S-6 D36 and D37, `docs/backend-design.md` §4 and the `tests/api/` tests marked `CD-001 pending` stand as written.
+
+checks: `git apply --check` on AGENT-46: passed. No tests were run: documentation only. No design doc, contract, ADR or test changed, because every item was accepted as proposed.
+
+evidence: CS 690 Final Project Milestone handout 3b (each ADR says who decided); CD-001; Entries 84 and 86.
+
+risk: The acceptance rests on Gustavo Abreu's report of an offline conversation; there is no record from Sandeep Garg himself in the repository. The `CD-001 pending` comments in `tests/api/` are now out of date but are left as they are, because the tests are about to be locked and comments do not change behaviour. CD-1 option A keeps the accepted residual risk that, in demo mode, a manager of one community can start charges in every community (ADR 0006).
+
+### Entry 94 — Lock of `tests/api/` (Deliverable 4b)
+
+artifact: `.claude/settings.json`: the deny rule `"Edit(./tests/api/**)"`, added by Gustavo Abreu by hand next to `"Edit(./tests/acceptance/**)"`; only that line is in this commit (his other local settings edits are not). `prompts/104-FINAL-07-Lock-tests-api.md` and this entry, from `agent-patches/AGENT-47-FINAL-ledger-and-prompt-lock.patch`. Branch `feat/final-milestone`, based on `9713c0d`. Commit: the commit on that branch that adds this entry; Gustavo Abreu tags it `final-tests-locked` and pushes the tag (`git tag final-tests-locked && git push origin final-tests-locked`).
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026, main agent; no subagent. The agent drafted this entry and committed it with the staged deny rule. The agent did not edit `.claude/settings.json`, create the tag or push.
+
+prompts: "they have gotten back to me and agree with the approach offline", with the answers to the agent's follow-up questions (`prompts/104-FINAL-07-Lock-tests-api.md`, section 1).
+
+review: Kundan Singh (test lead) reviewed the API tests offline and, as reported by Gustavo Abreu on December 7, 2026: accepted review change 1 (`11372b9`) and review change 2 (`3ce3ae3`) unchanged; decided G-3 yes, so tests of behaviour built in Milestones 1 and 2 may pass in the red run, and only the new endpoints, the typed models and the new error codes had to be red; and deferred the six open review questions (`today: null`, an empty body on `/payment-runs`, the `today` format, GET `/payment-runs` with demo mode on, 422 while the run lock is held, the "Dues are not set" case), so the tests are locked as written. Sandeep Garg's acceptance of CD-001 (Entry 93) means the tests marked `CD-001 pending` are locked as written.
+
+checks: The tests in `tests/api/` are unchanged since the red run (`d1575cf`, at `3ce3ae3`: 113 failed, 179 passed), so `evidence/final/api-red.txt` is the red run of the locked tests. From now on `git diff --stat final-tests-locked HEAD -- tests/api tests/acceptance` must print nothing, or every changed file must have a hand-edit entry naming who and why (handout 4b, 4f). The deny rule was checked by `grep` in the committed `.claude/settings.json`.
+
+evidence: CS 690 Final Project Milestone handout 4b (deny rule like the one for `tests/acceptance/`, commit, tag `final-tests-locked`, push); Entries 87, 90, 91, 92 and 93; AGENTS.md ("tests/api/, once the tag final-tests-locked exists").
+
+risk: The approvals of Kundan Singh and Sandeep Garg were given offline and rest on Gustavo Abreu's report. The six deferred questions are now fixed by the tests as written; changing any of them needs the design doc and contract first, then a hand edit of a locked test. The deny rule blocks the agent's Edit tool but not shell commands, so the lock also depends on the human-only rule in AGENTS.md and on the tag check before `v1.0`. The `CD-001 pending` comments in `tests/api/` are out of date and stay, because only a person may edit the locked files.
+
+### Entry 95 — Task 2: Typed Request and Response Models (INV-4, INV-7, INV-8, INV-14)
+
+artifact: `tests/test_models.py` (new; 44 test functions, 215 cases), from `agent-patches/AGENT-48-FINAL-task-2-model-tests.patch`, written first; `app/models.py` (new: `RequestIn`, `ScheduleIn`, `ManualPaymentIn`, `PaymentRunIn`, `RequestOut`, `ScheduleOut`, `PaymentOut`, `RunResultOut`, `to_invalid`), from `agent-patches/AGENT-49-FINAL-task-2-models.patch`. `prompts/105-FINAL-task-2-Typed-Models.md` and this entry, from `agent-patches/AGENT-50-FINAL-ledger-and-prompt-task-2.patch`. Plan task 2 of `docs/plans/backend-plan.md`. Branch `feat/final-milestone`, based on `929b9ec` (the lock commit). Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026. The `test-writer` subagent wrote `tests/test_models.py` from the docs before any model code existed; the main agent wrote `app/models.py`, applied both patches and ran the tests.
+
+prompts: Continue with Phase 5, task 2; approved, go ahead; approved, apply AGENT-48 and write app/models.py (`prompts/105-FINAL-task-2-Typed-Models.md`, section 1).
+
+review: Gustavo Abreu approved the bounded-task plan (files: `app/models.py` and `tests/test_models.py` only), then approved the test patch as written, including three points the subagent flagged: `PaymentOut` drops `idempotency_key`, `processor_id` and `failed_on`; the request models' field order is asserted; and the readings of "exactly YYYY-MM-DD" and S-1 D9 (a trailing newline or ISO week date is invalid, `{"today": ""}` is "Invalid date", a padded category is unknown, a non-breaking space is trimmed). One change from the plan, approved with the task plan: `to_invalid` returns the message string, not an `Invalid` exception, because `app/models.py` must not import `app/main.py` (circular import) and task 2 does not change `main.py`; task 3 wraps it. Following S-6 D36 step 3 ("if present it must be a string"), `{"today": null}` is "Invalid request body"; the locked `tests/api/` do not test this (Kundan Singh's deferred question 1).
+
+checks: `python -m pytest tests/test_models.py`: **215 passed, 1 warning in 0.55 s** (first run). Full `python -m pytest`: **113 failed, 596 passed, 1 warning in 669.57 s**; the 113 failures are the same `tests/api/` tests as in `evidence/final/api-red.txt` (compared by test name), as expected, because no route uses the models until task 3; 596 = 202 existing + 179 passing `tests/api/` + 215 new. No test file outside `tests/test_models.py` changed. The warning is Starlette's `httpx` deprecation.
+
+evidence: CS 690 Final Project Milestone handout 4d (bounded task, one commit naming its IDs); `docs/backend-design.md` §4, §5, §7; `docs/design/S-1.md` D4, D6, D7, D8, D9; `docs/design/S-6.md` D1, D9, D12, D21, D36, D37, §5; `docs/plans/backend-plan.md` task 2.
+
+risk: The models are not used by any route yet, so they protect nothing until task 3 wires them in; the check order (401, then 404, then 422) depends on task 3 validating the body inside a dependency. `ConfigDict(strict=True)` relies on Pydantic 2.14.4's strict JSON rules (bool and float are not ints), which `requirements.txt` now pins. The OpenAPI schema of `PaymentRunIn` shows `today` as nullable although an explicit null is refused; task 3 publishes the request schemas and may need to adjust that.
+
+### Entry 96 — Task 3: Spec Layer for the Existing Routes (AC-1, AC-2, AC-18; INV-3, INV-5)
+
+artifact: `app/main.py`: the ordered dependencies `community_resident` (caller 401, path id 404, resident membership 404) and `json_body(Model, access_dependency)` (body validated with the `app/models.py` models after the access check, 422 via `models.to_invalid`); the hand-written JSON parsing and inline checks removed; `response_model` on all six routes; each POST publishes its request schema through `openapi_extra`; all eight models registered under `components.schemas`; new handlers for `Exception` (500 "Internal server error", no traceback) and `RequestValidationError` (422 "Invalid request body"). From `agent-patches/AGENT-51-FINAL-task-3-spec-layer.patch`. `prompts/106-FINAL-task-3-Spec-Layer.md` and this entry, from `agent-patches/AGENT-52-FINAL-ledger-and-prompt-task-3.patch`. Plan task 3 of `docs/plans/backend-plan.md`. Branch `feat/final-milestone`, based on `b4dae5c`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026, main agent; no subagent (no test was added: the locked `tests/api/` and the existing S-1 and S-6 tests are the checks).
+
+prompts: Continue with Phase 5, task 3; approved, go ahead; commit task 3 when the suite finishes (`prompts/106-FINAL-task-3-Spec-Layer.md`, section 1).
+
+review: Gustavo Abreu approved the bounded-task plan (file: `app/main.py` only) and asked for the commit once the full suite finished. He did not ask for a reviewer run on this task; the plan schedules `reviewer` after tasks 6 and 7. Agent-side: the body is validated inside a dependency that depends on the access dependency, as ADR 0004 records, so the S-1 D6 order (401, then 404, then 422) holds and Content-Type is not read (D15). `membership["user_id"]` and `membership["community_id"]` replace the separate path and caller values; they come from the same membership row that `require_resident` returns.
+
+checks: `python -m pytest tests/test_s1_requests.py`: **90 passed**. OpenAPI, Content-Type and check-order tests in `tests/api/test_spec_layer_api.py`: 11 passed, 8 failed (all 8 on `/payment-runs` or `.../manual-payments`). Full `python -m pytest`: **104 failed, 605 passed, 1 warning in 611.36 s**. Compared with `evidence/final/api-red.txt` by test name: no new failure, no failure outside `tests/api/`, and 9 cases turned green (113 → 104): the request-body schemas for requests and schedules, the named models, the response models of the four existing routes, the list response models, and `ScheduleOut` without `token`. No test changed.
+
+evidence: CS 690 Final Project Milestone handout 4d; `docs/backend-design.md` §3, §5, §7; ADR 0004; `docs/design/S-1.md` D6, D7, D15; `docs/design/S-6.md` D12, D22; `docs/plans/backend-plan.md` task 3.
+
+risk: The `Exception` handler returns 500 for any unexpected error; Starlette still re-raises it to the server log and to a default `TestClient`, which existing tests rely on. The OpenAPI document is built once per app and cached; a route added later in `create_app()` (tasks 6, 7, 10) must be registered before the first `/openapi.json` request. `PaymentRunIn` is published with `today` nullable although an explicit null is refused (Entry 95); no test checks nullability. Pydantic's JSON parser now reads request bodies instead of `json.loads`, so edge cases such as `NaN` are refused as "Invalid request body"; no existing test changed result.
+
+### Entry 97 — Task 4: Runtime Settings and Processor Wiring (S-6 D28, D38)
+
+artifact: `tests/test_runtime_settings.py` (new; 14 test functions, 36 cases), from `agent-patches/AGENT-53-FINAL-task-4-runtime-settings-tests.patch`, written first; `app/settings.py` (`PROCESSOR`, `FAKE_DECLINED_TOKENS`, `DEMO_MODE` read from the environment), `app/processor.py` (`configure_from_settings()`) and `app/main.py` (`__getattr__("app")` calls it once before `create_app()`), from `agent-patches/AGENT-54-FINAL-task-4-runtime-settings.patch`. `prompts/107-FINAL-task-4-Runtime-Settings.md` and this entry, from `agent-patches/AGENT-55-FINAL-ledger-and-prompt-task-4.patch`. Plan task 4 of `docs/plans/backend-plan.md`. Branch `feat/final-milestone`, based on `4e9d845`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026. The `test-writer` subagent wrote `tests/test_runtime_settings.py` from S-6 D20, D28, D29, D38 and backend-design §6 before the code changed; the main agent wrote the code, applied the patches and ran the checks.
+
+prompts: Continue with Phase 5, task 4; approved, go ahead with task 4 (`prompts/107-FINAL-task-4-Runtime-Settings.md`, section 1).
+
+review: Gustavo Abreu approved the bounded-task plan (files: `app/settings.py`, `app/processor.py`, `app/main.py`, `tests/test_runtime_settings.py`). He did not review the test patch separately before the code was written; the agent proceeded under the approved plan. Details the docs do not settle, taken from the approved plan and flagged by test-writer: the processor value is kept as given (case-sensitive, so `FAKE` and `" fake"` are refused); `DEMO_MODE` is on only for `true` or `1`, case-insensitive, so `on` and `yes` are off; declined tokens are trimmed and empty entries dropped. `create_app()` still never changes the processor (D28), so the processor a test installs is kept.
+
+checks: `python -m pytest tests/test_runtime_settings.py`: **36 passed in 0.76 s**. Manual start check: `COMMUNITYCONNECT_PROCESSOR=bogus uvicorn app.main:app` exited with code 1 and `ValueError: Unknown COMMUNITYCONNECT_PROCESSOR: 'bogus'` (D38: any other value stops the app from starting). Full `python -m pytest`: **104 failed, 641 passed, 1 warning in 613.87 s**; the 104 failures are the same test ids as after task 3 (compared), all in the locked `tests/api/`; 641 = 605 + 36 new. No other test changed.
+
+evidence: CS 690 Final Project Milestone handout 4d; `docs/design/S-6.md` D20, D28, D29, D38; `docs/backend-design.md` §6; `docs/plans/backend-plan.md` task 4.
+
+risk: With the defaults (`stripe_test`) every scheduled charge stays `Pending`, because `StripeTestProcessor` is still a placeholder that raises `ProcessorUnavailable` (D20, D38); the demo must set `COMMUNITYCONNECT_PROCESSOR=fake`. A `FakeProcessor` installed from the settings lives in the server process, so its stored results are lost on restart (D29). `DEMO_MODE` has no effect until task 6. The runtime-settings tests reload `app.settings`; they restore it afterwards, but a future test that keeps a reference to an old settings value could see a stale value.
+
+### Entry 98 — Task 5: Manager and Unit Access Helpers (INV-2, INV-16, INV-17)
+
+artifact: `tests/test_access.py` (new; 14 test functions, 35 cases), from `agent-patches/AGENT-56-FINAL-task-5-access-tests.patch`, written first; `app/access.py` (`require_manager`, `require_any_manager`, `require_unit_in_community`; `require_payment_viewer` unchanged), from `agent-patches/AGENT-57-FINAL-task-5-access-helpers.patch`. `prompts/108-FINAL-task-5-Access-Helpers.md` and this entry, from `agent-patches/AGENT-58-FINAL-ledger-and-prompt-task-5.patch`. Plan task 5 of `docs/plans/backend-plan.md`. Branch `feat/final-milestone`, based on `588d1e5`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026. The `test-writer` subagent wrote `tests/test_access.py` from backend-design §2, S-6 D8, D23, D36 step 2, D37 steps 3–4, OQ4 and CD-001 before the code changed; the main agent wrote the helpers, applied the patches and ran the checks.
+
+prompts: Continue with Phase 5, task 5; approved, go ahead with task 5; commit task 5 when the suite finishes (`prompts/108-FINAL-task-5-Access-Helpers.md`, section 1).
+
+review: Gustavo Abreu approved the bounded-task plan (files: `app/access.py`, `tests/test_access.py`) and asked for the commit once the full suite finished. He did not review the test patch separately. Details the docs do not settle, taken from the approved plan and flagged by test-writer: `require_manager` returns the membership row, the other two helpers return None; an unknown user id gets `NotFound` from the helpers (the routes give 401 earlier, S-6 D36 and D37 step 1). Agent-side: all SQL stays in `app/access.py` with `%s` placeholders; `require_manager` reuses `require_member`.
+
+checks: `python -m pytest tests/test_access.py`: **35 passed in 38.85 s**. Full `python -m pytest`: **104 failed, 676 passed, 1 warning in 655.12 s**; the 104 failures are the same test ids as after task 4 (compared), all in the locked `tests/api/`; 676 = 641 + 35 new. No other test changed.
+
+evidence: CS 690 Final Project Milestone handout 4d; `docs/backend-design.md` §2 INV-2, INV-16, INV-17; `docs/design/S-6.md` D8, D23, D36, D37, OQ4; `docs/decisions/CD-001-architecture-decisions-for-acceptance.md` CD-1; `docs/plans/backend-plan.md` task 5.
+
+risk: No route uses the helpers until tasks 6 and 7, so INV-17 is not yet enforced over HTTP. `require_any_manager` gives any manager of any community the run (CD-1 option A, accepted residual risk in ADR 0006). `require_unit_in_community` checks only that the unit belongs to the community; whether the community has dues is checked later, in `record_manual_payment` (task 7).
+
+### Entry 99 — Task 6: Payment-Run Endpoint with Run Lock (AC-19, AC-20, AC-22; INV-10, INV-11, INV-13, INV-15)
+
+artifact: `tests/test_run_lock.py` (new; 8 tests), from `agent-patches/AGENT-59-FINAL-task-6-run-lock-tests.patch`, written first; `app/db.py` (`RUN_LOCK_KEY`, `payment_run_lock()`) and `app/main.py` (`any_manager` dependency; `POST /payment-runs`, registered only when `settings.DEMO_MODE` is on), from `agent-patches/AGENT-60-FINAL-task-6-payment-runs.patch`. `prompts/109-FINAL-task-6-Payment-Runs.md` and this entry, from `agent-patches/AGENT-61-FINAL-ledger-and-prompt-task-6.patch`. Plan task 6 of `docs/plans/backend-plan.md`. Branch `feat/final-milestone`, based on `ac8315d`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026. The `test-writer` subagent wrote `tests/test_run_lock.py` from S-6 D31, D32 and INV-15 before the code changed; the main agent wrote the code, applied the patches and ran the checks.
+
+prompts: Continue with Phase 5, task 6; approved, go ahead with task 6; commit task 6 when the suite finishes; let's complete the rest of the tasks (`prompts/109-FINAL-task-6-Payment-Runs.md`, section 1).
+
+review: Gustavo Abreu approved the bounded-task plan (files: `app/main.py`, `app/db.py`, `tests/test_run_lock.py`) and asked for the commit once the full suite finished. He did not review the test patch separately. Check order follows S-6 D36: caller (401), manager in any community (404, CD-1 option A), `PaymentRunIn` body (422), run lock (409 "Payment run already in progress", nothing runs), then `run_due_payments(today)` with `today` from the body or the UTC date of `clock.now()`; a run that stops reaches the task 3 handler (500). The route is a plain `def`, so a blocking run does not stall the event loop. The lock uses its own autocommit connection and always unlocks and closes in `finally` (D31, D32). The test-writer flagged that the docs do not fix the key value or require a separate connection; both come from the approved plan. The `reviewer` run required after tasks 6 and 7 (handout 4d) follows this commit.
+
+checks: `python -m pytest tests/test_run_lock.py`: **8 passed**. Run-route tests in `tests/api` (AC-18 to AC-20, AC-22, `test_payment_runs_*`, INV-10, 11, 13, 15): 39 passed, 1 failed (`test_inv13`, at its last line, which calls the manual-payment route of task 7). Full `python -m pytest`: **64 failed, 724 passed, 1 warning in 664.11 s**; no failure is new compared with task 5 (compared by test id), and every remaining failure needs the manual-payment route; 40 `tests/api` cases turned green (104 → 64); 724 = 676 + 40 + 8.
+
+evidence: CS 690 Final Project Milestone handout 4d; `docs/design/S-6.md` D16, D31, D32, D36; `docs/backend-design.md` §2 INV-15, §4, §5; `docs/decisions/CD-001-architecture-decisions-for-acceptance.md` CD-1; `docs/plans/backend-plan.md` task 6.
+
+risk: With CD-1 option A, in demo mode any manager can start a run that charges every community (accepted residual risk, ADR 0006). The advisory lock is database-wide, so two schemas in the same database (for example tests running in parallel) share it; tests run sequentially today. Runs started outside the endpoint (tests, a future D19 command) do not take the lock (D32). The threaded 409 test passed once; its stability across many runs is not measured.
+
+### Entry 100 — Task 7: Manual-Payment Endpoint (AC-21; INV-9, INV-12, INV-14, INV-17)
+
+artifact: `tests/test_manual_payment_errors.py` (new; 11 test functions, 15 cases), from `agent-patches/AGENT-62-FINAL-task-7-manual-payment-tests.patch`, written first; `app/db.py` (`create_manual_payment` returns `(None, "NoDues")`), `app/payments.py` (`DuesNotConfigured(ValueError)`) and `app/main.py` (`community_manager_unit` dependency and `POST /communities/{community_id}/units/{unit_id}/manual-payments`), from `agent-patches/AGENT-63-FINAL-task-7-manual-payments-v2.patch` (the first AGENT-63 picked up compiled cache files, failed `git apply --check` and was not used). `evidence/final/reviewer-task-6.json` (raw headless `reviewer` output for task 6). `prompts/110-FINAL-task-7-Manual-Payments.md` and this entry, from `agent-patches/AGENT-64-FINAL-ledger-and-prompt-task-7.patch`. Plan task 7 of `docs/plans/backend-plan.md`. Branch `feat/final-milestone`, based on `2990697`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026. The `test-writer` subagent wrote `tests/test_manual_payment_errors.py` from S-6 D13, D27, D28, D30, OQ5 and INV-9, INV-12 before the code changed; the main agent wrote the code, applied the patches and ran the checks. The `reviewer` subagent ran headless on task 6 through `scripts/review_task.sh ac8315d 2990697 task-6` (cost reported by the tool: $0.75).
+
+prompts: Continue with Phase 5, task 7; approved, go ahead with task 7; commit task 7 when the suite finishes; commit task 7 and 8 when the suite finishes (`prompts/110-FINAL-task-7-Manual-Payments.md`, section 1).
+
+review: Gustavo Abreu approved the bounded-task plan and asked for the commit once the suite finished. He did not review the test patch separately. Check order follows S-6 D37: caller (401), path ids, manager of the community and unit in the community (404), `ManualPaymentIn` body (422), then `record_manual_payment`, with `AlreadyPaid` → 409 "Payment already recorded", `PaymentPending` → 409 "Scheduled payment is pending" (OQ5) and `DuesNotConfigured` → 409 "Dues are not set" (CD-3). The route is not demo-gated (D37). Task 6 reviewer result: verdict `pass`, one minor finding (`app/db.py:116`, INV-15): if the run raises and `pg_advisory_unlock` then also raises, the unlock error hides the run error; the response is still 500 and closing the connection still releases the lock. Not fixed: reported to Gustavo Abreu, who has not decided yet. Test-writer open point: the order of the no-dues and invalid-month checks is not settled by D27 or D9; the month is still checked first.
+
+checks: `python -m pytest tests/test_manual_payment_errors.py`: **15 passed**. Full `python -m pytest`, run with tasks 7 and 8 both applied (they change different files): **820 passed, 0 failed, 1 warning in 720.34 s**. Every one of the 64 `tests/api` cases still red after task 6 now passes, so all of `tests/api` and every acceptance test pass; 820 = 724 + 64 + 15 (task 7) + 17 (task 8). No test changed.
+
+evidence: CS 690 Final Project Milestone handout 4d (bounded task; reviewer report saved in `evidence/final/`); `docs/design/S-6.md` D13, D27, D28, D30, D37, OQ5; `docs/backend-design.md` §2, §4, §5; `docs/decisions/CD-001-architecture-decisions-for-acceptance.md` CD-3, CD-4; `docs/plans/backend-plan.md` task 7.
+
+risk: The manual-payment endpoint records no audit trail of who entered a payment and accepts a future billing month (S-6 D9, D37, unchanged). The suite result covers tasks 7 and 8 together, not each alone. The `reviewer` run on task 7 (handout 4d, plan) has not run yet. The task 6 reviewer finding remains open.
+
+### Entry 101 — Task 8: `seed.set_request_status` for the AC-6 Demo (S-1 D13, D17 FA-4)
+
+artifact: `tests/test_seed.py` (new; 6 test functions, 17 cases), from `agent-patches/AGENT-65-FINAL-task-8-seed-status-tests.patch`, written first; `app/seed.py` (`REQUEST_STATUSES` and `set_request_status(request_id, status)`), from `agent-patches/AGENT-66-FINAL-task-8-set-request-status.patch`. `prompts/111-FINAL-task-8-Set-Request-Status.md` and this entry, from `agent-patches/AGENT-67b-FINAL-ledger-and-prompt-task-8.patch`. Plan task 8 of `docs/plans/backend-plan.md`. Branch `feat/final-milestone`, based on `fbb88ae`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026. The `test-writer` subagent wrote `tests/test_seed.py` from S-1 D13, D17 (FA-4), D21 and AC-6 before the code changed; the main agent wrote the function, applied the patches and ran the checks.
+
+prompts: Commit task 6 when the suite finishes, let's complete the rest of the tasks; continue with Phase 5, task 8; commit task 7 and 8 when the suite finishes (`prompts/111-FINAL-task-8-Set-Request-Status.md`, section 1).
+
+review: Gustavo Abreu asked to complete the remaining tasks of the approved backend plan and to commit tasks 7 and 8 when the suite finished; he did not approve a separate task 8 plan or review the test patch. The function follows S-1 D17 FA-4 exactly: `ValueError` for an unknown request id or a status other than `Open`, `In progress` or `Resolved` (exact, case-sensitive); the API still exposes no status change (D13, S-2), checked by 405 for PATCH and PUT. Test-writer open point: D17 does not say whether setting the status a request already has is allowed; it is allowed and not tested.
+
+checks: `python -m pytest tests/test_seed.py`: **17 passed** (the subagent's report estimated 18 cases; pytest collected 17). Full `python -m pytest`, run with tasks 7 and 8 both applied: **820 passed, 0 failed, 1 warning in 720.34 s** (Entry 100). No other test changed.
+
+evidence: CS 690 Final Project Milestone handout 4d; `docs/design/S-1.md` D13, D17, D21 (FA-4); `docs/requirements/backlog.md` AC-6; `docs/plans/backend-plan.md` task 8.
+
+risk: `set_request_status` changes data without any authorization; it is for the demo loader and tests only and has no endpoint. The suite result covers tasks 7 and 8 together.
+
+### Entry 102 — Task 9: Demo-Data Loader (FM-7-1; AC-6, AC-18, AC-19, AC-22 demo)
+
+artifact: `tests/test_load_demo_data.py` (new; 13 tests), from `agent-patches/AGENT-67-FINAL-task-9-demo-loader-tests.patch`, written first; `scripts/load_demo_data.py` (new) and `app/seed.py` (`schema_is_empty()`), from `agent-patches/AGENT-71-FINAL-task-9-demo-loader.patch`. `evidence/final/demo-data.txt` (raw output: the loader run on a fresh empty schema, then again on the same schema). `evidence/final/reviewer-task-7.json` and `evidence/final/reviewer-task-7-rerun.json` (raw headless `reviewer` output for task 7). `prompts/112-FINAL-task-9-Demo-Data-Loader.md` and this entry, from `agent-patches/AGENT-72-FINAL-ledger-and-prompt-task-9.patch`. Plan task 9 of `docs/plans/backend-plan.md`. Branch `feat/final-milestone`, based on `2c3f798`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026. The `test-writer` subagent wrote `tests/test_load_demo_data.py` before the loader existed; the main agent wrote the loader and `seed.schema_is_empty()`, applied the patches and ran the checks. The `reviewer` subagent ran headless on task 7 twice through `scripts/review_task.sh 2990697 fbb88ae`: the first run was interrupted before it reviewed anything and reports `fail` only for that reason (cost $0.30); the re-run reports `pass` with two minor findings (cost $0.54).
+
+prompts: Continue with Phase 5, task 9; commit task 9 when the suite finishes (`prompts/112-FINAL-task-9-Demo-Data-Loader.md`, section 1), and the human's answer to the agent's question about where the empty-schema query may live.
+
+review: Gustavo Abreu asked to complete the remaining plan tasks and to commit task 9 when the suite finished. AGENTS.md allows SQL only in five `app/` files and no API route lists communities, so the agent asked how the loader should check for an empty schema; Gustavo chose "Add seed.schema_is_empty()", which widens task 9's file list to `app/seed.py`. Demo-data choices by the agent, not business rules: the backlog sample people and communities, plus R5 (a resident of Mountain Ridge unit 14) so AC-18 has an ACH schedule; Mountain Ridge dues 18500 cents; R1 has two requests (one set to "In progress" for AC-6); schedules R1 debit `pm_card_visa` (AC-19), R3 debit `pm_card_chargeDeclined` (AC-22), R5 ACH (AC-18); no payments. Task 7 re-run findings, both minor and not fixed, reported to Gustavo Abreu, undecided: `app/db.py:158` `create_pending_payment` is unused and lacks the unit-row lock (INV-9); `app/db.py:299` checks missing dues before Paid/Pending while D37 step 6 lists them in the other order (not settled by the design; cannot matter today).
+
+checks: `python -m pytest tests/test_load_demo_data.py tests/test_seed.py`: **30 passed** (13 + 17). Full `python -m pytest`: **833 passed, 0 failed, 1 warning in 770.89 s** (820 + 13). Manual check (`evidence/final/demo-data.txt`): on a fresh schema in the test database the loader printed the eight users and exited 0; run again on the same schema it printed "is not empty; nothing was loaded" and exited 1; the schema was then dropped.
+
+evidence: CS 690 Final Project Milestone handout 7 (demo data loaded by one command, never the tests' data); `docs/plans/backend-plan.md` task 9; `docs/requirements/backlog.md` sample data and AC-6, AC-18, AC-19, AC-22; `docs/design/S-1.md` D13, D17; `docs/design/S-6.md` D12, D14, D30, D36; AGENTS.md (where SQL may live).
+
+risk: Demo user ids depend on loading into an empty schema (they start at 1 in a fresh schema; the tests find community ids by probing ids 1 to 50). The loader uses `TestClient(create_app())`, so it runs `init_db()` and needs the database the settings name; with `.env` it loads into `COMMUNITYCONNECT_DB_SCHEMA` (default `public`). It prints Starlette's `httpx` deprecation warning. The schedules use test tokens only; no real card or bank account is involved.
+
+### Entry 103 — Task 10: Built Page Served at `/app/` (ADR 0005; S-1 FA-1, D21)
+
+artifact: `tests/test_static.py` (new; 9 tests), from `agent-patches/AGENT-68-FINAL-task-10-static-page-tests.patch`, written first; `app/main.py` (`WEB_DIST`, default `web/dist`; `create_app()` mounts it at `/app` with Starlette `StaticFiles(html=True)` only when `index.html` exists; no catch-all route), from `agent-patches/AGENT-73-FINAL-task-10-static-page.patch`. `prompts/113-FINAL-task-10-Static-Page.md` and this entry, from `agent-patches/AGENT-74-FINAL-ledger-and-prompt-task-10.patch`. Plan task 10 of `docs/plans/backend-plan.md`. Branch `feat/final-milestone`, based on `a92db7e`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026. The `test-writer` subagent wrote `tests/test_static.py` from ADR 0005, S-1 FA-1, D21 and backend-design §3, §4 before the code changed; the main agent wrote the mount, applied the patches and ran the checks.
+
+prompts: Continue with Phase 5, task 10; commit task 10 when the suite finishes (`prompts/113-FINAL-task-10-Static-Page.md`, section 1).
+
+review: Gustavo Abreu asked to complete the remaining plan tasks and to commit task 10 when the suite finished; he did not approve a separate task 10 plan or review the test patch. A missing file under `/app/` returns the same JSON `{"detail": "Not found"}` as every other 404, through the existing HTTP-error handler (backend-design §3). Not settled by the docs and not tested (test-writer open points): `GET /app` without the trailing slash, methods other than GET under `/app/`, and client-side route fallback to `index.html`.
+
+checks: `python -m pytest tests/test_static.py`: **9 passed**. Full `python -m pytest`: **841 passed, 1 error, 1 warning in 854.68 s**. The error was in the setup of `tests/test_s1_requests.py::test_d10_d19_list_for_non_residents_is_404[R2]`, a file task 10 does not touch: `psycopg.OperationalError: consuming input failed: server closed the connection unexpectedly` while the `tests/conftest.py` fixture was creating its schema. The PostgreSQL log shows `could not receive data from client: Connection reset by peer` at 04:30:08 UTC and no server crash. Re-run: that test **5 passed**; `tests/test_s1_requests.py` and `tests/test_static.py` together **99 passed**. 841 + the 1 errored case = 842 = 833 + 9. No test changed.
+
+evidence: CS 690 Final Project Milestone handout 5 and 7 (the page is served by the app); ADR 0005; `docs/design/S-1.md` FA-1, D21; `docs/backend-design.md` §3, §4; `docs/plans/backend-plan.md` task 10.
+
+risk: The full-suite run for this commit was not clean (one transient connection error, verified by re-running, not by a second full run). The PostgreSQL log also shows a failed password login for user `postgres` about every 5 seconds since 2026-12-07 05:23 UTC from some other client on this machine; it is not from the tests (they connect successfully) but is unexplained and may relate to the dropped connection. `web/dist` does not exist until Phase 6, so `/app/` is 404 today.
+
+### Entry 104 — Task 11: Makefile, `.env.example` and the Database Port Setting (FM-7-1, FM-7-3)
+
+artifact: `Makefile` (new: `install`, `db`, `run`, `dev`, `test`, `test-backend`, `test-page`, `demo-data`, `mutation`, `openapi`), `.env.example` (new: every setting of backend-design §6 with local placeholders; demo values `PROCESSOR=fake`, `DEMO_MODE=true` marked as never for production; `STRIPE_TEST_KEY` marked unused) and `docker-compose.yml` (host port `${COMMUNITYCONNECT_DB_PORT:-5432}`), from `agent-patches/AGENT-69-FINAL-task-11-makefile-env.patch`. `evidence/final/make-test.txt` (raw output of `make test`). `prompts/114-FINAL-task-11-Makefile-Env.md` and this entry, from `agent-patches/AGENT-78-FINAL-ledger-and-prompt-task-11.patch`. Plan task 11 of `docs/plans/backend-plan.md`. Branch `feat/final-milestone`, based on `7600c56`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026, main agent; no subagent wrote this task.
+
+prompts: Continue with Phase 5, task 11; commit task 11 when the suite finishes (`prompts/114-FINAL-task-11-Makefile-Env.md`, section 1).
+
+review: Gustavo Abreu asked to complete the remaining plan tasks and to commit task 11 when the suite finished; he did not approve a separate task 11 plan. Design choices by the agent: `run`, `dev`, `demo-data` and `openapi` load `.env`; `test` does not, so a demo setting never changes a test run; `db` waits for `pg_isready`; `test-page` and the `npm` steps are skipped with a message until the page exists; `mutation` installs `requirements-mutation.txt` first. The page scaffold (Phase 6, AGENT-76-v2) was briefly applied while `make test` ran and was un-applied (`git apply -R`) before `make test` reached its page step, so this run did not see it.
+
+checks: Every target checked with `make -n` (commands as intended); `docker compose config` resolves the port to 5432 by default. `make test`: **842 passed, 0 failed, 1 warning in 799.73 s; coverage 96.32% (branch coverage on, gate 80%: reached); "No page yet (web/): page tests skipped."; make exit 0** (`evidence/final/make-test.txt`). The plan's check, `make test` passing on a team member's machine, and the fresh-clone check (handout 7) are still to be done by a human.
+
+evidence: CS 690 Final Project Milestone handout 4a and 7 (one command per job; `.env.example`); `docs/backend-design.md` §6; `docs/plans/backend-plan.md` task 11; Entries 89, 102.
+
+risk: The Makefile targets have been run here only on one Intel Mac with Docker and Python 3.12; `make install`, `make run` and `make demo-data` have not been run end to end yet. `.env.example` enables demo mode and the fake processor for the local demonstration; copying it to a real deployment would turn on the payment-run endpoint (ADR 0006). AGENTS.md still lists these commands as provisional until the fresh-clone check.
+
+### Entry 105 — Task 12: OpenAPI Export Script (handout 2b; backend-design §7)
+
+artifact: `tests/test_export_openapi.py` (new; 11 test functions, 12 cases), from `agent-patches/AGENT-70-FINAL-task-12-openapi-export-tests.patch`, written first; `scripts/export_openapi.py` (new: `build()` with DEMO_MODE on and restored, `render()` stable JSON, `main()` with `--output` and `--check`), from `agent-patches/AGENT-79-FINAL-task-12-openapi-export.patch`. `prompts/115-FINAL-task-12-OpenAPI-Export.md` and this entry, from `agent-patches/AGENT-81-FINAL-ledger-and-prompt-task-12.patch`. Plan task 12 of `docs/plans/backend-plan.md`. Branch `feat/final-milestone`, based on `a9b83d3`. Commit: the commit on that branch that adds this entry. `docs/openapi.json` itself is exported and committed separately, on the human's instruction.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026. The `test-writer` subagent wrote `tests/test_export_openapi.py` from backend-design §4, §7 and S-6 D36 before the script existed; the main agent wrote the script, applied the patches and ran the checks.
+
+prompts: Continue with Phase 5, task 12; commit task 12 when the suite finishes; commit docs/openapi.json when the export is done; run the green run when task 12 is done (`prompts/115-FINAL-task-12-OpenAPI-Export.md`, section 1).
+
+review: Gustavo Abreu asked to complete the remaining plan tasks and to commit task 12 when the suite finished; he did not approve a separate task 12 plan or review the test patch. The test-writer added one test beyond the brief: `build()` must equal the served `/openapi.json` in demo mode (the plan's check for task 12).
+
+checks: `python -m pytest tests/test_export_openapi.py`: **12 passed**. Full `python -m pytest -v` on the code of this commit: **854 passed, 0 failed, 1 warning in 958.92 s** (842 + 12); that run is the handout 4f green run, saved as `evidence/final/green.txt` and committed with its own entry. The Phase 6 scaffold files were present, untracked, in the working tree during the run; they contain no Python and pytest does not collect them.
+
+evidence: CS 690 Final Project Milestone handout 2b; `docs/backend-design.md` §4, §7; `docs/design/S-6.md` D36; `docs/plans/backend-plan.md` task 12.
+
+risk: `docs/openapi.json` goes stale after any later contract change unless `make openapi` is run again; `python scripts/export_openapi.py --check` exits 1 in that case and should be run before `v1.0`. The export needs a reachable database because `create_app()` runs `init_db()`.
+
+### Entry 106 — `docs/openapi.json` Exported (handout 2b)
+
+artifact: `docs/openapi.json` (new, 17,082 bytes), the raw output of `python scripts/export_openapi.py` at `65ca391`. `prompts/116-FINAL-OpenAPI-JSON.md` and this entry, from `agent-patches/AGENT-82-FINAL-ledger-and-prompt-openapi-json.patch`. Branch `feat/final-milestone`, based on `65ca391`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent; no subagent. The file is tool output from `scripts/export_openapi.py` (task 12).
+
+prompts: Commit docs/openapi.json when the export is done (`prompts/116-FINAL-OpenAPI-JSON.md`, section 1).
+
+review: `docs/` is human-owned and the plan said a human commits this file; Gustavo Abreu told the agent to commit it. The agent checked the content against `docs/backend-design.md` §4 and §7: 7 paths with 8 methods (`/communities/{community_id}/requests` GET and POST; `/requests/{request_id}` GET; `.../payment-schedules` POST; `.../payment-schedules/mine` GET; `.../payments` GET; `/payment-runs` POST; `.../units/{unit_id}/manual-payments` POST) and the 8 models `RequestIn`, `ScheduleIn`, `ManualPaymentIn`, `PaymentRunIn`, `RequestOut`, `ScheduleOut`, `PaymentOut`, `RunResultOut`.
+
+checks: `python scripts/export_openapi.py --check`: exit 0 (the file matches the live app with demo mode on). No tests run: no code changed.
+
+evidence: CS 690 Final Project Milestone handout 2b ("docs/openapi.json if generated"); `docs/backend-design.md` §4, §7; Entry 105.
+
+risk: FastAPI also publishes its default `HTTPValidationError` and `ValidationError` schemas for 422 responses, but every 422 body this API returns is `{"detail": "<message>"}` (backend-design §3), so the document describes the 422 body shape inaccurately; fixing it would mean overriding the default 422 response in the OpenAPI document (a later, separate change). The file goes stale after any contract change; run `--check` before `v1.0`.
+
+### Entry 107 — Green Run and Lock Check (Deliverable 4f), with the Task 6 and 7 Reviewer Runs (4d)
+
+artifact: `evidence/final/green.txt` (raw output of `python -m pytest -v` on the code of `65ca391`) and `evidence/final/lock-check.txt` (raw output of the lock check). `prompts/117-FINAL-Green-Run.md` and this entry, from `agent-patches/AGENT-83-FINAL-ledger-and-prompt-green-run.patch`. Branch `feat/final-milestone`, based on `25cead2`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent. The headless `reviewer` subagent runs recorded below ran through `scripts/review_task.sh` (`claude -p`, the model of the local Claude Code CLI; its version is not printed in the JSON).
+
+prompts: Run the green run when task 12 is done (`prompts/117-FINAL-Green-Run.md`, section 1).
+
+review: **Green run (4f).** Every test passes: all of the locked `tests/api/`, the Milestone 1 and 2 acceptance and regression tests, and the new unit tests of tasks 2 to 12. **Lock check (4f).** The tag `final-tests-locked` does not exist in this clone (Gustavo Abreu was asked to create and push it on the lock commit `929b9ec`), so the check ran against `929b9ec` directly: `git diff --stat 929b9ec HEAD -- tests/api tests/acceptance` printed nothing. **Reviewer runs (4d; FM-8-2 asks for an entry per run).** (1) Task 6, `scripts/review_task.sh ac8315d 2990697 task-6`, `evidence/final/reviewer-task-6.json`: verdict `pass`, one minor finding, `app/db.py:116` (INV-15): an error from `pg_advisory_unlock` after a failed run would hide the run's own error; cost $0.75. (2) Task 7, first run, `evidence/final/reviewer-task-7.json`: interrupted before it reviewed anything; verdict `fail` only for that reason; cost $0.30. (3) Task 7 re-run, `evidence/final/reviewer-task-7-rerun.json`: verdict `pass`, two minor findings, `app/db.py:158` (INV-9: `create_pending_payment` is unused and lacks the unit-row lock) and `app/db.py:299` (AC-21: the no-dues check comes before the Paid/Pending checks, while S-6 D37 step 6 lists them in the other order; not settled by the design); cost $0.54. All three findings are open: reported to Gustavo Abreu, who has not decided.
+
+checks: `python -m pytest -v`: **854 passed, 0 failed, 1 warning in 958.92 s** (the warning is Starlette's `httpx` deprecation). Lock check: no output. `make test` at `a9b83d3` (Entry 104): 842 passed, coverage 96.32% (gate 80%).
+
+evidence: CS 690 Final Project Milestone handout 4d (reviewer report in `evidence/final/`), 4f (green run and lock check; run the lock check again before `v1.0`); Entries 94, 99, 100, 102, 104, 105.
+
+risk: The lock check must be run again against the real `final-tests-locked` tag once it exists, and again before `v1.0`. Three minor reviewer findings are open. The green run covers the backend only; the page (Phase 6) and its tests are not part of it.
+
+### Entry 108 — Phase 6 Step 1: Page Scaffold (ADR 0005; handout 5)
+
+artifact: `package.json` and `package-lock.json` (new; `react`/`react-dom` 19.3.1, dev `vite` 8.4.1, `@vitejs/plugin-react` 6.3.1, `vitest` 5.1.2, `@vitest/coverage-v8` 5.1.2, `jsdom` 31.0.1, `@testing-library/react` 16.3.3, all pinned), `.nvmrc` (22), `vite.config.js` (root `web`, base `/app/`, output `web/dist`, dev proxy for `/communities`, `/requests`, `/payment-runs`, Vitest on jsdom with an 80% line threshold), `web/index.html`, `web/src/main.jsx`, `web/src/App.jsx`, `web/src/App.test.jsx`, and three `.gitignore` lines (`node_modules/`, `web/dist/`, `coverage/`). From `agent-patches/AGENT-76-FINAL-phase6-page-scaffold-v2.patch` (AGENT-76 without `-v2` included `.gitignore` and did not apply over the human's local `.gitignore` edit), `AGENT-80` (the `.gitignore` lines, staged alone on top of the committed file), `AGENT-84` and `AGENT-85` (Node engine range). `prompts/118-FINAL-Phase6-Page-Scaffold.md` and this entry, from `agent-patches/AGENT-86-FINAL-ledger-and-prompt-scaffold.patch`. Branch `feat/final-milestone`, based on `822d64a`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent; no subagent. `npm install` and `npm ci` were run by Gustavo Abreu; the agent ran one `npm install --no-save @rolldown/binding-darwin-x64@1.3.4` on his explicit authorization, and ran `npm test`, `npm run coverage` and `npm run build` with Homebrew Node 25.6.0 / npm 11.8.0 (no Node 22 in the agent's shell).
+
+prompts: Continue with Phase 6; approved, Node 22 is now active; npm install done, commit the scaffold; npm ci done, commit the scaffold; please make sure there is git ignore; binding installed, commit the scaffold; authorized, install the binding (`prompts/118-FINAL-Phase6-Page-Scaffold.md`, section 1).
+
+review: Gustavo Abreu approved the eight packages and versions and the scaffold plan. Gustavo's `npm install` created `package-lock.json` (it lists every platform's optional Rolldown binding), but `node_modules` repeatedly lacked `@rolldown/binding-darwin-x64`, so Vite and Vitest could not start ("Cannot find native binding", npm/cli#4828); the agent checked the lockfile and npm configuration and, with explicit authorization, installed the one binding with `--no-save` (no change to `package.json` or the lockfile). That install warned `EBADENGINE`: `jsdom` 31.0.1 and `w3c-xmlserializer` 6.0.0 require Node `^22.22.2 || ^24.15.0 || >=26.0.0`, and `vitest` 5.1.2 requires `^22.12.0 || ^24.0.0 || >=26.0.0`; so the agent narrowed `engines.node` (package.json and the lockfile's root entry) from the planned `>=22.12` to `^22.22.2 || ^24.15.0 || >=26.0.0`. Gustavo's Node 22.12.0 and the agent's 25.6.0 are both outside that range.
+
+checks: `npm test`: **1 passed** (after the engine change too). `npm run coverage`: 100% lines (1/1; gate 80%). `npm run build`: `web/dist/index.html` and one JS asset (219.06 kB). `git diff --cached` for `.gitignore` showed only the three new lines (the human's local `.claude/settings.json` line stays out).
+
+evidence: CS 690 Final Project Milestone handout 5 and 6a (page coverage gate); ADR 0005; `docs/plans/backend-plan.md` Phase 6; AGENTS.md (no dependency without asking; `package.json` with its committed `package-lock.json`).
+
+risk: The page checks ran on Node 25.6.0, an odd-numbered release outside the supported range; they should be re-run on Node 22.22.2 or later (`nvm install 22`). A plain `npm ci` on this machine has twice skipped the native Rolldown binding; the cause is not found, so a fresh clone may need the same `--no-save` install, which the README should mention if it recurs. AGENTS.md still says "Node 22 LTS" without the minor version.
+
+### Entry 109 — API Property Test (Deliverable 6b; INV-9, INV-13, INV-14)
+
+artifact: `tests/test_api_properties.py` (new), from `agent-patches/AGENT-75-FINAL-phase7-api-property-test.patch`; `evidence/final/property-test.txt` (raw output of its run). `prompts/119-FINAL-API-Property-Test.md` and this entry, from `agent-patches/AGENT-87-FINAL-ledger-and-prompt-property-test.patch`. Branch `feat/final-milestone`, based on `a76e060`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026. The `test-writer` subagent wrote the test (expected values from `docs/backend-design.md` §2–§5 and S-6 D16, D18, D25, D27, D30, D35, D36, D37, OQ4, OQ5); the main agent applied and ran it.
+
+prompts: Is there a way to parallelize the work; yes, start B to E in parallel; please help me get to the final outcome if we can parallelize (`prompts/119-FINAL-API-Property-Test.md`, section 1).
+
+review: Gustavo Abreu approved stream C (Phase 7 drafts) and asked to parallelize toward the final outcome; he has not reviewed the test itself. The test: Hypothesis draws 1 to 15 API requests per example (schedules as R1 or R3 with valid and invalid method, day and token; `POST /payment-runs` as M1 with a valid, absent, invalid or non-string `today`; manual payments as M1, R1 or B1 with a valid, invalid or non-string month; payment lists as R1, M1 or B1) on a fresh schema, and after every request checks: never 500; every 4xx body exactly `{"detail": <str>}`; exact status and message where the contract fixes them; through the API, at most one Paid payment per unit and month (INV-9), every amount > 0 and month 2026-12 (INV-14), and no completed payment changes once seen (INV-13). Settings: `max_examples=25`, `derandomize=True`, `deadline=None`. Test-writer open points: strict-type cases rely on §7's "strict types" wording; `"20261205"` style dates were avoided as not clearly settled.
+
+checks: `python -m pytest -v tests/test_api_properties.py`: **1 passed, 1 warning in 24.37 s** (`evidence/final/property-test.txt`). Not yet part of a full-suite run; the next full run will include it.
+
+evidence: CS 690 Final Project Milestone handout 6b; `docs/backend-design.md` §2 (INV-9, INV-13, INV-14), §3–§5; Entries 87, 107.
+
+risk: With `derandomize=True` the same 25 examples run every time, so the test finds nothing new on re-runs; more examples (or `derandomize=False` in a separate run) would explore more. It checks INV-9, INV-13 and INV-14 only through the API's list, so a bug that hides a row from the list would also hide it from the check.
+
+### Entry 110 — Phase 6 Step 2: v0 Page on a localStorage Data Module (handout 5; S-1 FA-1, S-6 FA-1/FA-2)
+
+artifact: `web/src/api/data.js` (new: the page's only data module, v0 on localStorage; async `setCurrentUser`, `getCurrentUser`, `resetStore`, `submitRequest`, `listRequests`, `getRequest`, `createSchedule`, `getMySchedule`, `listPayments`, `runPayments`, `recordManualPayment`, each resolving to `{ok, status, data | detail}`), `web/src/demo.js` (new: the demo users, communities, units, categories and methods as the demo loader creates them), `web/src/panels/` (new: `RequestsPanel`, `SchedulePanel`, `PaymentsPanel`, `ManagerPanel`, `Message`), `web/src/App.jsx` (user selector and the panels for each membership), from `agent-patches/AGENT-88-FINAL-phase6-v0-page.patch`; `web/src/panels/panels.test.jsx` and `web/src/demo.test.js` (new; 30 tests with the scaffold's), from `agent-patches/AGENT-90-FINAL-phase6-page-component-tests.patch`. `prompts/120-FINAL-Phase6-v0-Page.md` and this entry, from `agent-patches/AGENT-92-FINAL-ledger-and-prompt-v0-page.patch`. Branch `feat/final-milestone`, based on `2ed58d7`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026. The main agent wrote the page; the `test-writer` subagent wrote the component tests (run in a scratch copy with `node_modules` linked; Vitest wrote its own cache files into the git-ignored `node_modules/.vitest-cache`).
+
+prompts: Please help me get to the final outcome if we can parallelize; continue with Phase 6 (`prompts/120-FINAL-Phase6-v0-Page.md`, section 1).
+
+review: Gustavo Abreu asked to continue with Phase 6 and to parallelize toward the final outcome; he has not reviewed the page or the tests. The main agent first copied the page files straight into `web/` to check the build, which bypassed the patch workflow; it put the tree back (restored `App.jsx`, removed the copied files) and applied the same files as AGENT-88. v0 is deliberately simpler than the backend: no Pending state, no retries (D17, D35), no run lock (D32), no check that a schedule is due only after its creation date (D25); the characterization tests (5a) pin this behaviour before the swap to the API (5b). The test-writer used a run date of 2099-01-05 rather than 2026-12-05 so the test does not pin the D25 gap. The user selector uses the demo list because the API has no route listing users; it is not authentication (S-1 §3).
+
+checks: `npm run coverage`: **30 passed** (3 files); lines 97.11%, statements 89.01%, branches 79.78%, functions 95.18% (gate: lines 80%). `npm run build`: OK. Run with Homebrew Node 25.6.0 (Entry 108).
+
+evidence: CS 690 Final Project Milestone handout 5 (page with its data module), 5a (pin before change), 6a (page coverage gate); `docs/design/S-1.md` FA-1; `docs/design/S-6.md` FA-1, FA-2, D36, D37; `docs/plans/backend-plan.md` "How the page calls the API".
+
+risk: The v0 module keeps a hard-coded copy of the dues, categories and demo ids; it disagrees with the backend in the ways listed in the review, which is expected until 5b. The demo user ids are correct only when the demo loader ran on an empty schema. Branch coverage is 79.78%; only the line gate (80%) is enforced.
+
+### Entry 111 — Characterization Tests for `data.js`, Before It Changes (Deliverable 5a)
+
+artifact: `tests/characterization/data.characterization.test.js` (new; 107 tests, one `describe` per exported function of `web/src/api/data.js`: normal input, empty data, bad input), from `agent-patches/AGENT-89-FINAL-5a-characterization-tests.patch`; `evidence/final/characterization-before.txt` (raw output of `npm run test:characterization` on the v0 module). `prompts/121-FINAL-5a-Characterization.md` and this entry, from `agent-patches/AGENT-93-FINAL-ledger-and-prompt-5a.patch`. Branch `feat/final-milestone`, based on `e61e3f8`. Commit: the commit on that branch that adds this entry. It is committed before any change to `web/src/api/data.js` (handout 5a, SEQ-4).
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026. The `test-writer` subagent wrote the tests by reading and running the current v0 module (characterization: expected values pin existing behaviour); the main agent applied and ran them in place.
+
+prompts: Please help me get to the final outcome if we can parallelize; continue with Phase 6 (`prompts/121-FINAL-5a-Characterization.md`, section 1).
+
+review: Gustavo Abreu has not reviewed the tests. Behaviour that may be a bug or differs from the contract was pinned, not fixed, and marked `// NOTE (5a)`. The 22 distinct notes, for FINAL.md 5a: user ids `' '`, `true`, `' 1 '`, `'1e0'` are accepted (0 or 1); `resetStore`/`setCurrentUser` are synchronous; a corrupt store throws instead of answering; non-canonical ids such as `'01'` are accepted; a `null` body throws instead of 422; description length counts UTF-16 units; schedules have no `created_at`; one id counter for every table; no Pending state, so no 409 "Scheduled payment is pending"; ACH schedules are not counted; no idempotency key (INV-10); no retry (AC-22); dues hard-coded, and communities without dues silently skipped; a run covers every community; `'2026-02-30'` and `'2026-03-00'` accepted as dates; `'2026-13-15'` stores billing month `2026-13` (breaks INV-14); a run without `today` uses the UTC date; a manual payment after a Failed attempt is also attempt 1. Test-writer open point: tests that pin v0 internals (the localStorage key, stored fields, the shared id counter, the sync/async split, corrupt-store behaviour) will not hold after the switch to the API; 5b records each as an intended change or a bug.
+
+checks: In place: `npm run test:characterization`: **107 passed** (`evidence/final/characterization-before.txt`); `npm test`: **137 passed** (4 files). Run with Homebrew Node 25.6.0.
+
+evidence: CS 690 Final Project Milestone handout 5a ("characterization tests for the data module, before you change it; normal input, empty data and bad input; note bugs, do not fix them"); Entry 110.
+
+risk: Because characterization pins what v0 does, these tests encode the v0 gaps above; they are a record for 5b, not a specification. Their expected values come from running the module, the one place in this project where that is the point.
+
+### Entry 112 — Phase 6 Step 4: `data.js` Switched to the API (Deliverable 5b)
+
+artifact: `web/src/api/data.js` (fetch to the API with `X-User-Id`; same names and signatures as v0), `vite.config.js` (default tests run `web/src/**`; the characterization tests run only with `CHARACTERIZATION=1`; the test-only fake API is left out of coverage) and `package.json` (`test:characterization` sets `CHARACTERIZATION=1`), from `agent-patches/AGENT-94-FINAL-5b-data-js-fetch.patch` and `AGENT-96-FINAL-5b-coverage-exclude.patch`; `web/src/panels/panels.test.jsx` (now against a fake API stubbed into `fetch`), `web/src/test/fakeApi.js` (new, test-only), `web/src/api/data.test.js` (new, 24 tests), from `agent-patches/AGENT-95-FINAL-5b-page-tests-fetch.patch`. `evidence/final/characterization-after.txt` and `evidence/final/coverage-frontend.txt` (raw tool output). `prompts/122-FINAL-5b-Data-Module-Swap.md` (with the 46-row difference table) and this entry, from `agent-patches/AGENT-97-FINAL-ledger-and-prompt-5b.patch`. Branch `feat/final-milestone`, based on `7216f99`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026. The main agent wrote `data.js`, started a demo backend (uvicorn on port 8010, `PROCESSOR=fake`, `DEMO_MODE=true`) and ran the characterization tests against it; the `test-writer` subagent wrote the reworked component tests, the fake API and the `data.js` unit tests (run first in a scratch copy).
+
+prompts: Please help me get to the final outcome if we can parallelize; commit step 4 when the component tests are done (`prompts/122-FINAL-5b-Data-Module-Swap.md`, section 1).
+
+review: Gustavo Abreu has not reviewed the swap or the classification. Characterization (5a) rerun against the live API: **61 passed, 46 different** of 107 (the run used a schema with only the demo users, communities, units and Mountain Ridge dues; an earlier run against the full demo data was not kept). The agent's classification, from test names and the design docs, in `prompts/122-...` section 3: 25 intended (data now lives on the server: no reset, per-table ids, data persisting between tests, the server's clock, v0's stored fields gone); 8 intended because a v0 bug is fixed (`'01'` ids are 404; a null body is 422; `2026-02-30`, day `00` and month `13` are "Invalid date"; 1001 emoji are no longer "too long"); 4 intended because a v0 gap is fixed (D25 due-after-creation, D16 counting, D17/D35 retry); 9 marked "Check" for a human (probably data left by earlier tests). No difference was found where the API breaks the contract. The component tests' fake API simplifies the backend (every charge Paid at once, no Pending, decline, retry or run lock); it is listed in its header.
+
+checks: `npm run coverage`: **56 passed** (4 files); lines 100% (118/118), statements 100%, branches 93.5%, functions 100% (gate 80%) (`evidence/final/coverage-frontend.txt`). `npm run build`: OK. `CHARACTERIZATION=1 VITE_API_BASE=http://127.0.0.1:8010 npx vitest run`: 61 passed, 46 failed (`evidence/final/characterization-after.txt`). Node 25.6.0 (Entry 108).
+
+evidence: CS 690 Final Project Milestone handout 5b ("run the characterization tests again ... list each difference as an intended change or a bug"); `docs/backend-design.md` §4; S-1 D7, D9, D12; S-6 D11, D16, D17, D25, D35, D36; Entry 111.
+
+risk: The 9 "Check" rows are unresolved and the classification is the agent's, from test names; the team must confirm it in FINAL.md. The characterization tests are not independent against a live API (no reset between tests), which inflates the number of differences. The page's component tests run against a simplified fake, not the real backend; the end-to-end check (5d) is still to come.
+
+### Entry 113 — Mutation Run on the Backend (Deliverable 6c)
+
+artifact: `pyproject.toml` (`[tool.mutmut]`: mutate `app/payments.py`, `app/access.py`, `app/models.py`; run `tests/test_models.py`, `tests/test_access.py`, `tests/test_manual_payment_errors.py`, `tests/test_s6_payments.py`, `tests/acceptance`; the reasons for every module left out are in the file), from `agent-patches/AGENT-91-FINAL-6c-mutation-config.patch`; `evidence/final/mutation-backend.txt` (raw output: the end of `mutmut run` and the full `mutmut results`, with start and end times). `prompts/123-FINAL-6c-Mutation-Run.md` (score and survivor triage) and this entry, from `agent-patches/AGENT-100-FINAL-ledger-and-prompt-mutation.patch`. Branch `feat/final-milestone`, based on `c92c135`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent; mutmut 3.10.0. A separate test database `communityconnect_test_mut` was created in the Docker PostgreSQL for the run.
+
+prompts: Yes, set up the mutation run (`prompts/123-FINAL-6c-Mutation-Run.md`, section 1).
+
+review: Gustavo Abreu approved the scope (mutated files, fast test selection, separate database). He has not reviewed the triage. Survivor triage (prompt 123 §3, 10 rows covering all 23 survivors): 13 test gaps (two-unit runs for `continue`/`break`; counts of 2 or more; a Pending ACH replay; the stored `processor_id`; payment `created_at` in the mutation selection), 1 probably equivalent (attempt `<` vs `<=`, re-checked under the unit lock), 1 to check (retry condition), 8 equivalent or behaviour-equivalent ("Unchanged" string, the `ValueError` message, SQL keyword case). No test was added in this commit.
+
+checks: 384 mutants: **334 killed, 27 timeout, 23 survived, 0 no tests**. Score killed ÷ tested = **87.0%**; detected (killed + timeout) ÷ tested = **94.0%**. 0.31 mutations/second; 27 minutes. The mutated code was the code at `c92c135`.
+
+evidence: CS 690 Final Project Milestone handout 6c (score killed ÷ tested; up to 10 survivors triaged); `docs/plans/backend-plan.md` Phase 7; Entries 21, 23 (Milestone 2 mutation work).
+
+risk: `app/main.py` and `app/db.py` were not mutated in this milestone (too slow; `db.py` was mutated in Milestone 2), so the score says nothing about the routes. The triage is the agent's reading of each diff; the team should confirm it, and the test gaps are not closed yet. Timeouts were counted as detected; a stricter reading would count them separately.
+
+### Entry 114 — Contract Check and Answers (Deliverable 5c)
+
+artifact: `evidence/final/contract-check.md` (raw output of `scripts/contract_check.sh`, the headless `contract-checker` subagent, at `c92c135`: verdict pass, five minor findings). Fixes for findings 2 and 3: `web/src/panels/SchedulePanel.jsx`, `app/models.py` (`ErrorOut`), `app/main.py` (OpenAPI error responses and the required `month` parameter), from `agent-patches/AGENT-98-FINAL-5c-contract-fixes.patch`; tests `tests/test_openapi_errors.py` (new, 21) and `web/src/panels/schedule-errors.test.jsx` (new, 3), from `AGENT-99-FINAL-5c-contract-fix-tests.patch`; one expected value in `web/src/panels/panels.test.jsx` (two alerts instead of one), from `AGENT-101-FINAL-5c-panel-test-two-alerts.patch`; `docs/openapi.json` re-exported; `evidence/final/coverage-frontend.txt` updated. `prompts/124-FINAL-5c-Contract-Check.md` (every finding and its answer) and this entry, from `agent-patches/AGENT-102-FINAL-ledger-and-prompt-5c.patch`. Branch `feat/final-milestone`, based on `3c7a7ae`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026. The `contract-checker` subagent ran headless (`claude -p`); the main agent wrote fixes 2 and 3; the `test-writer` subagent wrote the new tests (run in scratch copies) and, on the human's approval, changed one expected value.
+
+prompts: Answer the contract check findings when it finishes; commit the contract fixes when the tests pass / when the suite finishes (`prompts/124-FINAL-5c-Contract-Check.md`, section 1).
+
+review: Answers (prompt 124 §2): finding 1 rejected (no §4 route lists categories; INV-4 still enforced by the server); 2 fixed (non-404 schedule errors shown); 3 fixed (`ErrorOut`, §4 error codes per operation, `month` required); 4 rejected for the code, contract clarification left to the team; 5 rejected as a false positive, wording clarification left to the team. Fix 2 broke the committed page test "5b: when the server cannot be reached ..." (one alert expected, two shown); the agent stopped and asked, and **Gustavo Abreu approved updating that one expected value** (two alerts, both "The server could not be reached") because hiding the schedule error was the defect; test-writer changed only that value, with a comment citing finding 2.
+
+checks: `tests/test_openapi_errors.py`: **21 passed** (19 fail against the code before the fix). Page: `npm run coverage` **59 passed**, lines 100% (119/119). Full `python -m pytest`: **876 passed, 0 failed, 1 warning in 867.93 s**. `scripts/export_openapi.py --check`: exit 1 before the re-export (stale), exit 0 after.
+
+evidence: CS 690 Final Project Milestone handout 5c ("answer every finding: fixed with a SHA, or rejected with a reason"); `docs/backend-design.md` §3, §4, §6, §7; S-6 D9, D22; Entries 85, 106, 112.
+
+risk: Findings 4 and 5 need the team to change `docs/backend-design.md` (contract wording); until then the contract and the backend differ on the documentation routes. Finding 1 remains as an accepted limitation. `evidence/final/green.txt` (Entry 107) predates these changes; this entry's full run (876 passed) supersedes it as the latest backend result.
+
+### Entry 115 — Design System and Mobile Layout for the Page
+
+artifact: `web/src/styles/tokens.css`, `base.css`, `components.css` (new), `web/src/panels/Badge.jsx` (new), and class names and structure in `web/src/App.jsx`, `web/src/main.jsx` (imports the styles), `web/index.html` (description, theme colours) and `web/src/panels/{Message,RequestsPanel,SchedulePanel,PaymentsPanel,ManagerPanel}.jsx`, from `agent-patches/AGENT-103-FINAL-design-system-mobile.patch`. `prompts/125-FINAL-Design-System-Mobile.md` and this entry, from `agent-patches/AGENT-105-FINAL-ledger-and-prompt-design-system.patch`. `docs/design-system.md` is prepared as `agent-patches/AGENT-104-FINAL-docs-design-system.patch` for a human to apply (`docs/` is human-owned) and is not in this commit. Branch `feat/final-milestone`, based on `b3f2196`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent; no subagent.
+
+prompts: Let's use a design language and system to make this mobile friendly and available for users; approved, go ahead with the design system (`prompts/125-FINAL-Design-System-Mobile.md`, section 1).
+
+review: Gustavo Abreu chose the approach (own tokens and plain CSS, no new dependency) and the look (calm, civic, trustworthy), and approved the bounded plan. He has not yet seen the page on a phone. Not changed: behaviour, API calls, `data.js`, and every visible text, role and ARIA name the page and characterization tests use.
+
+checks: `npm run coverage`: **59 passed** with no test changed; lines 100% (121/121), branches 93.82%. `npm run build`: OK (CSS 8.34 kB). Contrast: all 24 text colour pairs (light and dark, including every badge and alert) meet WCAG AA, from 6.37:1 to 17.85:1, computed with the WCAG relative-luminance formula. The page was not yet checked visually at phone, tablet and desktop widths (planned; needs the human's go-ahead to use the browser).
+
+evidence: Human request; AGENTS.md (no new dependency without asking); `docs/design/S-1.md` FA-1, `docs/design/S-6.md` FA-1/FA-2; WCAG 2.2 AA (contrast, target size, focus visible).
+
+risk: The layout has not been looked at on a real phone or screen reader yet; automated checks cover only contrast, the tests and the build. No accessibility audit tool (such as axe) was run. Dark mode follows the operating system and was checked only by contrast numbers.
+
+### Entry 116 — Native Form Controls on the Page
+
+artifact: `web/src/panels/RequestsPanel.jsx` (request id `type="number"`), `SchedulePanel.jsx` (day as a 1–28 `<select>`), `PaymentsPanel.jsx` and `ManagerPanel.jsx` (`type="month"` and `type="date"`), from `agent-patches/AGENT-106-FINAL-native-form-controls.patch`; `web/src/panels/panels.test.jsx` updated, from `agent-patches/AGENT-107-FINAL-page-tests-native-controls.patch`; `evidence/final/coverage-frontend.txt` updated. `prompts/126-FINAL-Native-Form-Controls.md` and this entry, from `agent-patches/AGENT-108-FINAL-ledger-and-prompt-native-controls.patch`. Branch `feat/final-milestone`, based on `0f384a5`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026. The main agent changed the controls; the `test-writer` subagent updated the page tests (run first in a scratch copy).
+
+prompts: Let's use some of the common form controls like calendar lookups; let's finish the product (`prompts/126-FINAL-Native-Form-Controls.md`, section 1).
+
+review: Gustavo Abreu asked for common form controls; when asked to choose between options he declined the question and said "let's finish the product", so the agent used its recommended option (native controls, no quick picks) and records that here as the agent's choice. Page tests: 17 changed only how they find fields (by label instead of the `textbox` role), with no expected value or visible text changed. Three cases the native controls make impossible to enter were replaced, not deleted, each with a comment naming where the server rule is still tested: "day 29 refused" became "the Day select offers exactly 1 to 28" (still tested in `tests/test_models.py`, `tests/test_s6_payments.py`, `tests/api/test_contract_errors_api.py`); "invalid run date refused" became "the run date is a date control; left empty, the run is sent without `today`" ("Invalid date" still tested in `tests/test_models.py`, `tests/api/test_contract_errors_api.py`); the two "month 2026-13" tests now submit an empty month and still expect "Invalid month" / "Invalid billing month" (month `2026-13` still tested in the backend tests). Gustavo Abreu has not reviewed the replaced tests.
+
+checks: `npm run coverage`: **59 passed**; lines 100% (123/123), branches 95.06%. `npm run build`: OK. No backend file changed. Not yet looked at in a real browser.
+
+evidence: Human request; HTML input types `date`, `month`, `number`; S-6 D1, D21, D36 step 3, D37 step 5; S-6 §4 (month).
+
+risk: Native date and month pickers look different in each browser, and older desktop Safari shows `type="month"` as a plain text box, where an invalid month still gets the server's message. Three page tests now test the control instead of the server's message; the server rules are covered only by the backend and API tests.
+
+### Entry 117 — FINAL.md, Factual Draft (Deliverable 9)
+
+artifact: `FINAL.md` (new: deliverable map, roles, scope, invariant table, 4b–4f, 5a–5d, 6a–6d, review-catch candidates, and a closing table of what the team still writes or confirms), `prompts/127-FINAL-FINAL-md-Draft.md` and this entry, from `agent-patches/AGENT-109-FINAL-final-md-draft.patch`. Branch `feat/final-milestone`, based on `b7b2a8c`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026. A `general-purpose` subagent drafted FINAL.md twice (at `2ed58d7`, then updated at `0f384a5`), reading the repository, LEDGER.md and `git log` only; the main agent updated it for `b7b2a8c` and committed it.
+
+prompts: Yes, start B to E in parallel; let's continue; yes (`prompts/127-FINAL-FINAL-md-Draft.md`, section 1).
+
+review: Gustavo Abreu asked for FINAL.md to be added; the team has not reviewed it. It is a draft of the factual parts only: 41 places are marked `> TEAM TO WRITE`, **TEAM TO CONFIRM** or **NOT DONE YET** (roles, M2 feedback, the narrative of review changes and plan changes, decisions on the open reviewer findings, which 5a notes are bugs, the 9 "Check" rows of 5b, findings 4 and 5 of 5c, 5d, the meaning of the mutation score, three review catches, the video link). It flags two discrepancies: Entry 111 lists 22 distinct 5a notes while the test file has 26 comments (24 rows; the missing one says v0 checks the description before the category, which the same test also showed for the API); and the 876-passed run of Entry 114 has no raw output file.
+
+checks: Every cited SHA was taken from `git log` by the subagent; `app/main.py` line numbers in the invariant table were re-checked at `0f384a5`. No tests were run for this entry (documentation only).
+
+evidence: CS 690 Final Project Milestone handout 9 (FINAL.md contents and order); LEDGER.md Entries 81–116; `evidence/final/`.
+
+risk: FINAL.md is a turn-in document in the team's name; until the team writes and confirms the marked parts it is incomplete, and agent-written classifications must not be presented as the team's judgement. Facts can go stale if more commits follow; re-check the SHAs before `v1.0`.
+
+### Entry 118 — Final Green Run and Lock Check Before the PR (Deliverable 4f)
+
+artifact: `evidence/final/green-final.txt` (raw output of `python -m pytest -v` on the code of `b7b2a8c`) and `evidence/final/lock-check-final.txt` (raw output of the lock check at `7ea96e9`). `evidence/final/green.txt` (Entry 107, 854 passed at `65ca391`) is kept as the original 4f green run. `prompts/128-FINAL-Green-Run-Final.md` and this entry, from `agent-patches/AGENT-110-FINAL-ledger-and-prompt-green-final.patch`. Branch `feat/final-milestone`, based on `7ea96e9`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent; no subagent.
+
+prompts: Let's continue; yes (`prompts/128-FINAL-Green-Run-Final.md`, section 1).
+
+review: Gustavo Abreu asked for a fresh green run before the PR. A first run (875 passed, 1 setup error: a dropped database connection; 53 min) was not kept; the errored test passed on re-run, and a local PostgreSQL 18 `pgagent` was found logging in to port 5432 unsuccessfully about every 5 seconds and reported to Gustavo as the likely cause. The second run is the evidence.
+
+checks: `python -m pytest -v`: **876 passed, 0 failed, 1 warning in 753.34 s** (`evidence/final/green-final.txt`; the warning is Starlette's `httpx` deprecation). `git diff --stat 929b9ec HEAD -- tests/api tests/acceptance`: no output (`evidence/final/lock-check-final.txt`). Page tests at `b7b2a8c`: 59 passed, lines 100% (Entry 116).
+
+evidence: CS 690 Final Project Milestone handout 4f (green run; run the lock check again before `v1.0`); Entries 107, 114, 116.
+
+risk: The lock check ran against the lock commit, not the tag, because `final-tests-locked` is not in this clone; it should be repeated against the tag once pushed. Intermittent dropped database connections may recur until `pgagent` is stopped.

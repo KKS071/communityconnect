@@ -1,0 +1,5 @@
+# Mutation testing only (handout 6c). Install with: pip install -r requirements-mutation.txt
+# On Intel Macs, libcst builds from source and needs Rust (https://rustup.rs).
+-r requirements.txt
+mutmut==3.10.0
+libcst==1.9.0

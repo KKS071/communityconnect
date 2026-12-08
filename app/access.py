@@ -41,3 +41,33 @@ def require_payment_viewer(conn: psycopg.Connection, user_id: int,
     if row["role"] == "manager":
         return None
     raise NotFound()
+
+
+def require_manager(conn: psycopg.Connection, user_id: int, community_id: int) -> dict:
+    """Return the caller's manager membership in the community, or raise NotFound
+    (S-6 D37 step 3, INV-17). Residents, board members, admins and non-members all get the same
+    NotFound as a missing community (D8, OQ4; S-1 R2)."""
+    row = require_member(conn, user_id, community_id)
+    if row["role"] != "manager":
+        raise NotFound()
+    return row
+
+
+def require_any_manager(conn: psycopg.Connection, user_id: int) -> None:
+    """Raise NotFound unless the caller is a manager in at least one community
+    (S-6 D36 step 2; CD-001 CD-1 option A)."""
+    row = conn.execute(
+        "SELECT 1 FROM memberships WHERE user_id = %s AND role = 'manager' LIMIT 1", (user_id,)
+    ).fetchone()
+    if row is None:
+        raise NotFound()
+
+
+def require_unit_in_community(conn: psycopg.Connection, unit_id: int, community_id: int) -> None:
+    """Raise NotFound unless the unit exists and belongs to the community (S-6 D37 step 4,
+    INV-17). A unit of another community answers like a missing one (S-1 R2)."""
+    row = conn.execute(
+        "SELECT 1 FROM units WHERE id = %s AND community_id = %s", (unit_id, community_id)
+    ).fetchone()
+    if row is None:
+        raise NotFound()

@@ -8,7 +8,10 @@ Read this file before every task in this repository. Claude Code loads it throug
 - SQL lives only in `app/db.py`, `app/access.py`, `app/auth.py`, `app/seed.py` and `app/main.py`;
   use `%s` placeholders, never string formatting.
 - Tests: pytest with FastAPI's `TestClient`; coverage with `pytest-cov`.
-- Do not add a dependency without asking. The allowed list is `requirements.txt`.
+- Page (final milestone, ADR 0005): React + Vite in `web/`, served by FastAPI at `/app/`. Node 22 LTS.
+  Frontend tests: Vitest. All network calls go through `web/src/api/data.js`.
+- Do not add a dependency without asking. The allowed lists are `requirements.txt` and, for the
+  page, `package.json` with its committed `package-lock.json`.
 
 ## Commands
 
@@ -24,6 +27,23 @@ python -m pytest --cov=app --cov-branch --cov-report=term-missing --cov-fail-und
 
 The tests need a running PostgreSQL server. Each test gets its own schema.
 
+**Final milestone (provisional until the fresh-clone check, handout 4a and 7).** Phase 5 task 11
+adds one command per job:
+
+```bash
+make install     # Python venv + requirements, npm ci
+make run         # database, build the page, start the API (page at http://localhost:8000/app/)
+make test        # all backend tests with the coverage gate, then the page tests with theirs
+make demo-data   # load demo data into an empty schema (scripts/load_demo_data.py)
+```
+
+Update this section to the exact commands once a team member has tried each one on a fresh clone.
+
+**Headless runs** (the reports are raw tool output for `evidence/final/`):
+- `scripts/review_task.sh <base> <head> <label>` runs the `reviewer` subagent on the app files
+  changed between two commits.
+- `scripts/contract_check.sh` runs the `contract-checker` subagent.
+
 ## Repository layout
 
 - `app/`: API service. S-6 logic: `payments.py`, `processor.py`, `clock.py`, `db.py`, `settings.py`;
@@ -32,7 +52,25 @@ The tests need a running PostgreSQL server. Each test gets its own schema.
 - `docs/requirements/`: evidence log, backlog with the acceptance criteria, traceability.
 - `tests/acceptance/`: acceptance tests, one per AC with the AC ID in the test name, to be locked
   at the tag `m2-tests-locked`. Other tests live elsewhere under `tests/`.
-- `prompts/`: every prompt referenced from `LEDGER.md`. `evidence/`: tool output only.
+- `docs/backend-design.md`: **the backend design and API contract**: data model, invariants
+  INV-1..n with where each is enforced, error shape, endpoints, check order and settings.
+  `docs/architecture.md` (diagram `docs/architecture.svg`) and `docs/adr/` record the
+  architecture and its decisions. `docs/plans/backend-plan.md` is the final-milestone build plan.
+- `app/models.py` (planned): typed request and response models (ADR 0004).
+- `tests/api/`: API acceptance tests, one or more per AC of S-1 and S-6 and one per contract error
+  code, locked at the tag `final-tests-locked`. `tests/characterization/`: tests that pin the page's
+  data module before it changes.
+- `web/` (planned): the React page; `web/src/api/data.js` is its only data module.
+- `prompts/`: every prompt referenced from `LEDGER.md`. `evidence/`: tool output only;
+  final-milestone evidence goes in `evidence/final/`.
+
+## API contract rule
+
+`docs/backend-design.md` is the API contract. Change the contract (an endpoint, a field, a status
+code, a message, an invariant) only after the team has changed `docs/backend-design.md` and the
+story's design doc first. Then change the test, then the code, each in its own commit with a ledger
+entry (handout 4e). If the code and the contract disagree, stop and ask; do not change the contract
+to match the code.
 
 ## Workflow rules
 
@@ -68,6 +106,8 @@ The tests need a running PostgreSQL server. Each test gets its own schema.
 
 - The acceptance-test lock scope: `tests/acceptance/`, `tests/conftest.py`, `tests/__init__.py`, a
   root `conftest.py` and `pytest.ini` (denied in `.claude/settings.json`); and any test's expected value.
+- `tests/api/`, once the tag `final-tests-locked` exists (a deny rule is added then). Only a team
+  member edits a locked test, by hand, with a ledger entry that names who and why.
 - `docs/` (design docs, requirements, plans): read only. Humans change these.
 - `LEDGER.md`, `prompts/` and `evidence/`: humans write these; evidence files are tool output only.
 - `AGENTS.md`, `CLAUDE.md`, `.claude/`, `README.md`, `requirements.txt`, `pytest.ini`.
@@ -89,3 +129,8 @@ that does not exist: `{"detail": "Not found"}` (S-1 R2, D3).
   pay no card fee; ACH is not charged or settled automatically; a run charges only the current
   month; board members still get 404 on the payments list; a manual payment is refused while a
   scheduled charge is `Pending`. Build nothing beyond these decisions without asking.
+- Final milestone: S-1 and S-6 are connected to a page and their contract is
+  `docs/backend-design.md`. The design amendments FA-1 to FA-4 (S-1 §2, D7, D13, D17, D21; S-6
+  D10, D27, D28, D32, D36 to D38) add the page, typed models, `POST /payment-runs` (demo mode only)
+  and the manual-payment endpoint. Four details of D36 and D37 are still open for the team; do not
+  build around a different choice without asking.

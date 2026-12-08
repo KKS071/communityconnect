@@ -25,6 +25,11 @@ class PaymentPending(Exception):
     pass
 
 
+class DuesNotConfigured(ValueError):
+    """The unit's community has no dues_amount_cents (S-6 D27, D30 FA-2). A ValueError, so
+    existing callers that catch ValueError are unaffected; the D37 endpoint maps it to 409."""
+
+
 def _timestamp() -> str:
     return clock.now().strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -135,4 +140,6 @@ def record_manual_payment(unit_id: int, billing_month: str) -> dict:
         raise AlreadyPaid("Payment already recorded for this month")
     if conflict == "Pending":
         raise PaymentPending("A scheduled payment is still Pending")
+    if conflict == "NoDues":
+        raise DuesNotConfigured("Dues amount is not configured")
     return row

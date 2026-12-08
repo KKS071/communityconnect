@@ -56,3 +56,17 @@ def get_processor() -> Processor:
 def set_processor(p: Processor) -> None:
     global _processor
     _processor = p
+
+
+def configure_from_settings() -> None:
+    """Install the processor named by settings.PROCESSOR (S-6 D28, D38). Called once when uvicorn
+    loads app.main:app, never by create_app(), so a processor a test installs is kept.
+    An unknown value raises ValueError and leaves the installed processor unchanged."""
+    from app import settings  # read when called, so overrides are seen
+
+    if settings.PROCESSOR == "fake":
+        set_processor(FakeProcessor(declined_tokens=frozenset(settings.FAKE_DECLINED_TOKENS)))
+    elif settings.PROCESSOR == "stripe_test":
+        set_processor(StripeTestProcessor())
+    else:
+        raise ValueError(f"Unknown COMMUNITYCONNECT_PROCESSOR: {settings.PROCESSOR!r}")

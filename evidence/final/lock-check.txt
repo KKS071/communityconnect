@@ -1,0 +1,6 @@
+$ git tag -l 'final*'
+(no final-tests-locked tag in this clone; the lock commit 929b9ec is used instead)
+$ git diff --stat 929b9ec HEAD -- tests/api tests/acceptance
+(no output: no file under tests/api or tests/acceptance changed since the lock commit)
+$ git rev-parse HEAD
+25cead265aa8d261ab2129237b4383150e6d54f1

@@ -1,0 +1,2 @@
+$ git diff --stat 929b9ec HEAD -- tests/api tests/acceptance   # HEAD = 7ea96e9; the final-tests-locked tag is not in this clone
+(no output: unchanged since the lock commit)

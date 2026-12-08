@@ -1,0 +1,3063 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.12, pytest-9.2.0, pluggy-1.7.0 -- /Users/gustavoabreu/njit/cs690/communityconnect/.venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: /Users/gustavoabreu/njit/cs690/communityconnect
+configfile: pytest.ini
+plugins: hypothesis-6.170.32, cov-7.1.0, platformdirs-4.14.9, anyio-4.16.0
+collecting ... collected 292 items
+
+tests/api/test_contract_errors_api.py::test_401_unknown_user_on_every_route_api[missing] FAILED [  0%]
+tests/api/test_contract_errors_api.py::test_401_unknown_user_on_every_route_api[non_numeric] FAILED [  0%]
+tests/api/test_contract_errors_api.py::test_401_unknown_user_on_every_route_api[zero] FAILED [  1%]
+tests/api/test_contract_errors_api.py::test_401_unknown_user_on_every_route_api[leading_zero] FAILED [  1%]
+tests/api/test_contract_errors_api.py::test_401_unknown_user_on_every_route_api[unknown] FAILED [  1%]
+tests/api/test_contract_errors_api.py::test_401_repeated_user_header_api PASSED [  2%]
+tests/api/test_contract_errors_api.py::test_401_before_bad_path_id_api FAILED [  2%]
+tests/api/test_contract_errors_api.py::test_post_requests_404_bad_community_id_api[abc] PASSED [  2%]
+tests/api/test_contract_errors_api.py::test_post_requests_404_bad_community_id_api[0] PASSED [  3%]
+tests/api/test_contract_errors_api.py::test_post_requests_404_bad_community_id_api[01] PASSED [  3%]
+tests/api/test_contract_errors_api.py::test_post_requests_404_bad_community_id_api[-1] PASSED [  3%]
+tests/api/test_contract_errors_api.py::test_post_requests_404_bad_community_id_api[1.5] PASSED [  4%]
+tests/api/test_contract_errors_api.py::test_post_requests_404_bad_community_id_api[9223372036854775808] PASSED [  4%]
+tests/api/test_contract_errors_api.py::test_post_requests_404_bad_community_id_api[missing] PASSED [  4%]
+tests/api/test_contract_errors_api.py::test_post_requests_404_not_a_resident_api[M1] PASSED [  5%]
+tests/api/test_contract_errors_api.py::test_post_requests_404_not_a_resident_api[B1] PASSED [  5%]
+tests/api/test_contract_errors_api.py::test_post_requests_404_not_a_resident_api[ADMIN] PASSED [  5%]
+tests/api/test_contract_errors_api.py::test_post_requests_404_not_a_resident_api[NOBODY] PASSED [  6%]
+tests/api/test_contract_errors_api.py::test_post_requests_404_not_a_resident_api[R2] PASSED [  6%]
+tests/api/test_contract_errors_api.py::test_post_requests_422_invalid_body_not_object_api[] PASSED [  6%]
+tests/api/test_contract_errors_api.py::test_post_requests_422_invalid_body_not_object_api[{not json] PASSED [  7%]
+tests/api/test_contract_errors_api.py::test_post_requests_422_invalid_body_not_object_api[[]] PASSED [  7%]
+tests/api/test_contract_errors_api.py::test_post_requests_422_invalid_body_not_object_api[null] PASSED [  7%]
+tests/api/test_contract_errors_api.py::test_post_requests_422_invalid_body_not_object_api["text"] PASSED [  8%]
+tests/api/test_contract_errors_api.py::test_post_requests_422_invalid_body_not_object_api[5] PASSED [  8%]
+tests/api/test_contract_errors_api.py::test_post_requests_422_invalid_body_fields_api[body0] PASSED [  8%]
+tests/api/test_contract_errors_api.py::test_post_requests_422_invalid_body_fields_api[body1] PASSED [  9%]
+tests/api/test_contract_errors_api.py::test_post_requests_422_invalid_body_fields_api[body2] PASSED [  9%]
+tests/api/test_contract_errors_api.py::test_post_requests_422_invalid_body_fields_api[body3] PASSED [  9%]
+tests/api/test_contract_errors_api.py::test_post_requests_422_invalid_body_fields_api[body4] PASSED [ 10%]
+tests/api/test_contract_errors_api.py::test_post_requests_422_invalid_body_fields_api[body5] PASSED [ 10%]
+tests/api/test_contract_errors_api.py::test_post_requests_422_invalid_body_fields_api[body6] PASSED [ 10%]
+tests/api/test_contract_errors_api.py::test_post_requests_422_description_required_api PASSED [ 11%]
+tests/api/test_contract_errors_api.py::test_post_requests_422_description_too_long_api PASSED [ 11%]
+tests/api/test_contract_errors_api.py::test_post_requests_422_unknown_category_api[plumbing] PASSED [ 11%]
+tests/api/test_contract_errors_api.py::test_post_requests_422_unknown_category_api[PLUMBING] PASSED [ 12%]
+tests/api/test_contract_errors_api.py::test_post_requests_422_unknown_category_api[Plumbing ] PASSED [ 12%]
+tests/api/test_contract_errors_api.py::test_post_requests_422_unknown_category_api[] PASSED [ 13%]
+tests/api/test_contract_errors_api.py::test_post_requests_422_unknown_category_api[Roof] PASSED [ 13%]
+tests/api/test_contract_errors_api.py::test_post_requests_422_description_checked_before_category_api PASSED [ 13%]
+tests/api/test_contract_errors_api.py::test_get_requests_404_bad_community_id_api[abc] PASSED [ 14%]
+tests/api/test_contract_errors_api.py::test_get_requests_404_bad_community_id_api[0] PASSED [ 14%]
+tests/api/test_contract_errors_api.py::test_get_requests_404_bad_community_id_api[01] PASSED [ 14%]
+tests/api/test_contract_errors_api.py::test_get_requests_404_bad_community_id_api[-1] PASSED [ 15%]
+tests/api/test_contract_errors_api.py::test_get_requests_404_bad_community_id_api[1.5] PASSED [ 15%]
+tests/api/test_contract_errors_api.py::test_get_requests_404_bad_community_id_api[9223372036854775808] PASSED [ 15%]
+tests/api/test_contract_errors_api.py::test_get_requests_404_bad_community_id_api[missing] PASSED [ 16%]
+tests/api/test_contract_errors_api.py::test_get_requests_404_not_a_resident_api[M1] PASSED [ 16%]
+tests/api/test_contract_errors_api.py::test_get_requests_404_not_a_resident_api[B1] PASSED [ 16%]
+tests/api/test_contract_errors_api.py::test_get_requests_404_not_a_resident_api[ADMIN] PASSED [ 17%]
+tests/api/test_contract_errors_api.py::test_get_requests_404_not_a_resident_api[NOBODY] PASSED [ 17%]
+tests/api/test_contract_errors_api.py::test_get_requests_404_not_a_resident_api[R2] PASSED [ 17%]
+tests/api/test_contract_errors_api.py::test_get_request_404_bad_or_missing_id_api[abc] PASSED [ 18%]
+tests/api/test_contract_errors_api.py::test_get_request_404_bad_or_missing_id_api[0] PASSED [ 18%]
+tests/api/test_contract_errors_api.py::test_get_request_404_bad_or_missing_id_api[01] PASSED [ 18%]
+tests/api/test_contract_errors_api.py::test_get_request_404_bad_or_missing_id_api[-1] PASSED [ 19%]
+tests/api/test_contract_errors_api.py::test_get_request_404_bad_or_missing_id_api[1.5] PASSED [ 19%]
+tests/api/test_contract_errors_api.py::test_get_request_404_bad_or_missing_id_api[9223372036854775808] PASSED [ 19%]
+tests/api/test_contract_errors_api.py::test_get_request_404_bad_or_missing_id_api[missing] PASSED [ 20%]
+tests/api/test_contract_errors_api.py::test_get_request_404_bad_or_missing_id_api[9223372036854775807] PASSED [ 20%]
+tests/api/test_contract_errors_api.py::test_get_request_404_hidden_record_api[R2] PASSED [ 20%]
+tests/api/test_contract_errors_api.py::test_get_request_404_hidden_record_api[R3] PASSED [ 21%]
+tests/api/test_contract_errors_api.py::test_get_request_404_hidden_record_api[M1] PASSED [ 21%]
+tests/api/test_contract_errors_api.py::test_get_request_404_hidden_record_api[B1] PASSED [ 21%]
+tests/api/test_contract_errors_api.py::test_get_request_404_hidden_record_api[ADMIN] PASSED [ 22%]
+tests/api/test_contract_errors_api.py::test_get_request_404_hidden_record_api[NOBODY] PASSED [ 22%]
+tests/api/test_contract_errors_api.py::test_post_schedule_404_bad_community_id_api[abc] PASSED [ 22%]
+tests/api/test_contract_errors_api.py::test_post_schedule_404_bad_community_id_api[0] PASSED [ 23%]
+tests/api/test_contract_errors_api.py::test_post_schedule_404_bad_community_id_api[01] PASSED [ 23%]
+tests/api/test_contract_errors_api.py::test_post_schedule_404_bad_community_id_api[-1] PASSED [ 23%]
+tests/api/test_contract_errors_api.py::test_post_schedule_404_bad_community_id_api[1.5] PASSED [ 24%]
+tests/api/test_contract_errors_api.py::test_post_schedule_404_bad_community_id_api[9223372036854775808] PASSED [ 24%]
+tests/api/test_contract_errors_api.py::test_post_schedule_404_bad_community_id_api[missing] PASSED [ 25%]
+tests/api/test_contract_errors_api.py::test_post_schedule_404_not_a_resident_api[M1] PASSED [ 25%]
+tests/api/test_contract_errors_api.py::test_post_schedule_404_not_a_resident_api[B1] PASSED [ 25%]
+tests/api/test_contract_errors_api.py::test_post_schedule_404_not_a_resident_api[ADMIN] PASSED [ 26%]
+tests/api/test_contract_errors_api.py::test_post_schedule_404_not_a_resident_api[NOBODY] PASSED [ 26%]
+tests/api/test_contract_errors_api.py::test_post_schedule_404_not_a_resident_api[R2] PASSED [ 26%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_invalid_body_not_object_api[] PASSED [ 27%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_invalid_body_not_object_api[{not json] PASSED [ 27%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_invalid_body_not_object_api[[]] PASSED [ 27%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_invalid_body_not_object_api[null] PASSED [ 28%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_invalid_body_not_object_api["text"] PASSED [ 28%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_invalid_body_not_object_api[5] PASSED [ 28%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_invalid_body_fields_api[body0] PASSED [ 29%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_invalid_body_fields_api[body1] PASSED [ 29%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_invalid_body_fields_api[body2] PASSED [ 29%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_invalid_body_fields_api[body3] PASSED [ 30%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_invalid_body_fields_api[body4] PASSED [ 30%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_invalid_body_fields_api[body5] PASSED [ 30%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_invalid_body_fields_api[body6] PASSED [ 31%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_invalid_body_fields_api[body7] PASSED [ 31%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_invalid_body_fields_api[body8] PASSED [ 31%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_invalid_body_fields_api[body9] PASSED [ 32%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_unknown_method_api[ACH] PASSED [ 32%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_unknown_method_api[Debit] PASSED [ 32%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_unknown_method_api[manual] PASSED [ 33%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_unknown_method_api[card] PASSED [ 33%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_unknown_method_api[] PASSED [ 33%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_day_out_of_range_api[0] PASSED [ 34%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_day_out_of_range_api[-1] PASSED [ 34%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_day_out_of_range_api[29] PASSED [ 34%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_day_out_of_range_api[30] PASSED [ 35%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_day_out_of_range_api[31] PASSED [ 35%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_token_required_api[] PASSED [ 35%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_token_required_api[   ] PASSED [ 36%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_token_required_api[\t] PASSED [ 36%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_check_order_api[body0-Invalid request body] PASSED [ 36%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_check_order_api[body1-Unknown method] PASSED [ 37%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_check_order_api[body2-Day must be 1 to 28] PASSED [ 37%]
+tests/api/test_contract_errors_api.py::test_post_schedule_409_schedule_already_exists_api PASSED [ 38%]
+tests/api/test_contract_errors_api.py::test_post_schedule_422_before_409_api PASSED [ 38%]
+tests/api/test_contract_errors_api.py::test_get_mine_404_no_schedule_api PASSED [ 38%]
+tests/api/test_contract_errors_api.py::test_get_mine_404_not_a_resident_api[M1] PASSED [ 39%]
+tests/api/test_contract_errors_api.py::test_get_mine_404_not_a_resident_api[B1] PASSED [ 39%]
+tests/api/test_contract_errors_api.py::test_get_mine_404_not_a_resident_api[ADMIN] PASSED [ 39%]
+tests/api/test_contract_errors_api.py::test_get_mine_404_not_a_resident_api[NOBODY] PASSED [ 40%]
+tests/api/test_contract_errors_api.py::test_get_mine_404_not_a_resident_api[R2] PASSED [ 40%]
+tests/api/test_contract_errors_api.py::test_get_mine_404_bad_community_id_api[abc] PASSED [ 40%]
+tests/api/test_contract_errors_api.py::test_get_mine_404_bad_community_id_api[0] PASSED [ 41%]
+tests/api/test_contract_errors_api.py::test_get_mine_404_bad_community_id_api[01] PASSED [ 41%]
+tests/api/test_contract_errors_api.py::test_get_mine_404_bad_community_id_api[-1] PASSED [ 41%]
+tests/api/test_contract_errors_api.py::test_get_mine_404_bad_community_id_api[1.5] PASSED [ 42%]
+tests/api/test_contract_errors_api.py::test_get_mine_404_bad_community_id_api[9223372036854775808] PASSED [ 42%]
+tests/api/test_contract_errors_api.py::test_get_mine_404_bad_community_id_api[missing] PASSED [ 42%]
+tests/api/test_contract_errors_api.py::test_get_payments_404_not_a_viewer_api[B1] PASSED [ 43%]
+tests/api/test_contract_errors_api.py::test_get_payments_404_not_a_viewer_api[ADMIN] PASSED [ 43%]
+tests/api/test_contract_errors_api.py::test_get_payments_404_not_a_viewer_api[NOBODY] PASSED [ 43%]
+tests/api/test_contract_errors_api.py::test_get_payments_404_not_a_viewer_api[R2] PASSED [ 44%]
+tests/api/test_contract_errors_api.py::test_get_payments_404_not_a_viewer_api[M2] PASSED [ 44%]
+tests/api/test_contract_errors_api.py::test_get_payments_404_not_a_viewer_api[R4] PASSED [ 44%]
+tests/api/test_contract_errors_api.py::test_get_payments_404_bad_community_id_api[abc] PASSED [ 45%]
+tests/api/test_contract_errors_api.py::test_get_payments_404_bad_community_id_api[0] PASSED [ 45%]
+tests/api/test_contract_errors_api.py::test_get_payments_404_bad_community_id_api[01] PASSED [ 45%]
+tests/api/test_contract_errors_api.py::test_get_payments_404_bad_community_id_api[-1] PASSED [ 46%]
+tests/api/test_contract_errors_api.py::test_get_payments_404_bad_community_id_api[1.5] PASSED [ 46%]
+tests/api/test_contract_errors_api.py::test_get_payments_404_bad_community_id_api[9223372036854775808] PASSED [ 46%]
+tests/api/test_contract_errors_api.py::test_get_payments_404_bad_community_id_api[missing] PASSED [ 47%]
+tests/api/test_contract_errors_api.py::test_get_payments_422_invalid_month_api[] PASSED [ 47%]
+tests/api/test_contract_errors_api.py::test_get_payments_422_invalid_month_api[?month=] PASSED [ 47%]
+tests/api/test_contract_errors_api.py::test_get_payments_422_invalid_month_api[?month=2026-13] PASSED [ 48%]
+tests/api/test_contract_errors_api.py::test_get_payments_422_invalid_month_api[?month=2026-00] PASSED [ 48%]
+tests/api/test_contract_errors_api.py::test_get_payments_422_invalid_month_api[?month=2026-1] PASSED [ 48%]
+tests/api/test_contract_errors_api.py::test_get_payments_422_invalid_month_api[?month=202612] PASSED [ 49%]
+tests/api/test_contract_errors_api.py::test_get_payments_422_invalid_month_api[?month=2026-12-01] PASSED [ 49%]
+tests/api/test_contract_errors_api.py::test_get_payments_422_invalid_month_api[?month=26-12] PASSED [ 50%]
+tests/api/test_contract_errors_api.py::test_get_payments_422_invalid_month_api[?month=abcd-ef] PASSED [ 50%]
+tests/api/test_contract_errors_api.py::test_get_payments_422_invalid_month_api[?other=2026-12] PASSED [ 50%]
+tests/api/test_contract_errors_api.py::test_get_payments_404_before_invalid_month_api PASSED [ 51%]
+tests/api/test_contract_errors_api.py::test_payment_runs_404_demo_mode_off_api[POST] PASSED [ 51%]
+tests/api/test_contract_errors_api.py::test_payment_runs_404_demo_mode_off_api[GET] PASSED [ 51%]
+tests/api/test_contract_errors_api.py::test_payment_runs_404_not_a_manager_api[R1] FAILED [ 52%]
+tests/api/test_contract_errors_api.py::test_payment_runs_404_not_a_manager_api[B1] FAILED [ 52%]
+tests/api/test_contract_errors_api.py::test_payment_runs_404_not_a_manager_api[ADMIN] FAILED [ 52%]
+tests/api/test_contract_errors_api.py::test_payment_runs_404_not_a_manager_api[NOBODY] FAILED [ 53%]
+tests/api/test_contract_errors_api.py::test_payment_runs_422_invalid_body_not_object_api[] FAILED [ 53%]
+tests/api/test_contract_errors_api.py::test_payment_runs_422_invalid_body_not_object_api[{not json] FAILED [ 53%]
+tests/api/test_contract_errors_api.py::test_payment_runs_422_invalid_body_not_object_api[[]] FAILED [ 54%]
+tests/api/test_contract_errors_api.py::test_payment_runs_422_invalid_body_not_object_api[null] FAILED [ 54%]
+tests/api/test_contract_errors_api.py::test_payment_runs_422_invalid_body_not_object_api["text"] FAILED [ 54%]
+tests/api/test_contract_errors_api.py::test_payment_runs_422_invalid_body_not_object_api[5] FAILED [ 55%]
+tests/api/test_contract_errors_api.py::test_payment_runs_422_today_not_a_string_api[20261205] FAILED [ 55%]
+tests/api/test_contract_errors_api.py::test_payment_runs_422_today_not_a_string_api[5.5] FAILED [ 55%]
+tests/api/test_contract_errors_api.py::test_payment_runs_422_today_not_a_string_api[True] FAILED [ 56%]
+tests/api/test_contract_errors_api.py::test_payment_runs_422_today_not_a_string_api[today3] FAILED [ 56%]
+tests/api/test_contract_errors_api.py::test_payment_runs_422_today_not_a_string_api[today4] FAILED [ 56%]
+tests/api/test_contract_errors_api.py::test_payment_runs_422_invalid_date_api[2026-13-01] FAILED [ 57%]
+tests/api/test_contract_errors_api.py::test_payment_runs_422_invalid_date_api[2026-02-30] FAILED [ 57%]
+tests/api/test_contract_errors_api.py::test_payment_runs_422_invalid_date_api[2026-12-32] FAILED [ 57%]
+tests/api/test_contract_errors_api.py::test_payment_runs_422_invalid_date_api[20261205] FAILED [ 58%]
+tests/api/test_contract_errors_api.py::test_payment_runs_422_invalid_date_api[2026-12-5] FAILED [ 58%]
+tests/api/test_contract_errors_api.py::test_payment_runs_422_invalid_date_api[] FAILED [ 58%]
+tests/api/test_contract_errors_api.py::test_payment_runs_422_invalid_date_api[tomorrow] FAILED [ 59%]
+tests/api/test_contract_errors_api.py::test_payment_runs_422_invalid_date_api[2026-12-05T00:00:00] FAILED [ 59%]
+tests/api/test_contract_errors_api.py::test_payment_runs_409_run_already_in_progress_api FAILED [ 59%]
+tests/api/test_contract_errors_api.py::test_payment_runs_500_run_stopped_api FAILED [ 60%]
+tests/api/test_contract_errors_api.py::test_manual_payment_404_bad_ids_api[abc-community] FAILED [ 60%]
+tests/api/test_contract_errors_api.py::test_manual_payment_404_bad_ids_api[abc-unit] FAILED [ 60%]
+tests/api/test_contract_errors_api.py::test_manual_payment_404_bad_ids_api[0-community] FAILED [ 61%]
+tests/api/test_contract_errors_api.py::test_manual_payment_404_bad_ids_api[0-unit] FAILED [ 61%]
+tests/api/test_contract_errors_api.py::test_manual_payment_404_bad_ids_api[01-community] FAILED [ 61%]
+tests/api/test_contract_errors_api.py::test_manual_payment_404_bad_ids_api[01-unit] FAILED [ 62%]
+tests/api/test_contract_errors_api.py::test_manual_payment_404_bad_ids_api[-1-community] FAILED [ 62%]
+tests/api/test_contract_errors_api.py::test_manual_payment_404_bad_ids_api[-1-unit] FAILED [ 63%]
+tests/api/test_contract_errors_api.py::test_manual_payment_404_bad_ids_api[1.5-community] FAILED [ 63%]
+tests/api/test_contract_errors_api.py::test_manual_payment_404_bad_ids_api[1.5-unit] FAILED [ 63%]
+tests/api/test_contract_errors_api.py::test_manual_payment_404_bad_ids_api[9223372036854775808-community] FAILED [ 64%]
+tests/api/test_contract_errors_api.py::test_manual_payment_404_bad_ids_api[9223372036854775808-unit] FAILED [ 64%]
+tests/api/test_contract_errors_api.py::test_manual_payment_404_bad_ids_api[missing-community] FAILED [ 64%]
+tests/api/test_contract_errors_api.py::test_manual_payment_404_bad_ids_api[missing-unit] FAILED [ 65%]
+tests/api/test_contract_errors_api.py::test_manual_payment_404_not_a_manager_of_community_api[R1] FAILED [ 65%]
+tests/api/test_contract_errors_api.py::test_manual_payment_404_not_a_manager_of_community_api[B1] FAILED [ 65%]
+tests/api/test_contract_errors_api.py::test_manual_payment_404_not_a_manager_of_community_api[ADMIN] FAILED [ 66%]
+tests/api/test_contract_errors_api.py::test_manual_payment_404_not_a_manager_of_community_api[NOBODY] FAILED [ 66%]
+tests/api/test_contract_errors_api.py::test_manual_payment_404_not_a_manager_of_community_api[M2] FAILED [ 66%]
+tests/api/test_contract_errors_api.py::test_manual_payment_404_unit_not_in_community_api[MR-PH-3] FAILED [ 67%]
+tests/api/test_contract_errors_api.py::test_manual_payment_404_unit_not_in_community_api[PH-MR-12] FAILED [ 67%]
+tests/api/test_contract_errors_api.py::test_manual_payment_404_unit_not_in_community_api[MR-EC-5] FAILED [ 67%]
+tests/api/test_contract_errors_api.py::test_manual_payment_422_invalid_body_not_object_api[] FAILED [ 68%]
+tests/api/test_contract_errors_api.py::test_manual_payment_422_invalid_body_not_object_api[{not json] FAILED [ 68%]
+tests/api/test_contract_errors_api.py::test_manual_payment_422_invalid_body_not_object_api[[]] FAILED [ 68%]
+tests/api/test_contract_errors_api.py::test_manual_payment_422_invalid_body_not_object_api[null] FAILED [ 69%]
+tests/api/test_contract_errors_api.py::test_manual_payment_422_invalid_body_not_object_api["text"] FAILED [ 69%]
+tests/api/test_contract_errors_api.py::test_manual_payment_422_invalid_body_not_object_api[5] FAILED [ 69%]
+tests/api/test_contract_errors_api.py::test_manual_payment_422_invalid_body_fields_api[body0] FAILED [ 70%]
+tests/api/test_contract_errors_api.py::test_manual_payment_422_invalid_body_fields_api[body1] FAILED [ 70%]
+tests/api/test_contract_errors_api.py::test_manual_payment_422_invalid_body_fields_api[body2] FAILED [ 70%]
+tests/api/test_contract_errors_api.py::test_manual_payment_422_invalid_body_fields_api[body3] FAILED [ 71%]
+tests/api/test_contract_errors_api.py::test_manual_payment_422_invalid_body_fields_api[body4] FAILED [ 71%]
+tests/api/test_contract_errors_api.py::test_manual_payment_422_invalid_billing_month_api[2026-13] FAILED [ 71%]
+tests/api/test_contract_errors_api.py::test_manual_payment_422_invalid_billing_month_api[2026-00] FAILED [ 72%]
+tests/api/test_contract_errors_api.py::test_manual_payment_422_invalid_billing_month_api[2026-1] FAILED [ 72%]
+tests/api/test_contract_errors_api.py::test_manual_payment_422_invalid_billing_month_api[202612] FAILED [ 72%]
+tests/api/test_contract_errors_api.py::test_manual_payment_422_invalid_billing_month_api[26-12] FAILED [ 73%]
+tests/api/test_contract_errors_api.py::test_manual_payment_422_invalid_billing_month_api[2026-12-01] FAILED [ 73%]
+tests/api/test_contract_errors_api.py::test_manual_payment_422_invalid_billing_month_api[] FAILED [ 73%]
+tests/api/test_contract_errors_api.py::test_manual_payment_422_invalid_billing_month_api[abcd-ef] FAILED [ 74%]
+tests/api/test_contract_errors_api.py::test_manual_payment_409_already_recorded_api FAILED [ 74%]
+tests/api/test_contract_errors_api.py::test_manual_payment_409_scheduled_payment_pending_api FAILED [ 75%]
+tests/api/test_contract_errors_api.py::test_manual_payment_409_dues_not_set_api FAILED [ 75%]
+tests/api/test_contract_errors_api.py::test_manual_payment_422_before_409_api FAILED [ 75%]
+tests/api/test_contract_errors_api.py::test_unknown_path_404_api[/no-such-path] PASSED [ 76%]
+tests/api/test_contract_errors_api.py::test_unknown_path_404_api[/communities] PASSED [ 76%]
+tests/api/test_contract_errors_api.py::test_unknown_path_404_api[/requests] PASSED [ 76%]
+tests/api/test_contract_errors_api.py::test_unknown_path_404_api[/communities/1/requests/extra] PASSED [ 77%]
+tests/api/test_contract_errors_api.py::test_trailing_slash_404_no_redirect_api PASSED [ 77%]
+tests/api/test_contract_errors_api.py::test_unsupported_method_405_api[DELETE-request] PASSED [ 77%]
+tests/api/test_contract_errors_api.py::test_unsupported_method_405_api[PUT-request] PASSED [ 78%]
+tests/api/test_contract_errors_api.py::test_unsupported_method_405_api[PATCH-requests] PASSED [ 78%]
+tests/api/test_contract_errors_api.py::test_unsupported_method_405_api[DELETE-requests] PASSED [ 78%]
+tests/api/test_contract_errors_api.py::test_unsupported_method_405_api[PUT-schedules] PASSED [ 79%]
+tests/api/test_contract_errors_api.py::test_unsupported_method_405_api[DELETE-mine] PASSED [ 79%]
+tests/api/test_contract_errors_api.py::test_unsupported_method_405_api[POST-payments] PASSED [ 79%]
+tests/api/test_contract_errors_api.py::test_unsupported_method_405_api[GET-manual] FAILED [ 80%]
+tests/api/test_contract_errors_api.py::test_payment_runs_wrong_method_405_api FAILED [ 80%]
+tests/api/test_s1_api.py::test_ac1_resident_submits_request_shown_as_open_api PASSED [ 80%]
+tests/api/test_s1_api.py::test_ac1_new_request_listed_first_api PASSED   [ 81%]
+tests/api/test_s1_api.py::test_ac2_blank_description_rejected_and_list_unchanged_api[] PASSED [ 81%]
+tests/api/test_s1_api.py::test_ac2_blank_description_rejected_and_list_unchanged_api[   ] PASSED [ 81%]
+tests/api/test_s1_api.py::test_ac2_blank_description_rejected_and_list_unchanged_api[ \t\n ] PASSED [ 82%]
+tests/api/test_s1_api.py::test_ac3_other_community_resident_does_not_see_request_api PASSED [ 82%]
+tests/api/test_s1_api.py::test_ac4_other_community_direct_id_returns_not_found_api PASSED [ 82%]
+tests/api/test_s1_api.py::test_ac5_neighbor_in_same_community_does_not_see_request_api PASSED [ 83%]
+tests/api/test_s1_api.py::test_ac6_resident_sees_in_progress_status_api PASSED [ 83%]
+tests/api/test_s6_api.py::test_ac18_ach_schedule_shown_by_mine_api PASSED [ 83%]
+tests/api/test_s6_api.py::test_ac18_ach_schedule_not_charged_by_run_api FAILED [ 84%]
+tests/api/test_s6_api.py::test_ac19_due_day_charges_exactly_once_api FAILED [ 84%]
+tests/api/test_s6_api.py::test_ac19_not_charged_before_due_day_api FAILED [ 84%]
+tests/api/test_s6_api.py::test_ac19_run_without_today_uses_clock_date_api FAILED [ 85%]
+tests/api/test_s6_api.py::test_ac20_restart_after_charge_keeps_one_payment_api FAILED [ 85%]
+tests/api/test_s6_api.py::test_ac21_manual_payment_prevents_scheduled_charge_api FAILED [ 85%]
+tests/api/test_s6_api.py::test_ac22_declined_charge_retried_after_delay_api FAILED [ 86%]
+tests/api/test_s6_api.py::test_ac22_retry_after_delay_can_succeed_api FAILED [ 86%]
+tests/api/test_spec_layer_api.py::test_openapi_publishes_request_body_schemas_api[/communities/{community_id}/requests-fields0-required0] FAILED [ 86%]
+tests/api/test_spec_layer_api.py::test_openapi_publishes_request_body_schemas_api[/communities/{community_id}/payment-schedules-fields1-required1] FAILED [ 87%]
+tests/api/test_spec_layer_api.py::test_openapi_publishes_request_body_schemas_api[/communities/{community_id}/units/{unit_id}/manual-payments-fields2-required2] FAILED [ 87%]
+tests/api/test_spec_layer_api.py::test_openapi_publishes_request_body_schemas_api[/payment-runs-fields3-required3] FAILED [ 88%]
+tests/api/test_spec_layer_api.py::test_openapi_publishes_named_models_api FAILED [ 88%]
+tests/api/test_spec_layer_api.py::test_openapi_publishes_response_models_api[/communities/{community_id}/requests-post-201-fields0] FAILED [ 88%]
+tests/api/test_spec_layer_api.py::test_openapi_publishes_response_models_api[/requests/{request_id}-get-200-fields1] FAILED [ 89%]
+tests/api/test_spec_layer_api.py::test_openapi_publishes_response_models_api[/communities/{community_id}/payment-schedules-post-201-fields2] FAILED [ 89%]
+tests/api/test_spec_layer_api.py::test_openapi_publishes_response_models_api[/communities/{community_id}/payment-schedules/mine-get-200-fields3] FAILED [ 89%]
+tests/api/test_spec_layer_api.py::test_openapi_publishes_response_models_api[/communities/{community_id}/units/{unit_id}/manual-payments-post-201-fields4] FAILED [ 90%]
+tests/api/test_spec_layer_api.py::test_openapi_publishes_response_models_api[/payment-runs-post-200-fields5] FAILED [ 90%]
+tests/api/test_spec_layer_api.py::test_openapi_publishes_list_response_models_api FAILED [ 90%]
+tests/api/test_spec_layer_api.py::test_openapi_schedule_out_has_no_token_api FAILED [ 91%]
+tests/api/test_spec_layer_api.py::test_text_plain_json_body_accepted_for_request_api PASSED [ 91%]
+tests/api/test_spec_layer_api.py::test_text_plain_json_body_accepted_for_schedule_api PASSED [ 91%]
+tests/api/test_spec_layer_api.py::test_text_plain_json_body_accepted_for_manual_payment_api FAILED [ 92%]
+tests/api/test_spec_layer_api.py::test_malformed_json_from_unknown_user_is_401_api FAILED [ 92%]
+tests/api/test_spec_layer_api.py::test_malformed_json_from_non_member_is_404_api FAILED [ 92%]
+tests/api/test_spec_layer_api.py::test_malformed_json_from_wrong_role_is_404_api FAILED [ 93%]
+tests/api/test_spec_layer_api.py::test_inv1_resident_sees_only_own_requests_api PASSED [ 93%]
+tests/api/test_spec_layer_api.py::test_inv2_hidden_record_same_as_missing_api PASSED [ 93%]
+tests/api/test_spec_layer_api.py::test_inv3_only_residents_create_or_read_requests_and_schedules_api[M1] PASSED [ 94%]
+tests/api/test_spec_layer_api.py::test_inv3_only_residents_create_or_read_requests_and_schedules_api[B1] PASSED [ 94%]
+tests/api/test_spec_layer_api.py::test_inv3_only_residents_create_or_read_requests_and_schedules_api[ADMIN] PASSED [ 94%]
+tests/api/test_spec_layer_api.py::test_inv3_only_residents_create_or_read_requests_and_schedules_api[NOBODY] PASSED [ 95%]
+tests/api/test_spec_layer_api.py::test_inv4_category_and_trimmed_description_rules_api PASSED [ 95%]
+tests/api/test_spec_layer_api.py::test_inv5_new_request_open_and_rejected_post_adds_nothing_api PASSED [ 95%]
+tests/api/test_spec_layer_api.py::test_inv6_one_schedule_per_unit_api PASSED [ 96%]
+tests/api/test_spec_layer_api.py::test_inv7_schedule_value_rules_api PASSED [ 96%]
+tests/api/test_spec_layer_api.py::test_inv8_token_never_returned_api FAILED [ 96%]
+tests/api/test_spec_layer_api.py::test_inv9_one_paid_payment_per_unit_month_api FAILED [ 97%]
+tests/api/test_spec_layer_api.py::test_inv10_each_attempt_uses_its_own_idempotency_key_api FAILED [ 97%]
+tests/api/test_spec_layer_api.py::test_inv11_run_creates_nothing_for_paid_month_api FAILED [ 97%]
+tests/api/test_spec_layer_api.py::test_inv12_manual_payment_refused_while_pending_or_paid_api FAILED [ 98%]
+tests/api/test_spec_layer_api.py::test_inv13_completed_payment_never_overwritten_api FAILED [ 98%]
+tests/api/test_spec_layer_api.py::test_inv14_amount_positive_and_billing_month_format_api FAILED [ 98%]
+tests/api/test_spec_layer_api.py::test_inv15_one_api_run_at_a_time_and_lock_released_api FAILED [ 99%]
+tests/api/test_spec_layer_api.py::test_inv16_payments_listed_only_to_unit_resident_or_manager_api FAILED [ 99%]
+tests/api/test_spec_layer_api.py::test_inv17_manual_payment_only_by_manager_for_own_unit_api FAILED [100%]
+
+=================================== FAILURES ===================================
+______________ test_401_unknown_user_on_every_route_api[missing] _______________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x108e5b770>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+kind = 'missing'
+
+    @pytest.mark.parametrize("kind", CALLER_FAILURES)
+    def test_401_unknown_user_on_every_route_api(api_world, kind):
+        w = api_world
+        headers = _caller_headers(w, kind)
+        for method, path, body in _routes(w):
+            resp = w.client.request(method, path, headers=headers, json=body)
+>           assert_error(resp, 401, "Unknown user")
+
+tests/api/test_contract_errors_api.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 401, detail = 'Unknown user'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 401
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+____________ test_401_unknown_user_on_every_route_api[non_numeric] _____________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x10910db20>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+kind = 'non_numeric'
+
+    @pytest.mark.parametrize("kind", CALLER_FAILURES)
+    def test_401_unknown_user_on_every_route_api(api_world, kind):
+        w = api_world
+        headers = _caller_headers(w, kind)
+        for method, path, body in _routes(w):
+            resp = w.client.request(method, path, headers=headers, json=body)
+>           assert_error(resp, 401, "Unknown user")
+
+tests/api/test_contract_errors_api.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 401, detail = 'Unknown user'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 401
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+________________ test_401_unknown_user_on_every_route_api[zero] ________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x10904f6e0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+kind = 'zero'
+
+    @pytest.mark.parametrize("kind", CALLER_FAILURES)
+    def test_401_unknown_user_on_every_route_api(api_world, kind):
+        w = api_world
+        headers = _caller_headers(w, kind)
+        for method, path, body in _routes(w):
+            resp = w.client.request(method, path, headers=headers, json=body)
+>           assert_error(resp, 401, "Unknown user")
+
+tests/api/test_contract_errors_api.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 401, detail = 'Unknown user'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 401
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+____________ test_401_unknown_user_on_every_route_api[leading_zero] ____________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1090680e0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+kind = 'leading_zero'
+
+    @pytest.mark.parametrize("kind", CALLER_FAILURES)
+    def test_401_unknown_user_on_every_route_api(api_world, kind):
+        w = api_world
+        headers = _caller_headers(w, kind)
+        for method, path, body in _routes(w):
+            resp = w.client.request(method, path, headers=headers, json=body)
+>           assert_error(resp, 401, "Unknown user")
+
+tests/api/test_contract_errors_api.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 401, detail = 'Unknown user'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 401
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+______________ test_401_unknown_user_on_every_route_api[unknown] _______________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x108fbd670>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+kind = 'unknown'
+
+    @pytest.mark.parametrize("kind", CALLER_FAILURES)
+    def test_401_unknown_user_on_every_route_api(api_world, kind):
+        w = api_world
+        headers = _caller_headers(w, kind)
+        for method, path, body in _routes(w):
+            resp = w.client.request(method, path, headers=headers, json=body)
+>           assert_error(resp, 401, "Unknown user")
+
+tests/api/test_contract_errors_api.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 401, detail = 'Unknown user'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 401
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+_______________________ test_401_before_bad_path_id_api ________________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1091bee70>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_401_before_bad_path_id_api(api_world):
+        w = api_world
+        resp = w.client.get("/communities/abc/requests", headers=unknown_user_headers(w))
+        assert_error(resp, 401, "Unknown user")
+        resp = w.client.post("/communities/abc/units/0/manual-payments",
+                             headers=unknown_user_headers(w), json={"billing_month": MONTH})
+>       assert_error(resp, 401, "Unknown user")
+
+tests/api/test_contract_errors_api.py:89: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 401, detail = 'Unknown user'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 401
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+_________________ test_payment_runs_404_not_a_manager_api[R1] __________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x10912ae10>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+user = 'R1'
+
+    @pytest.mark.parametrize("user", ["R1", "B1", "ADMIN", "NOBODY"])
+    def test_payment_runs_404_not_a_manager_api(api_world, user):
+        w = api_world
+        schedule(w)
+        assert_error(run(w, RUN_DAY, user), 404, "Not found")
+        assert history(w) == []
+        assert w.fake.calls == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the route exists and the same
+        # request from a manager runs. R1's day-5 debit schedule, created 2026-11-20, is due on
+        # 2026-12-05 (S-6 D18, D25) and is charged once (D36 step 5, D16; backend-design section 4).
+>       assert run_ok(w, RUN_DAY, "M1") == {"charged": 1, "failed": 0, "skipped": 0}
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/api/test_contract_errors_api.py:387: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+w = World(client=<starlette.testclient.TestClient object at 0x10912ae10>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = '2026-12-05', user = 'M1', client = None
+
+    def run_ok(w, today=RUN_DAY, user="M1", client=None):
+        resp = run(w, today, user, client)
+>       assert resp.status_code == 200, resp.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:211: AssertionError
+_________________ test_payment_runs_404_not_a_manager_api[B1] __________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1090129f0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+user = 'B1'
+
+    @pytest.mark.parametrize("user", ["R1", "B1", "ADMIN", "NOBODY"])
+    def test_payment_runs_404_not_a_manager_api(api_world, user):
+        w = api_world
+        schedule(w)
+        assert_error(run(w, RUN_DAY, user), 404, "Not found")
+        assert history(w) == []
+        assert w.fake.calls == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the route exists and the same
+        # request from a manager runs. R1's day-5 debit schedule, created 2026-11-20, is due on
+        # 2026-12-05 (S-6 D18, D25) and is charged once (D36 step 5, D16; backend-design section 4).
+>       assert run_ok(w, RUN_DAY, "M1") == {"charged": 1, "failed": 0, "skipped": 0}
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/api/test_contract_errors_api.py:387: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+w = World(client=<starlette.testclient.TestClient object at 0x1090129f0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = '2026-12-05', user = 'M1', client = None
+
+    def run_ok(w, today=RUN_DAY, user="M1", client=None):
+        resp = run(w, today, user, client)
+>       assert resp.status_code == 200, resp.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:211: AssertionError
+________________ test_payment_runs_404_not_a_manager_api[ADMIN] ________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1091f1640>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+user = 'ADMIN'
+
+    @pytest.mark.parametrize("user", ["R1", "B1", "ADMIN", "NOBODY"])
+    def test_payment_runs_404_not_a_manager_api(api_world, user):
+        w = api_world
+        schedule(w)
+        assert_error(run(w, RUN_DAY, user), 404, "Not found")
+        assert history(w) == []
+        assert w.fake.calls == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the route exists and the same
+        # request from a manager runs. R1's day-5 debit schedule, created 2026-11-20, is due on
+        # 2026-12-05 (S-6 D18, D25) and is charged once (D36 step 5, D16; backend-design section 4).
+>       assert run_ok(w, RUN_DAY, "M1") == {"charged": 1, "failed": 0, "skipped": 0}
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/api/test_contract_errors_api.py:387: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+w = World(client=<starlette.testclient.TestClient object at 0x1091f1640>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = '2026-12-05', user = 'M1', client = None
+
+    def run_ok(w, today=RUN_DAY, user="M1", client=None):
+        resp = run(w, today, user, client)
+>       assert resp.status_code == 200, resp.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:211: AssertionError
+_______________ test_payment_runs_404_not_a_manager_api[NOBODY] ________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x108fc07d0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+user = 'NOBODY'
+
+    @pytest.mark.parametrize("user", ["R1", "B1", "ADMIN", "NOBODY"])
+    def test_payment_runs_404_not_a_manager_api(api_world, user):
+        w = api_world
+        schedule(w)
+        assert_error(run(w, RUN_DAY, user), 404, "Not found")
+        assert history(w) == []
+        assert w.fake.calls == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the route exists and the same
+        # request from a manager runs. R1's day-5 debit schedule, created 2026-11-20, is due on
+        # 2026-12-05 (S-6 D18, D25) and is charged once (D36 step 5, D16; backend-design section 4).
+>       assert run_ok(w, RUN_DAY, "M1") == {"charged": 1, "failed": 0, "skipped": 0}
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/api/test_contract_errors_api.py:387: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+w = World(client=<starlette.testclient.TestClient object at 0x108fc07d0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = '2026-12-05', user = 'M1', client = None
+
+    def run_ok(w, today=RUN_DAY, user="M1", client=None):
+        resp = run(w, today, user, client)
+>       assert resp.status_code == 200, resp.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:211: AssertionError
+_____________ test_payment_runs_422_invalid_body_not_object_api[] ______________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1091a1520>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+content = ''
+
+    @pytest.mark.parametrize("content", NON_OBJECT_BODIES)
+    def test_payment_runs_422_invalid_body_not_object_api(api_world, content):
+        w = api_world
+>       assert_error(raw_post(w, "/payment-runs", w.h("M1"), content), 422, "Invalid request body")
+
+tests/api/test_contract_errors_api.py:396: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+_________ test_payment_runs_422_invalid_body_not_object_api[{not json] _________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x10912a600>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+content = '{not json'
+
+    @pytest.mark.parametrize("content", NON_OBJECT_BODIES)
+    def test_payment_runs_422_invalid_body_not_object_api(api_world, content):
+        w = api_world
+>       assert_error(raw_post(w, "/payment-runs", w.h("M1"), content), 422, "Invalid request body")
+
+tests/api/test_contract_errors_api.py:396: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+____________ test_payment_runs_422_invalid_body_not_object_api[[]] _____________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x10929bdd0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+content = '[]'
+
+    @pytest.mark.parametrize("content", NON_OBJECT_BODIES)
+    def test_payment_runs_422_invalid_body_not_object_api(api_world, content):
+        w = api_world
+>       assert_error(raw_post(w, "/payment-runs", w.h("M1"), content), 422, "Invalid request body")
+
+tests/api/test_contract_errors_api.py:396: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+___________ test_payment_runs_422_invalid_body_not_object_api[null] ____________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1092b7bf0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+content = 'null'
+
+    @pytest.mark.parametrize("content", NON_OBJECT_BODIES)
+    def test_payment_runs_422_invalid_body_not_object_api(api_world, content):
+        w = api_world
+>       assert_error(raw_post(w, "/payment-runs", w.h("M1"), content), 422, "Invalid request body")
+
+tests/api/test_contract_errors_api.py:396: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+__________ test_payment_runs_422_invalid_body_not_object_api["text"] ___________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x108fb9a00>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+content = '"text"'
+
+    @pytest.mark.parametrize("content", NON_OBJECT_BODIES)
+    def test_payment_runs_422_invalid_body_not_object_api(api_world, content):
+        w = api_world
+>       assert_error(raw_post(w, "/payment-runs", w.h("M1"), content), 422, "Invalid request body")
+
+tests/api/test_contract_errors_api.py:396: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+_____________ test_payment_runs_422_invalid_body_not_object_api[5] _____________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x10913e1b0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+content = '5'
+
+    @pytest.mark.parametrize("content", NON_OBJECT_BODIES)
+    def test_payment_runs_422_invalid_body_not_object_api(api_world, content):
+        w = api_world
+>       assert_error(raw_post(w, "/payment-runs", w.h("M1"), content), 422, "Invalid request body")
+
+tests/api/test_contract_errors_api.py:396: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+____________ test_payment_runs_422_today_not_a_string_api[20261205] ____________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109023050>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = 20261205
+
+    @pytest.mark.parametrize("today", [20261205, 5.5, True, ["2026-12-05"], {"d": "2026-12-05"}])
+    def test_payment_runs_422_today_not_a_string_api(api_world, today):
+        w = api_world
+        resp = w.client.post("/payment-runs", headers=w.h("M1"), json={"today": today})
+>       assert_error(resp, 422, "Invalid request body")
+
+tests/api/test_contract_errors_api.py:405: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+______________ test_payment_runs_422_today_not_a_string_api[5.5] _______________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109039d90>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = 5.5
+
+    @pytest.mark.parametrize("today", [20261205, 5.5, True, ["2026-12-05"], {"d": "2026-12-05"}])
+    def test_payment_runs_422_today_not_a_string_api(api_world, today):
+        w = api_world
+        resp = w.client.post("/payment-runs", headers=w.h("M1"), json={"today": today})
+>       assert_error(resp, 422, "Invalid request body")
+
+tests/api/test_contract_errors_api.py:405: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+______________ test_payment_runs_422_today_not_a_string_api[True] ______________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x10933b0e0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = True
+
+    @pytest.mark.parametrize("today", [20261205, 5.5, True, ["2026-12-05"], {"d": "2026-12-05"}])
+    def test_payment_runs_422_today_not_a_string_api(api_world, today):
+        w = api_world
+        resp = w.client.post("/payment-runs", headers=w.h("M1"), json={"today": today})
+>       assert_error(resp, 422, "Invalid request body")
+
+tests/api/test_contract_errors_api.py:405: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+_____________ test_payment_runs_422_today_not_a_string_api[today3] _____________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1092b7890>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = ['2026-12-05']
+
+    @pytest.mark.parametrize("today", [20261205, 5.5, True, ["2026-12-05"], {"d": "2026-12-05"}])
+    def test_payment_runs_422_today_not_a_string_api(api_world, today):
+        w = api_world
+        resp = w.client.post("/payment-runs", headers=w.h("M1"), json={"today": today})
+>       assert_error(resp, 422, "Invalid request body")
+
+tests/api/test_contract_errors_api.py:405: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+_____________ test_payment_runs_422_today_not_a_string_api[today4] _____________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109013470>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = {'d': '2026-12-05'}
+
+    @pytest.mark.parametrize("today", [20261205, 5.5, True, ["2026-12-05"], {"d": "2026-12-05"}])
+    def test_payment_runs_422_today_not_a_string_api(api_world, today):
+        w = api_world
+        resp = w.client.post("/payment-runs", headers=w.h("M1"), json={"today": today})
+>       assert_error(resp, 422, "Invalid request body")
+
+tests/api/test_contract_errors_api.py:405: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+______________ test_payment_runs_422_invalid_date_api[2026-13-01] ______________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109396360>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = '2026-13-01'
+
+    @pytest.mark.parametrize("today", ["2026-13-01", "2026-02-30", "2026-12-32", "20261205",
+                                       "2026-12-5", "", "tomorrow", "2026-12-05T00:00:00"])
+    def test_payment_runs_422_invalid_date_api(api_world, today):
+        w = api_world
+        schedule(w)
+>       assert_error(run(w, today, "M1"), 422, "Invalid date")
+
+tests/api/test_contract_errors_api.py:415: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid date'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+______________ test_payment_runs_422_invalid_date_api[2026-02-30] ______________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1092a8cb0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = '2026-02-30'
+
+    @pytest.mark.parametrize("today", ["2026-13-01", "2026-02-30", "2026-12-32", "20261205",
+                                       "2026-12-5", "", "tomorrow", "2026-12-05T00:00:00"])
+    def test_payment_runs_422_invalid_date_api(api_world, today):
+        w = api_world
+        schedule(w)
+>       assert_error(run(w, today, "M1"), 422, "Invalid date")
+
+tests/api/test_contract_errors_api.py:415: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid date'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+______________ test_payment_runs_422_invalid_date_api[2026-12-32] ______________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x10932dfa0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = '2026-12-32'
+
+    @pytest.mark.parametrize("today", ["2026-13-01", "2026-02-30", "2026-12-32", "20261205",
+                                       "2026-12-5", "", "tomorrow", "2026-12-05T00:00:00"])
+    def test_payment_runs_422_invalid_date_api(api_world, today):
+        w = api_world
+        schedule(w)
+>       assert_error(run(w, today, "M1"), 422, "Invalid date")
+
+tests/api/test_contract_errors_api.py:415: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid date'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+_______________ test_payment_runs_422_invalid_date_api[20261205] _______________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x108fc9040>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = '20261205'
+
+    @pytest.mark.parametrize("today", ["2026-13-01", "2026-02-30", "2026-12-32", "20261205",
+                                       "2026-12-5", "", "tomorrow", "2026-12-05T00:00:00"])
+    def test_payment_runs_422_invalid_date_api(api_world, today):
+        w = api_world
+        schedule(w)
+>       assert_error(run(w, today, "M1"), 422, "Invalid date")
+
+tests/api/test_contract_errors_api.py:415: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid date'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+______________ test_payment_runs_422_invalid_date_api[2026-12-5] _______________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1092df7a0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = '2026-12-5'
+
+    @pytest.mark.parametrize("today", ["2026-13-01", "2026-02-30", "2026-12-32", "20261205",
+                                       "2026-12-5", "", "tomorrow", "2026-12-05T00:00:00"])
+    def test_payment_runs_422_invalid_date_api(api_world, today):
+        w = api_world
+        schedule(w)
+>       assert_error(run(w, today, "M1"), 422, "Invalid date")
+
+tests/api/test_contract_errors_api.py:415: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid date'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+___________________ test_payment_runs_422_invalid_date_api[] ___________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x10932f6b0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = ''
+
+    @pytest.mark.parametrize("today", ["2026-13-01", "2026-02-30", "2026-12-32", "20261205",
+                                       "2026-12-5", "", "tomorrow", "2026-12-05T00:00:00"])
+    def test_payment_runs_422_invalid_date_api(api_world, today):
+        w = api_world
+        schedule(w)
+>       assert_error(run(w, today, "M1"), 422, "Invalid date")
+
+tests/api/test_contract_errors_api.py:415: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid date'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+_______________ test_payment_runs_422_invalid_date_api[tomorrow] _______________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109330a10>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = 'tomorrow'
+
+    @pytest.mark.parametrize("today", ["2026-13-01", "2026-02-30", "2026-12-32", "20261205",
+                                       "2026-12-5", "", "tomorrow", "2026-12-05T00:00:00"])
+    def test_payment_runs_422_invalid_date_api(api_world, today):
+        w = api_world
+        schedule(w)
+>       assert_error(run(w, today, "M1"), 422, "Invalid date")
+
+tests/api/test_contract_errors_api.py:415: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid date'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+_________ test_payment_runs_422_invalid_date_api[2026-12-05T00:00:00] __________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x10923df40>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = '2026-12-05T00:00:00'
+
+    @pytest.mark.parametrize("today", ["2026-13-01", "2026-02-30", "2026-12-32", "20261205",
+                                       "2026-12-5", "", "tomorrow", "2026-12-05T00:00:00"])
+    def test_payment_runs_422_invalid_date_api(api_world, today):
+        w = api_world
+        schedule(w)
+>       assert_error(run(w, today, "M1"), 422, "Invalid date")
+
+tests/api/test_contract_errors_api.py:415: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid date'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+______________ test_payment_runs_409_run_already_in_progress_api _______________
+the first run ended before it reached the processor: status 404, body '{"detail":"Not found"}'
+____________________ test_payment_runs_500_run_stopped_api _____________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1092abbf0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_payment_runs_500_run_stopped_api(api_world):
+        w = api_world
+        install_processor(w, CrashAfterCharge(declined_tokens=frozenset({DECLINED_TOKEN})))
+        schedule(w)
+        resp = lenient_client().post("/payment-runs", headers=w.h("M1"), json={"today": RUN_DAY})
+>       assert_error(resp, 500, "Internal server error")
+
+tests/api/test_contract_errors_api.py:447: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 500
+detail = 'Internal server error'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 500
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+______________ test_manual_payment_404_bad_ids_api[abc-community] ______________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109338140>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+which = 'community', bad = 'abc'
+
+    @pytest.mark.parametrize("which", ["community", "unit"])
+    @pytest.mark.parametrize("bad", BAD_PATH_IDS + ["missing"])
+    def test_manual_payment_404_bad_ids_api(api_world, which, bad):
+        w = api_world
+        bad_id = missing_id(w) if bad == "missing" else bad
+        cid = bad_id if which == "community" else w.communities["MR"]
+        uid = bad_id if which == "unit" else w.units["MR-12"]
+        resp = w.post(f"/communities/{cid}/units/{uid}/manual-payments", "M1",
+                      json={"billing_month": MONTH})
+        assert_error(resp, 404, "Not found")
+        assert history(w, user="M1") == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the same caller and body with
+        # valid ids get 201 PaymentOut (S-6 D37 success, D27; backend-design section 4).
+        ok = manual(w, "MR-12", MONTH, user="M1")
+>       assert ok.status_code == 201, ok.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_contract_errors_api.py:471: AssertionError
+________________ test_manual_payment_404_bad_ids_api[abc-unit] _________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1091bdee0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+which = 'unit', bad = 'abc'
+
+    @pytest.mark.parametrize("which", ["community", "unit"])
+    @pytest.mark.parametrize("bad", BAD_PATH_IDS + ["missing"])
+    def test_manual_payment_404_bad_ids_api(api_world, which, bad):
+        w = api_world
+        bad_id = missing_id(w) if bad == "missing" else bad
+        cid = bad_id if which == "community" else w.communities["MR"]
+        uid = bad_id if which == "unit" else w.units["MR-12"]
+        resp = w.post(f"/communities/{cid}/units/{uid}/manual-payments", "M1",
+                      json={"billing_month": MONTH})
+        assert_error(resp, 404, "Not found")
+        assert history(w, user="M1") == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the same caller and body with
+        # valid ids get 201 PaymentOut (S-6 D37 success, D27; backend-design section 4).
+        ok = manual(w, "MR-12", MONTH, user="M1")
+>       assert ok.status_code == 201, ok.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_contract_errors_api.py:471: AssertionError
+_______________ test_manual_payment_404_bad_ids_api[0-community] _______________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1092f9400>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+which = 'community', bad = '0'
+
+    @pytest.mark.parametrize("which", ["community", "unit"])
+    @pytest.mark.parametrize("bad", BAD_PATH_IDS + ["missing"])
+    def test_manual_payment_404_bad_ids_api(api_world, which, bad):
+        w = api_world
+        bad_id = missing_id(w) if bad == "missing" else bad
+        cid = bad_id if which == "community" else w.communities["MR"]
+        uid = bad_id if which == "unit" else w.units["MR-12"]
+        resp = w.post(f"/communities/{cid}/units/{uid}/manual-payments", "M1",
+                      json={"billing_month": MONTH})
+        assert_error(resp, 404, "Not found")
+        assert history(w, user="M1") == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the same caller and body with
+        # valid ids get 201 PaymentOut (S-6 D37 success, D27; backend-design section 4).
+        ok = manual(w, "MR-12", MONTH, user="M1")
+>       assert ok.status_code == 201, ok.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_contract_errors_api.py:471: AssertionError
+_________________ test_manual_payment_404_bad_ids_api[0-unit] __________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1092b6cf0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+which = 'unit', bad = '0'
+
+    @pytest.mark.parametrize("which", ["community", "unit"])
+    @pytest.mark.parametrize("bad", BAD_PATH_IDS + ["missing"])
+    def test_manual_payment_404_bad_ids_api(api_world, which, bad):
+        w = api_world
+        bad_id = missing_id(w) if bad == "missing" else bad
+        cid = bad_id if which == "community" else w.communities["MR"]
+        uid = bad_id if which == "unit" else w.units["MR-12"]
+        resp = w.post(f"/communities/{cid}/units/{uid}/manual-payments", "M1",
+                      json={"billing_month": MONTH})
+        assert_error(resp, 404, "Not found")
+        assert history(w, user="M1") == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the same caller and body with
+        # valid ids get 201 PaymentOut (S-6 D37 success, D27; backend-design section 4).
+        ok = manual(w, "MR-12", MONTH, user="M1")
+>       assert ok.status_code == 201, ok.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_contract_errors_api.py:471: AssertionError
+______________ test_manual_payment_404_bad_ids_api[01-community] _______________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x108f89250>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+which = 'community', bad = '01'
+
+    @pytest.mark.parametrize("which", ["community", "unit"])
+    @pytest.mark.parametrize("bad", BAD_PATH_IDS + ["missing"])
+    def test_manual_payment_404_bad_ids_api(api_world, which, bad):
+        w = api_world
+        bad_id = missing_id(w) if bad == "missing" else bad
+        cid = bad_id if which == "community" else w.communities["MR"]
+        uid = bad_id if which == "unit" else w.units["MR-12"]
+        resp = w.post(f"/communities/{cid}/units/{uid}/manual-payments", "M1",
+                      json={"billing_month": MONTH})
+        assert_error(resp, 404, "Not found")
+        assert history(w, user="M1") == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the same caller and body with
+        # valid ids get 201 PaymentOut (S-6 D37 success, D27; backend-design section 4).
+        ok = manual(w, "MR-12", MONTH, user="M1")
+>       assert ok.status_code == 201, ok.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_contract_errors_api.py:471: AssertionError
+_________________ test_manual_payment_404_bad_ids_api[01-unit] _________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1093330b0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+which = 'unit', bad = '01'
+
+    @pytest.mark.parametrize("which", ["community", "unit"])
+    @pytest.mark.parametrize("bad", BAD_PATH_IDS + ["missing"])
+    def test_manual_payment_404_bad_ids_api(api_world, which, bad):
+        w = api_world
+        bad_id = missing_id(w) if bad == "missing" else bad
+        cid = bad_id if which == "community" else w.communities["MR"]
+        uid = bad_id if which == "unit" else w.units["MR-12"]
+        resp = w.post(f"/communities/{cid}/units/{uid}/manual-payments", "M1",
+                      json={"billing_month": MONTH})
+        assert_error(resp, 404, "Not found")
+        assert history(w, user="M1") == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the same caller and body with
+        # valid ids get 201 PaymentOut (S-6 D37 success, D27; backend-design section 4).
+        ok = manual(w, "MR-12", MONTH, user="M1")
+>       assert ok.status_code == 201, ok.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_contract_errors_api.py:471: AssertionError
+______________ test_manual_payment_404_bad_ids_api[-1-community] _______________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109263950>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+which = 'community', bad = '-1'
+
+    @pytest.mark.parametrize("which", ["community", "unit"])
+    @pytest.mark.parametrize("bad", BAD_PATH_IDS + ["missing"])
+    def test_manual_payment_404_bad_ids_api(api_world, which, bad):
+        w = api_world
+        bad_id = missing_id(w) if bad == "missing" else bad
+        cid = bad_id if which == "community" else w.communities["MR"]
+        uid = bad_id if which == "unit" else w.units["MR-12"]
+        resp = w.post(f"/communities/{cid}/units/{uid}/manual-payments", "M1",
+                      json={"billing_month": MONTH})
+        assert_error(resp, 404, "Not found")
+        assert history(w, user="M1") == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the same caller and body with
+        # valid ids get 201 PaymentOut (S-6 D37 success, D27; backend-design section 4).
+        ok = manual(w, "MR-12", MONTH, user="M1")
+>       assert ok.status_code == 201, ok.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_contract_errors_api.py:471: AssertionError
+_________________ test_manual_payment_404_bad_ids_api[-1-unit] _________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1092aff80>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+which = 'unit', bad = '-1'
+
+    @pytest.mark.parametrize("which", ["community", "unit"])
+    @pytest.mark.parametrize("bad", BAD_PATH_IDS + ["missing"])
+    def test_manual_payment_404_bad_ids_api(api_world, which, bad):
+        w = api_world
+        bad_id = missing_id(w) if bad == "missing" else bad
+        cid = bad_id if which == "community" else w.communities["MR"]
+        uid = bad_id if which == "unit" else w.units["MR-12"]
+        resp = w.post(f"/communities/{cid}/units/{uid}/manual-payments", "M1",
+                      json={"billing_month": MONTH})
+        assert_error(resp, 404, "Not found")
+        assert history(w, user="M1") == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the same caller and body with
+        # valid ids get 201 PaymentOut (S-6 D37 success, D27; backend-design section 4).
+        ok = manual(w, "MR-12", MONTH, user="M1")
+>       assert ok.status_code == 201, ok.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_contract_errors_api.py:471: AssertionError
+______________ test_manual_payment_404_bad_ids_api[1.5-community] ______________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1092e2d20>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+which = 'community', bad = '1.5'
+
+    @pytest.mark.parametrize("which", ["community", "unit"])
+    @pytest.mark.parametrize("bad", BAD_PATH_IDS + ["missing"])
+    def test_manual_payment_404_bad_ids_api(api_world, which, bad):
+        w = api_world
+        bad_id = missing_id(w) if bad == "missing" else bad
+        cid = bad_id if which == "community" else w.communities["MR"]
+        uid = bad_id if which == "unit" else w.units["MR-12"]
+        resp = w.post(f"/communities/{cid}/units/{uid}/manual-payments", "M1",
+                      json={"billing_month": MONTH})
+        assert_error(resp, 404, "Not found")
+        assert history(w, user="M1") == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the same caller and body with
+        # valid ids get 201 PaymentOut (S-6 D37 success, D27; backend-design section 4).
+        ok = manual(w, "MR-12", MONTH, user="M1")
+>       assert ok.status_code == 201, ok.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_contract_errors_api.py:471: AssertionError
+________________ test_manual_payment_404_bad_ids_api[1.5-unit] _________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1092e1940>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+which = 'unit', bad = '1.5'
+
+    @pytest.mark.parametrize("which", ["community", "unit"])
+    @pytest.mark.parametrize("bad", BAD_PATH_IDS + ["missing"])
+    def test_manual_payment_404_bad_ids_api(api_world, which, bad):
+        w = api_world
+        bad_id = missing_id(w) if bad == "missing" else bad
+        cid = bad_id if which == "community" else w.communities["MR"]
+        uid = bad_id if which == "unit" else w.units["MR-12"]
+        resp = w.post(f"/communities/{cid}/units/{uid}/manual-payments", "M1",
+                      json={"billing_month": MONTH})
+        assert_error(resp, 404, "Not found")
+        assert history(w, user="M1") == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the same caller and body with
+        # valid ids get 201 PaymentOut (S-6 D37 success, D27; backend-design section 4).
+        ok = manual(w, "MR-12", MONTH, user="M1")
+>       assert ok.status_code == 201, ok.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_contract_errors_api.py:471: AssertionError
+______ test_manual_payment_404_bad_ids_api[9223372036854775808-community] ______
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1092ea420>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+which = 'community', bad = '9223372036854775808'
+
+    @pytest.mark.parametrize("which", ["community", "unit"])
+    @pytest.mark.parametrize("bad", BAD_PATH_IDS + ["missing"])
+    def test_manual_payment_404_bad_ids_api(api_world, which, bad):
+        w = api_world
+        bad_id = missing_id(w) if bad == "missing" else bad
+        cid = bad_id if which == "community" else w.communities["MR"]
+        uid = bad_id if which == "unit" else w.units["MR-12"]
+        resp = w.post(f"/communities/{cid}/units/{uid}/manual-payments", "M1",
+                      json={"billing_month": MONTH})
+        assert_error(resp, 404, "Not found")
+        assert history(w, user="M1") == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the same caller and body with
+        # valid ids get 201 PaymentOut (S-6 D37 success, D27; backend-design section 4).
+        ok = manual(w, "MR-12", MONTH, user="M1")
+>       assert ok.status_code == 201, ok.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_contract_errors_api.py:471: AssertionError
+________ test_manual_payment_404_bad_ids_api[9223372036854775808-unit] _________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x108fd93d0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+which = 'unit', bad = '9223372036854775808'
+
+    @pytest.mark.parametrize("which", ["community", "unit"])
+    @pytest.mark.parametrize("bad", BAD_PATH_IDS + ["missing"])
+    def test_manual_payment_404_bad_ids_api(api_world, which, bad):
+        w = api_world
+        bad_id = missing_id(w) if bad == "missing" else bad
+        cid = bad_id if which == "community" else w.communities["MR"]
+        uid = bad_id if which == "unit" else w.units["MR-12"]
+        resp = w.post(f"/communities/{cid}/units/{uid}/manual-payments", "M1",
+                      json={"billing_month": MONTH})
+        assert_error(resp, 404, "Not found")
+        assert history(w, user="M1") == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the same caller and body with
+        # valid ids get 201 PaymentOut (S-6 D37 success, D27; backend-design section 4).
+        ok = manual(w, "MR-12", MONTH, user="M1")
+>       assert ok.status_code == 201, ok.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_contract_errors_api.py:471: AssertionError
+____________ test_manual_payment_404_bad_ids_api[missing-community] ____________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1092c9e20>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+which = 'community', bad = 'missing'
+
+    @pytest.mark.parametrize("which", ["community", "unit"])
+    @pytest.mark.parametrize("bad", BAD_PATH_IDS + ["missing"])
+    def test_manual_payment_404_bad_ids_api(api_world, which, bad):
+        w = api_world
+        bad_id = missing_id(w) if bad == "missing" else bad
+        cid = bad_id if which == "community" else w.communities["MR"]
+        uid = bad_id if which == "unit" else w.units["MR-12"]
+        resp = w.post(f"/communities/{cid}/units/{uid}/manual-payments", "M1",
+                      json={"billing_month": MONTH})
+        assert_error(resp, 404, "Not found")
+        assert history(w, user="M1") == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the same caller and body with
+        # valid ids get 201 PaymentOut (S-6 D37 success, D27; backend-design section 4).
+        ok = manual(w, "MR-12", MONTH, user="M1")
+>       assert ok.status_code == 201, ok.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_contract_errors_api.py:471: AssertionError
+______________ test_manual_payment_404_bad_ids_api[missing-unit] _______________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109256e70>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+which = 'unit', bad = 'missing'
+
+    @pytest.mark.parametrize("which", ["community", "unit"])
+    @pytest.mark.parametrize("bad", BAD_PATH_IDS + ["missing"])
+    def test_manual_payment_404_bad_ids_api(api_world, which, bad):
+        w = api_world
+        bad_id = missing_id(w) if bad == "missing" else bad
+        cid = bad_id if which == "community" else w.communities["MR"]
+        uid = bad_id if which == "unit" else w.units["MR-12"]
+        resp = w.post(f"/communities/{cid}/units/{uid}/manual-payments", "M1",
+                      json={"billing_month": MONTH})
+        assert_error(resp, 404, "Not found")
+        assert history(w, user="M1") == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the same caller and body with
+        # valid ids get 201 PaymentOut (S-6 D37 success, D27; backend-design section 4).
+        ok = manual(w, "MR-12", MONTH, user="M1")
+>       assert ok.status_code == 201, ok.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_contract_errors_api.py:471: AssertionError
+__________ test_manual_payment_404_not_a_manager_of_community_api[R1] __________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1093837a0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+user = 'R1'
+
+    @pytest.mark.parametrize("user", ["R1", "B1", "ADMIN", "NOBODY", "M2"])
+    def test_manual_payment_404_not_a_manager_of_community_api(api_world, user):
+        w = api_world
+        assert_error(manual(w, "MR-12", MONTH, user=user), 404, "Not found")
+        assert history(w, user="M1") == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the same request from M1, a
+        # manager of Mountain Ridge, gets 201 PaymentOut (S-6 D37 success; backend-design section 4).
+        ok = manual(w, "MR-12", MONTH, user="M1")
+>       assert ok.status_code == 201, ok.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_contract_errors_api.py:486: AssertionError
+__________ test_manual_payment_404_not_a_manager_of_community_api[B1] __________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109371a60>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+user = 'B1'
+
+    @pytest.mark.parametrize("user", ["R1", "B1", "ADMIN", "NOBODY", "M2"])
+    def test_manual_payment_404_not_a_manager_of_community_api(api_world, user):
+        w = api_world
+        assert_error(manual(w, "MR-12", MONTH, user=user), 404, "Not found")
+        assert history(w, user="M1") == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the same request from M1, a
+        # manager of Mountain Ridge, gets 201 PaymentOut (S-6 D37 success; backend-design section 4).
+        ok = manual(w, "MR-12", MONTH, user="M1")
+>       assert ok.status_code == 201, ok.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_contract_errors_api.py:486: AssertionError
+________ test_manual_payment_404_not_a_manager_of_community_api[ADMIN] _________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1092fe8d0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+user = 'ADMIN'
+
+    @pytest.mark.parametrize("user", ["R1", "B1", "ADMIN", "NOBODY", "M2"])
+    def test_manual_payment_404_not_a_manager_of_community_api(api_world, user):
+        w = api_world
+        assert_error(manual(w, "MR-12", MONTH, user=user), 404, "Not found")
+        assert history(w, user="M1") == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the same request from M1, a
+        # manager of Mountain Ridge, gets 201 PaymentOut (S-6 D37 success; backend-design section 4).
+        ok = manual(w, "MR-12", MONTH, user="M1")
+>       assert ok.status_code == 201, ok.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_contract_errors_api.py:486: AssertionError
+________ test_manual_payment_404_not_a_manager_of_community_api[NOBODY] ________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1092df890>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+user = 'NOBODY'
+
+    @pytest.mark.parametrize("user", ["R1", "B1", "ADMIN", "NOBODY", "M2"])
+    def test_manual_payment_404_not_a_manager_of_community_api(api_world, user):
+        w = api_world
+        assert_error(manual(w, "MR-12", MONTH, user=user), 404, "Not found")
+        assert history(w, user="M1") == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the same request from M1, a
+        # manager of Mountain Ridge, gets 201 PaymentOut (S-6 D37 success; backend-design section 4).
+        ok = manual(w, "MR-12", MONTH, user="M1")
+>       assert ok.status_code == 201, ok.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_contract_errors_api.py:486: AssertionError
+__________ test_manual_payment_404_not_a_manager_of_community_api[M2] __________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1092b5100>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+user = 'M2'
+
+    @pytest.mark.parametrize("user", ["R1", "B1", "ADMIN", "NOBODY", "M2"])
+    def test_manual_payment_404_not_a_manager_of_community_api(api_world, user):
+        w = api_world
+        assert_error(manual(w, "MR-12", MONTH, user=user), 404, "Not found")
+        assert history(w, user="M1") == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the same request from M1, a
+        # manager of Mountain Ridge, gets 201 PaymentOut (S-6 D37 success; backend-design section 4).
+        ok = manual(w, "MR-12", MONTH, user="M1")
+>       assert ok.status_code == 201, ok.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_contract_errors_api.py:486: AssertionError
+__________ test_manual_payment_404_unit_not_in_community_api[MR-PH-3] __________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1092aff50>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+community = 'MR', unit = 'PH-3'
+
+    @pytest.mark.parametrize("community, unit", [("MR", "PH-3"), ("PH", "MR-12"), ("MR", "EC-5")])
+    def test_manual_payment_404_unit_not_in_community_api(api_world, community, unit):
+        w = api_world
+        resp = w.post(manual_path(w, community, unit), "M1", json={"billing_month": MONTH})
+        assert_error(resp, 404, "Not found")
+        assert history(w, user="M1", community="MR") == []
+        assert history(w, user="M1", community="PH") == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the same caller and body on a
+        # unit of Mountain Ridge get 201 PaymentOut (S-6 D37 success; backend-design section 4), and
+        # nothing is recorded in Pine Hollow.
+        ok = w.post(manual_path(w, "MR", "MR-12"), "M1", json={"billing_month": MONTH})
+>       assert ok.status_code == 201, ok.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_contract_errors_api.py:503: AssertionError
+_________ test_manual_payment_404_unit_not_in_community_api[PH-MR-12] __________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1092b2780>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+community = 'PH', unit = 'MR-12'
+
+    @pytest.mark.parametrize("community, unit", [("MR", "PH-3"), ("PH", "MR-12"), ("MR", "EC-5")])
+    def test_manual_payment_404_unit_not_in_community_api(api_world, community, unit):
+        w = api_world
+        resp = w.post(manual_path(w, community, unit), "M1", json={"billing_month": MONTH})
+        assert_error(resp, 404, "Not found")
+        assert history(w, user="M1", community="MR") == []
+        assert history(w, user="M1", community="PH") == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the same caller and body on a
+        # unit of Mountain Ridge get 201 PaymentOut (S-6 D37 success; backend-design section 4), and
+        # nothing is recorded in Pine Hollow.
+        ok = w.post(manual_path(w, "MR", "MR-12"), "M1", json={"billing_month": MONTH})
+>       assert ok.status_code == 201, ok.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_contract_errors_api.py:503: AssertionError
+__________ test_manual_payment_404_unit_not_in_community_api[MR-EC-5] __________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x107e1ff20>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+community = 'MR', unit = 'EC-5'
+
+    @pytest.mark.parametrize("community, unit", [("MR", "PH-3"), ("PH", "MR-12"), ("MR", "EC-5")])
+    def test_manual_payment_404_unit_not_in_community_api(api_world, community, unit):
+        w = api_world
+        resp = w.post(manual_path(w, community, unit), "M1", json={"billing_month": MONTH})
+        assert_error(resp, 404, "Not found")
+        assert history(w, user="M1", community="MR") == []
+        assert history(w, user="M1", community="PH") == []
+    
+        # Positive control (FINAL-07 review), after the 404 checks: the same caller and body on a
+        # unit of Mountain Ridge get 201 PaymentOut (S-6 D37 success; backend-design section 4), and
+        # nothing is recorded in Pine Hollow.
+        ok = w.post(manual_path(w, "MR", "MR-12"), "M1", json={"billing_month": MONTH})
+>       assert ok.status_code == 201, ok.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_contract_errors_api.py:503: AssertionError
+____________ test_manual_payment_422_invalid_body_not_object_api[] _____________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109012fc0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+content = ''
+
+    @pytest.mark.parametrize("content", NON_OBJECT_BODIES)
+    def test_manual_payment_422_invalid_body_not_object_api(api_world, content):
+        w = api_world
+>       assert_error(raw_post(w, manual_path(w), w.h("M1"), content), 422, "Invalid request body")
+
+tests/api/test_contract_errors_api.py:512: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+________ test_manual_payment_422_invalid_body_not_object_api[{not json] ________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109272e70>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+content = '{not json'
+
+    @pytest.mark.parametrize("content", NON_OBJECT_BODIES)
+    def test_manual_payment_422_invalid_body_not_object_api(api_world, content):
+        w = api_world
+>       assert_error(raw_post(w, manual_path(w), w.h("M1"), content), 422, "Invalid request body")
+
+tests/api/test_contract_errors_api.py:512: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+___________ test_manual_payment_422_invalid_body_not_object_api[[]] ____________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x10932d4f0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+content = '[]'
+
+    @pytest.mark.parametrize("content", NON_OBJECT_BODIES)
+    def test_manual_payment_422_invalid_body_not_object_api(api_world, content):
+        w = api_world
+>       assert_error(raw_post(w, manual_path(w), w.h("M1"), content), 422, "Invalid request body")
+
+tests/api/test_contract_errors_api.py:512: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+__________ test_manual_payment_422_invalid_body_not_object_api[null] ___________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109335550>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+content = 'null'
+
+    @pytest.mark.parametrize("content", NON_OBJECT_BODIES)
+    def test_manual_payment_422_invalid_body_not_object_api(api_world, content):
+        w = api_world
+>       assert_error(raw_post(w, manual_path(w), w.h("M1"), content), 422, "Invalid request body")
+
+tests/api/test_contract_errors_api.py:512: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+_________ test_manual_payment_422_invalid_body_not_object_api["text"] __________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1093fdc70>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+content = '"text"'
+
+    @pytest.mark.parametrize("content", NON_OBJECT_BODIES)
+    def test_manual_payment_422_invalid_body_not_object_api(api_world, content):
+        w = api_world
+>       assert_error(raw_post(w, manual_path(w), w.h("M1"), content), 422, "Invalid request body")
+
+tests/api/test_contract_errors_api.py:512: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+____________ test_manual_payment_422_invalid_body_not_object_api[5] ____________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1093739e0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+content = '5'
+
+    @pytest.mark.parametrize("content", NON_OBJECT_BODIES)
+    def test_manual_payment_422_invalid_body_not_object_api(api_world, content):
+        w = api_world
+>       assert_error(raw_post(w, manual_path(w), w.h("M1"), content), 422, "Invalid request body")
+
+tests/api/test_contract_errors_api.py:512: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+____________ test_manual_payment_422_invalid_body_fields_api[body0] ____________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1093e58b0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+body = {}
+
+    @pytest.mark.parametrize("body", [{}, {"billing_month": 202612}, {"billing_month": None},
+                                      {"billing_month": ["2026-12"]}, {"month": "2026-12"}])
+    def test_manual_payment_422_invalid_body_fields_api(api_world, body):
+        w = api_world
+>       assert_error(w.post(manual_path(w), "M1", json=body), 422, "Invalid request body")
+
+tests/api/test_contract_errors_api.py:520: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+____________ test_manual_payment_422_invalid_body_fields_api[body1] ____________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x108fbbbc0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+body = {'billing_month': 202612}
+
+    @pytest.mark.parametrize("body", [{}, {"billing_month": 202612}, {"billing_month": None},
+                                      {"billing_month": ["2026-12"]}, {"month": "2026-12"}])
+    def test_manual_payment_422_invalid_body_fields_api(api_world, body):
+        w = api_world
+>       assert_error(w.post(manual_path(w), "M1", json=body), 422, "Invalid request body")
+
+tests/api/test_contract_errors_api.py:520: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+____________ test_manual_payment_422_invalid_body_fields_api[body2] ____________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x108f8a4e0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+body = {'billing_month': None}
+
+    @pytest.mark.parametrize("body", [{}, {"billing_month": 202612}, {"billing_month": None},
+                                      {"billing_month": ["2026-12"]}, {"month": "2026-12"}])
+    def test_manual_payment_422_invalid_body_fields_api(api_world, body):
+        w = api_world
+>       assert_error(w.post(manual_path(w), "M1", json=body), 422, "Invalid request body")
+
+tests/api/test_contract_errors_api.py:520: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+____________ test_manual_payment_422_invalid_body_fields_api[body3] ____________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1094463f0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+body = {'billing_month': ['2026-12']}
+
+    @pytest.mark.parametrize("body", [{}, {"billing_month": 202612}, {"billing_month": None},
+                                      {"billing_month": ["2026-12"]}, {"month": "2026-12"}])
+    def test_manual_payment_422_invalid_body_fields_api(api_world, body):
+        w = api_world
+>       assert_error(w.post(manual_path(w), "M1", json=body), 422, "Invalid request body")
+
+tests/api/test_contract_errors_api.py:520: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+____________ test_manual_payment_422_invalid_body_fields_api[body4] ____________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1093a2f00>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+body = {'month': '2026-12'}
+
+    @pytest.mark.parametrize("body", [{}, {"billing_month": 202612}, {"billing_month": None},
+                                      {"billing_month": ["2026-12"]}, {"month": "2026-12"}])
+    def test_manual_payment_422_invalid_body_fields_api(api_world, body):
+        w = api_world
+>       assert_error(w.post(manual_path(w), "M1", json=body), 422, "Invalid request body")
+
+tests/api/test_contract_errors_api.py:520: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+__________ test_manual_payment_422_invalid_billing_month_api[2026-13] __________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x108fd9fa0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+month = '2026-13'
+
+    @pytest.mark.parametrize("month", ["2026-13", "2026-00", "2026-1", "202612", "26-12",
+                                       "2026-12-01", "", "abcd-ef"])
+    def test_manual_payment_422_invalid_billing_month_api(api_world, month):
+        w = api_world
+>       assert_error(manual(w, "MR-12", month), 422, "Invalid billing month")
+
+tests/api/test_contract_errors_api.py:529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422
+detail = 'Invalid billing month'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+__________ test_manual_payment_422_invalid_billing_month_api[2026-00] __________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109447050>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+month = '2026-00'
+
+    @pytest.mark.parametrize("month", ["2026-13", "2026-00", "2026-1", "202612", "26-12",
+                                       "2026-12-01", "", "abcd-ef"])
+    def test_manual_payment_422_invalid_billing_month_api(api_world, month):
+        w = api_world
+>       assert_error(manual(w, "MR-12", month), 422, "Invalid billing month")
+
+tests/api/test_contract_errors_api.py:529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422
+detail = 'Invalid billing month'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+__________ test_manual_payment_422_invalid_billing_month_api[2026-1] ___________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109334950>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+month = '2026-1'
+
+    @pytest.mark.parametrize("month", ["2026-13", "2026-00", "2026-1", "202612", "26-12",
+                                       "2026-12-01", "", "abcd-ef"])
+    def test_manual_payment_422_invalid_billing_month_api(api_world, month):
+        w = api_world
+>       assert_error(manual(w, "MR-12", month), 422, "Invalid billing month")
+
+tests/api/test_contract_errors_api.py:529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422
+detail = 'Invalid billing month'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+__________ test_manual_payment_422_invalid_billing_month_api[202612] ___________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1094401a0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+month = '202612'
+
+    @pytest.mark.parametrize("month", ["2026-13", "2026-00", "2026-1", "202612", "26-12",
+                                       "2026-12-01", "", "abcd-ef"])
+    def test_manual_payment_422_invalid_billing_month_api(api_world, month):
+        w = api_world
+>       assert_error(manual(w, "MR-12", month), 422, "Invalid billing month")
+
+tests/api/test_contract_errors_api.py:529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422
+detail = 'Invalid billing month'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+___________ test_manual_payment_422_invalid_billing_month_api[26-12] ___________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x10945ddc0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+month = '26-12'
+
+    @pytest.mark.parametrize("month", ["2026-13", "2026-00", "2026-1", "202612", "26-12",
+                                       "2026-12-01", "", "abcd-ef"])
+    def test_manual_payment_422_invalid_billing_month_api(api_world, month):
+        w = api_world
+>       assert_error(manual(w, "MR-12", month), 422, "Invalid billing month")
+
+tests/api/test_contract_errors_api.py:529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422
+detail = 'Invalid billing month'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+________ test_manual_payment_422_invalid_billing_month_api[2026-12-01] _________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1093942c0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+month = '2026-12-01'
+
+    @pytest.mark.parametrize("month", ["2026-13", "2026-00", "2026-1", "202612", "26-12",
+                                       "2026-12-01", "", "abcd-ef"])
+    def test_manual_payment_422_invalid_billing_month_api(api_world, month):
+        w = api_world
+>       assert_error(manual(w, "MR-12", month), 422, "Invalid billing month")
+
+tests/api/test_contract_errors_api.py:529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422
+detail = 'Invalid billing month'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+_____________ test_manual_payment_422_invalid_billing_month_api[] ______________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1093a2ab0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+month = ''
+
+    @pytest.mark.parametrize("month", ["2026-13", "2026-00", "2026-1", "202612", "26-12",
+                                       "2026-12-01", "", "abcd-ef"])
+    def test_manual_payment_422_invalid_billing_month_api(api_world, month):
+        w = api_world
+>       assert_error(manual(w, "MR-12", month), 422, "Invalid billing month")
+
+tests/api/test_contract_errors_api.py:529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422
+detail = 'Invalid billing month'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+__________ test_manual_payment_422_invalid_billing_month_api[abcd-ef] __________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109416660>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+month = 'abcd-ef'
+
+    @pytest.mark.parametrize("month", ["2026-13", "2026-00", "2026-1", "202612", "26-12",
+                                       "2026-12-01", "", "abcd-ef"])
+    def test_manual_payment_422_invalid_billing_month_api(api_world, month):
+        w = api_world
+>       assert_error(manual(w, "MR-12", month), 422, "Invalid billing month")
+
+tests/api/test_contract_errors_api.py:529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422
+detail = 'Invalid billing month'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+_________________ test_manual_payment_409_already_recorded_api _________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1093f8d10>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_manual_payment_409_already_recorded_api(api_world):
+        w = api_world
+        first = manual(w)
+>       assert first.status_code == 201
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_contract_errors_api.py:538: AssertionError
+____________ test_manual_payment_409_scheduled_payment_pending_api _____________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1092b72c0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_manual_payment_409_scheduled_payment_pending_api(api_world):
+        w = api_world
+        schedule(w)
+        w.fake.unavailable = True
+>       assert run(w, RUN_DAY, "M1").json() == {"charged": 0, "failed": 0, "skipped": 1}
+E       AssertionError: assert {'detail': 'Not found'} == {'charged': 0... 'skipped': 1}
+E         
+E         Left contains 1 more item:
+E         {'detail': 'Not found'}
+E         Right contains 3 more items:
+E         {'charged': 0, 'failed': 0, 'skipped': 1}
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/api/test_contract_errors_api.py:550: AssertionError
+___________________ test_manual_payment_409_dues_not_set_api ___________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109470140>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_manual_payment_409_dues_not_set_api(api_world):
+        w = api_world
+        resp = manual(w, "EC-5", MONTH, user="M2", community="EC")
+>       assert_error(resp, 409, "Dues are not set")
+
+tests/api/test_contract_errors_api.py:563: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 409, detail = 'Dues are not set'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 409
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+____________________ test_manual_payment_422_before_409_api ____________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1093a11c0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_manual_payment_422_before_409_api(api_world):
+        w = api_world
+>       assert manual(w).status_code == 201
+E       AssertionError: assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+E        +    where <Response [404 Not Found]> = manual(World(client=<starlette.testclient.TestClient object at 0x1093a11c0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1': 5, 'M2': 6, 'B1': 7, 'ADMIN': 8, 'NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5}))
+
+tests/api/test_contract_errors_api.py:571: AssertionError
+_________________ test_unsupported_method_405_api[GET-manual] __________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1090218e0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+method = 'GET', path_kind = 'manual'
+
+    @pytest.mark.parametrize("method, path_kind", [
+        ("DELETE", "request"), ("PUT", "request"), ("PATCH", "requests"), ("DELETE", "requests"),
+        ("PUT", "schedules"), ("DELETE", "mine"), ("POST", "payments"), ("GET", "manual"),
+    ])
+    def test_unsupported_method_405_api(api_world, method, path_kind):
+        w = api_world
+        created = w.submit("R1", "MR", category="Plumbing", description="Leak").json()
+        path = {
+            "request": f"/requests/{created['id']}",
+            "requests": requests_path(w),
+            "schedules": schedules_path(w),
+            "mine": f"{schedules_path(w)}/mine",
+            "payments": payments_path(w),
+            "manual": manual_path(w),
+        }[path_kind]
+        resp = w.client.request(method, path, headers=w.h("R1"))
+>       assert_error(resp, 405, "Method Not Allowed")
+
+tests/api/test_contract_errors_api.py:611: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 405, detail = 'Method Not Allowed'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 405
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+____________________ test_payment_runs_wrong_method_405_api ____________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1094359a0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_payment_runs_wrong_method_405_api(api_world):
+        w = api_world
+>       assert_error(w.get("/payment-runs", "M1"), 405, "Method Not Allowed")
+
+tests/api/test_contract_errors_api.py:618: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 405, detail = 'Method Not Allowed'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 405
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+________________ test_ac18_ach_schedule_not_charged_by_run_api _________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109380860>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_ac18_ach_schedule_not_charged_by_run_api(api_world):
+        w = api_world
+        schedule(w, method="ach")
+>       assert run_ok(w, RUN_DAY) == {"charged": 0, "failed": 0, "skipped": 0}  # D34: not counted
+               ^^^^^^^^^^^^^^^^^^
+
+tests/api/test_s6_api.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+w = World(client=<starlette.testclient.TestClient object at 0x109380860>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = '2026-12-05', user = 'M1', client = None
+
+    def run_ok(w, today=RUN_DAY, user="M1", client=None):
+        resp = run(w, today, user, client)
+>       assert resp.status_code == 200, resp.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:211: AssertionError
+__________________ test_ac19_due_day_charges_exactly_once_api __________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1092ffa40>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_ac19_due_day_charges_exactly_once_api(api_world):
+        w = api_world
+        schedule(w)  # debit, day 5, created 2026-11-20, so first due 2026-12-05 (D18)
+    
+>       assert run_ok(w, RUN_DAY) == {"charged": 1, "failed": 0, "skipped": 0}
+               ^^^^^^^^^^^^^^^^^^
+
+tests/api/test_s6_api.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+w = World(client=<starlette.testclient.TestClient object at 0x1092ffa40>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = '2026-12-05', user = 'M1', client = None
+
+    def run_ok(w, today=RUN_DAY, user="M1", client=None):
+        resp = run(w, today, user, client)
+>       assert resp.status_code == 200, resp.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:211: AssertionError
+___________________ test_ac19_not_charged_before_due_day_api ___________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1093e6e70>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_ac19_not_charged_before_due_day_api(api_world):
+        w = api_world
+        schedule(w)
+>       assert run_ok(w, day(DUE_DAY - 1)) == {"charged": 0, "failed": 0, "skipped": 0}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/api/test_s6_api.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+w = World(client=<starlette.testclient.TestClient object at 0x1093e6e70>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = '2026-12-04', user = 'M1', client = None
+
+    def run_ok(w, today=RUN_DAY, user="M1", client=None):
+        resp = run(w, today, user, client)
+>       assert resp.status_code == 200, resp.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:211: AssertionError
+_______________ test_ac19_run_without_today_uses_clock_date_api ________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1092c1700>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_ac19_run_without_today_uses_clock_date_api(api_world):
+        w = api_world
+        schedule(w)
+>       assert run_ok(w, None) == {"charged": 0, "failed": 0, "skipped": 0}
+               ^^^^^^^^^^^^^^^
+
+tests/api/test_s6_api.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+w = World(client=<starlette.testclient.TestClient object at 0x1092c1700>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = None, user = 'M1', client = None
+
+    def run_ok(w, today=RUN_DAY, user="M1", client=None):
+        resp = run(w, today, user, client)
+>       assert resp.status_code == 200, resp.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:211: AssertionError
+_____________ test_ac20_restart_after_charge_keeps_one_payment_api _____________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x10945e9c0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_ac20_restart_after_charge_keeps_one_payment_api(api_world):
+        w = api_world
+        crash = install_processor(w, CrashAfterCharge(declined_tokens=frozenset({DECLINED_TOKEN})))
+        schedule(w)
+        client = lenient_client()
+    
+        interrupted = client.post("/payment-runs", headers=w.h("M1"), json={"today": RUN_DAY})
+>       assert_error(interrupted, 500, "Internal server error")
+
+tests/api/test_s6_api.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 500
+detail = 'Internal server error'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 500
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+____________ test_ac21_manual_payment_prevents_scheduled_charge_api ____________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109471b80>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_ac21_manual_payment_prevents_scheduled_charge_api(api_world):
+        w = api_world
+        schedule(w)
+        recorded = manual(w, "MR-12", MONTH, user="M1")
+>       assert recorded.status_code == 201
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_s6_api.py:129: AssertionError
+______________ test_ac22_declined_charge_retried_after_delay_api _______________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109507d40>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_ac22_declined_charge_retried_after_delay_api(api_world):
+        w = api_world
+        delay = _retry_settings()
+        schedule(w, token=DECLINED_TOKEN)
+    
+>       assert run_ok(w, RUN_DAY) == {"charged": 0, "failed": 1, "skipped": 0}
+               ^^^^^^^^^^^^^^^^^^
+
+tests/api/test_s6_api.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+w = World(client=<starlette.testclient.TestClient object at 0x109507d40>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = '2026-12-05', user = 'M1', client = None
+
+    def run_ok(w, today=RUN_DAY, user="M1", client=None):
+        resp = run(w, today, user, client)
+>       assert resp.status_code == 200, resp.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:211: AssertionError
+_________________ test_ac22_retry_after_delay_can_succeed_api __________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1095432c0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_ac22_retry_after_delay_can_succeed_api(api_world):
+        w = api_world
+        delay = _retry_settings()
+        schedule(w, token=DECLINED_TOKEN)
+>       assert run_ok(w, RUN_DAY) == {"charged": 0, "failed": 1, "skipped": 0}
+               ^^^^^^^^^^^^^^^^^^
+
+tests/api/test_s6_api.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+w = World(client=<starlette.testclient.TestClient object at 0x1095432c0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = '2026-12-05', user = 'M1', client = None
+
+    def run_ok(w, today=RUN_DAY, user="M1", client=None):
+        resp = run(w, today, user, client)
+>       assert resp.status_code == 200, resp.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:211: AssertionError
+_ test_openapi_publishes_request_body_schemas_api[/communities/{community_id}/requests-fields0-required0] _
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1095343b0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+path = '/communities/{community_id}/requests'
+fields = {'category', 'description'}, required = {'category', 'description'}
+
+    @pytest.mark.parametrize("path, fields, required", [
+        (REQUESTS, {"category", "description"}, {"category", "description"}),
+        (SCHEDULES, {"method", "day_of_month", "token"}, {"method", "day_of_month", "token"}),
+        (MANUAL, {"billing_month"}, {"billing_month"}),
+        (RUNS, {"today"}, set()),  # S-6 D36: `today` optional
+    ])
+    def test_openapi_publishes_request_body_schemas_api(api_world, path, fields, required):
+        spec = _openapi(api_world)
+>       schema = _request_schema(spec, path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/api/test_spec_layer_api.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'openapi': '3.1.0', 'info': {'title': 'CommunityConnect', 'version': '0.1.0'}, 'paths': {'/communities/{community_id}...'input': {'title': 'Input'}, ...}, 'type': 'object', 'required': ['loc', 'msg', 'type'], 'title': 'ValidationError'}}}}
+path = '/communities/{community_id}/requests', method = 'post'
+
+    def _request_schema(spec, path, method="post"):
+>       body = spec["paths"][path][method]["requestBody"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'requestBody'
+
+tests/api/test_spec_layer_api.py:58: KeyError
+_ test_openapi_publishes_request_body_schemas_api[/communities/{community_id}/payment-schedules-fields1-required1] _
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x108f89790>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+path = '/communities/{community_id}/payment-schedules'
+fields = {'day_of_month', 'method', 'token'}
+required = {'day_of_month', 'method', 'token'}
+
+    @pytest.mark.parametrize("path, fields, required", [
+        (REQUESTS, {"category", "description"}, {"category", "description"}),
+        (SCHEDULES, {"method", "day_of_month", "token"}, {"method", "day_of_month", "token"}),
+        (MANUAL, {"billing_month"}, {"billing_month"}),
+        (RUNS, {"today"}, set()),  # S-6 D36: `today` optional
+    ])
+    def test_openapi_publishes_request_body_schemas_api(api_world, path, fields, required):
+        spec = _openapi(api_world)
+>       schema = _request_schema(spec, path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/api/test_spec_layer_api.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'openapi': '3.1.0', 'info': {'title': 'CommunityConnect', 'version': '0.1.0'}, 'paths': {'/communities/{community_id}...'input': {'title': 'Input'}, ...}, 'type': 'object', 'required': ['loc', 'msg', 'type'], 'title': 'ValidationError'}}}}
+path = '/communities/{community_id}/payment-schedules', method = 'post'
+
+    def _request_schema(spec, path, method="post"):
+>       body = spec["paths"][path][method]["requestBody"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'requestBody'
+
+tests/api/test_spec_layer_api.py:58: KeyError
+_ test_openapi_publishes_request_body_schemas_api[/communities/{community_id}/units/{unit_id}/manual-payments-fields2-required2] _
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109457d40>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+path = '/communities/{community_id}/units/{unit_id}/manual-payments'
+fields = {'billing_month'}, required = {'billing_month'}
+
+    @pytest.mark.parametrize("path, fields, required", [
+        (REQUESTS, {"category", "description"}, {"category", "description"}),
+        (SCHEDULES, {"method", "day_of_month", "token"}, {"method", "day_of_month", "token"}),
+        (MANUAL, {"billing_month"}, {"billing_month"}),
+        (RUNS, {"today"}, set()),  # S-6 D36: `today` optional
+    ])
+    def test_openapi_publishes_request_body_schemas_api(api_world, path, fields, required):
+        spec = _openapi(api_world)
+>       schema = _request_schema(spec, path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/api/test_spec_layer_api.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'openapi': '3.1.0', 'info': {'title': 'CommunityConnect', 'version': '0.1.0'}, 'paths': {'/communities/{community_id}...'input': {'title': 'Input'}, ...}, 'type': 'object', 'required': ['loc', 'msg', 'type'], 'title': 'ValidationError'}}}}
+path = '/communities/{community_id}/units/{unit_id}/manual-payments'
+method = 'post'
+
+    def _request_schema(spec, path, method="post"):
+>       body = spec["paths"][path][method]["requestBody"]
+               ^^^^^^^^^^^^^^^^^^^
+E       KeyError: '/communities/{community_id}/units/{unit_id}/manual-payments'
+
+tests/api/test_spec_layer_api.py:58: KeyError
+_ test_openapi_publishes_request_body_schemas_api[/payment-runs-fields3-required3] _
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109544410>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+path = '/payment-runs', fields = {'today'}, required = set()
+
+    @pytest.mark.parametrize("path, fields, required", [
+        (REQUESTS, {"category", "description"}, {"category", "description"}),
+        (SCHEDULES, {"method", "day_of_month", "token"}, {"method", "day_of_month", "token"}),
+        (MANUAL, {"billing_month"}, {"billing_month"}),
+        (RUNS, {"today"}, set()),  # S-6 D36: `today` optional
+    ])
+    def test_openapi_publishes_request_body_schemas_api(api_world, path, fields, required):
+        spec = _openapi(api_world)
+>       schema = _request_schema(spec, path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/api/test_spec_layer_api.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'openapi': '3.1.0', 'info': {'title': 'CommunityConnect', 'version': '0.1.0'}, 'paths': {'/communities/{community_id}...'input': {'title': 'Input'}, ...}, 'type': 'object', 'required': ['loc', 'msg', 'type'], 'title': 'ValidationError'}}}}
+path = '/payment-runs', method = 'post'
+
+    def _request_schema(spec, path, method="post"):
+>       body = spec["paths"][path][method]["requestBody"]
+               ^^^^^^^^^^^^^^^^^^^
+E       KeyError: '/payment-runs'
+
+tests/api/test_spec_layer_api.py:58: KeyError
+___________________ test_openapi_publishes_named_models_api ____________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109494bc0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_openapi_publishes_named_models_api(api_world):
+        names = set(_openapi(api_world)["components"]["schemas"])
+>       assert {"RequestIn", "ScheduleIn", "ManualPaymentIn", "PaymentRunIn",
+                "RequestOut", "ScheduleOut", "PaymentOut", "RunResultOut"} <= names
+E       AssertionError: assert {'ManualPayme...sultOut', ...} <= {'HTTPValidat...idationError'}
+E         
+E         Extra items in the left set:
+E         'PaymentRunIn'
+E         'PaymentOut'
+E         'ScheduleOut'
+E         'RequestOut'
+E         'ScheduleIn'...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/api/test_spec_layer_api.py:88: AssertionError
+_ test_openapi_publishes_response_models_api[/communities/{community_id}/requests-post-201-fields0] _
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109435b20>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+path = '/communities/{community_id}/requests', method = 'post', status = '201'
+fields = {'category', 'community_id', 'created_at', 'description', 'id', 'status', ...}
+
+    @pytest.mark.parametrize("path, method, status, fields", [
+        (REQUESTS, "post", "201", REQUEST_OUT_FIELDS),
+        (REQUEST_DETAIL, "get", "200", REQUEST_OUT_FIELDS),
+        (SCHEDULES, "post", "201", SCHEDULE_OUT_FIELDS),
+        (MINE, "get", "200", SCHEDULE_OUT_FIELDS),
+        (MANUAL, "post", "201", PAYMENT_OUT_FIELDS),
+        (RUNS, "post", "200", RUN_RESULT_FIELDS),
+    ])
+    def test_openapi_publishes_response_models_api(api_world, path, method, status, fields):
+        spec = _openapi(api_world)
+>       assert set(_response_schema(spec, path, method, status)["properties"]) == fields
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'properties'
+
+tests/api/test_spec_layer_api.py:104: KeyError
+_ test_openapi_publishes_response_models_api[/requests/{request_id}-get-200-fields1] _
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109423fb0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+path = '/requests/{request_id}', method = 'get', status = '200'
+fields = {'category', 'community_id', 'created_at', 'description', 'id', 'status', ...}
+
+    @pytest.mark.parametrize("path, method, status, fields", [
+        (REQUESTS, "post", "201", REQUEST_OUT_FIELDS),
+        (REQUEST_DETAIL, "get", "200", REQUEST_OUT_FIELDS),
+        (SCHEDULES, "post", "201", SCHEDULE_OUT_FIELDS),
+        (MINE, "get", "200", SCHEDULE_OUT_FIELDS),
+        (MANUAL, "post", "201", PAYMENT_OUT_FIELDS),
+        (RUNS, "post", "200", RUN_RESULT_FIELDS),
+    ])
+    def test_openapi_publishes_response_models_api(api_world, path, method, status, fields):
+        spec = _openapi(api_world)
+>       assert set(_response_schema(spec, path, method, status)["properties"]) == fields
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'properties'
+
+tests/api/test_spec_layer_api.py:104: KeyError
+_ test_openapi_publishes_response_models_api[/communities/{community_id}/payment-schedules-post-201-fields2] _
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1095b1280>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+path = '/communities/{community_id}/payment-schedules', method = 'post'
+status = '201', fields = {'active', 'day_of_month', 'id', 'method', 'unit_id'}
+
+    @pytest.mark.parametrize("path, method, status, fields", [
+        (REQUESTS, "post", "201", REQUEST_OUT_FIELDS),
+        (REQUEST_DETAIL, "get", "200", REQUEST_OUT_FIELDS),
+        (SCHEDULES, "post", "201", SCHEDULE_OUT_FIELDS),
+        (MINE, "get", "200", SCHEDULE_OUT_FIELDS),
+        (MANUAL, "post", "201", PAYMENT_OUT_FIELDS),
+        (RUNS, "post", "200", RUN_RESULT_FIELDS),
+    ])
+    def test_openapi_publishes_response_models_api(api_world, path, method, status, fields):
+        spec = _openapi(api_world)
+>       assert set(_response_schema(spec, path, method, status)["properties"]) == fields
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'properties'
+
+tests/api/test_spec_layer_api.py:104: KeyError
+_ test_openapi_publishes_response_models_api[/communities/{community_id}/payment-schedules/mine-get-200-fields3] _
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1095a23f0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+path = '/communities/{community_id}/payment-schedules/mine', method = 'get'
+status = '200', fields = {'active', 'day_of_month', 'id', 'method', 'unit_id'}
+
+    @pytest.mark.parametrize("path, method, status, fields", [
+        (REQUESTS, "post", "201", REQUEST_OUT_FIELDS),
+        (REQUEST_DETAIL, "get", "200", REQUEST_OUT_FIELDS),
+        (SCHEDULES, "post", "201", SCHEDULE_OUT_FIELDS),
+        (MINE, "get", "200", SCHEDULE_OUT_FIELDS),
+        (MANUAL, "post", "201", PAYMENT_OUT_FIELDS),
+        (RUNS, "post", "200", RUN_RESULT_FIELDS),
+    ])
+    def test_openapi_publishes_response_models_api(api_world, path, method, status, fields):
+        spec = _openapi(api_world)
+>       assert set(_response_schema(spec, path, method, status)["properties"]) == fields
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'properties'
+
+tests/api/test_spec_layer_api.py:104: KeyError
+_ test_openapi_publishes_response_models_api[/communities/{community_id}/units/{unit_id}/manual-payments-post-201-fields4] _
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1093fcce0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+path = '/communities/{community_id}/units/{unit_id}/manual-payments'
+method = 'post', status = '201'
+fields = {'amount_cents', 'attempt', 'billing_month', 'created_at', 'id', 'method', ...}
+
+    @pytest.mark.parametrize("path, method, status, fields", [
+        (REQUESTS, "post", "201", REQUEST_OUT_FIELDS),
+        (REQUEST_DETAIL, "get", "200", REQUEST_OUT_FIELDS),
+        (SCHEDULES, "post", "201", SCHEDULE_OUT_FIELDS),
+        (MINE, "get", "200", SCHEDULE_OUT_FIELDS),
+        (MANUAL, "post", "201", PAYMENT_OUT_FIELDS),
+        (RUNS, "post", "200", RUN_RESULT_FIELDS),
+    ])
+    def test_openapi_publishes_response_models_api(api_world, path, method, status, fields):
+        spec = _openapi(api_world)
+>       assert set(_response_schema(spec, path, method, status)["properties"]) == fields
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/api/test_spec_layer_api.py:104: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'openapi': '3.1.0', 'info': {'title': 'CommunityConnect', 'version': '0.1.0'}, 'paths': {'/communities/{community_id}...'input': {'title': 'Input'}, ...}, 'type': 'object', 'required': ['loc', 'msg', 'type'], 'title': 'ValidationError'}}}}
+path = '/communities/{community_id}/units/{unit_id}/manual-payments'
+method = 'post', status = '201'
+
+    def _response_schema(spec, path, method, status):
+>       content = spec["paths"][path][method]["responses"][status]["content"]
+                  ^^^^^^^^^^^^^^^^^^^
+E       KeyError: '/communities/{community_id}/units/{unit_id}/manual-payments'
+
+tests/api/test_spec_layer_api.py:63: KeyError
+__ test_openapi_publishes_response_models_api[/payment-runs-post-200-fields5] __
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1094f0710>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+path = '/payment-runs', method = 'post', status = '200'
+fields = {'charged', 'failed', 'skipped'}
+
+    @pytest.mark.parametrize("path, method, status, fields", [
+        (REQUESTS, "post", "201", REQUEST_OUT_FIELDS),
+        (REQUEST_DETAIL, "get", "200", REQUEST_OUT_FIELDS),
+        (SCHEDULES, "post", "201", SCHEDULE_OUT_FIELDS),
+        (MINE, "get", "200", SCHEDULE_OUT_FIELDS),
+        (MANUAL, "post", "201", PAYMENT_OUT_FIELDS),
+        (RUNS, "post", "200", RUN_RESULT_FIELDS),
+    ])
+    def test_openapi_publishes_response_models_api(api_world, path, method, status, fields):
+        spec = _openapi(api_world)
+>       assert set(_response_schema(spec, path, method, status)["properties"]) == fields
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/api/test_spec_layer_api.py:104: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = {'openapi': '3.1.0', 'info': {'title': 'CommunityConnect', 'version': '0.1.0'}, 'paths': {'/communities/{community_id}...'input': {'title': 'Input'}, ...}, 'type': 'object', 'required': ['loc', 'msg', 'type'], 'title': 'ValidationError'}}}}
+path = '/payment-runs', method = 'post', status = '200'
+
+    def _response_schema(spec, path, method, status):
+>       content = spec["paths"][path][method]["responses"][status]["content"]
+                  ^^^^^^^^^^^^^^^^^^^
+E       KeyError: '/payment-runs'
+
+tests/api/test_spec_layer_api.py:63: KeyError
+_______________ test_openapi_publishes_list_response_models_api ________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x10949d5e0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_openapi_publishes_list_response_models_api(api_world):
+        spec = _openapi(api_world)
+        for path, fields in [(REQUESTS, REQUEST_OUT_FIELDS), (PAYMENTS, PAYMENT_OUT_FIELDS)]:
+            schema = _response_schema(spec, path, "get", "200")
+>           assert schema["type"] == "array"
+                   ^^^^^^^^^^^^^^
+E           KeyError: 'type'
+
+tests/api/test_spec_layer_api.py:112: KeyError
+__________________ test_openapi_schedule_out_has_no_token_api __________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1092dfd70>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_openapi_schedule_out_has_no_token_api(api_world):
+        spec = _openapi(api_world)
+        for path, method, status in [(SCHEDULES, "post", "201"), (MINE, "get", "200")]:
+>           props = _response_schema(spec, path, method, status)["properties"]
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'properties'
+
+tests/api/test_spec_layer_api.py:120: KeyError
+__________ test_text_plain_json_body_accepted_for_manual_payment_api ___________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109470050>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_text_plain_json_body_accepted_for_manual_payment_api(api_world):
+        w = api_world
+        body = json.dumps({"billing_month": MONTH})
+        resp = raw_post(w, manual_path(w), w.h("M1"), body, content_type="text/plain")
+>       assert resp.status_code == 201
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_spec_layer_api.py:152: AssertionError
+_______________ test_malformed_json_from_unknown_user_is_401_api _______________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1092e25a0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_malformed_json_from_unknown_user_is_401_api(api_world):
+        w = api_world
+        for path in _malformed_targets(w):
+>           assert_error(raw_post(w, path, unknown_user_headers(w), "{not json"), 401, "Unknown user")
+
+tests/api/test_spec_layer_api.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 401, detail = 'Unknown user'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 401
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+________________ test_malformed_json_from_non_member_is_404_api ________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109506390>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_malformed_json_from_non_member_is_404_api(api_world):
+        w = api_world
+        for path in _malformed_targets(w):
+            assert_error(raw_post(w, path, w.h("NOBODY"), "{not json"), 404, "Not found")
+    
+        # Positive control for the two new routes (FINAL-07 review), after the 404 checks: the same
+        # malformed body from M1, a manager, reaches step 4 and gets 422 (section 5 step 4; S-6 D36
+        # step 3, D37 step 5; S-1 D15).
+        for path in (manual_path(w), "/payment-runs"):
+>           assert_error(raw_post(w, path, w.h("M1"), "{not json"), 422, "Invalid request body")
+
+tests/api/test_spec_layer_api.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+________________ test_malformed_json_from_wrong_role_is_404_api ________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1092fa630>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_malformed_json_from_wrong_role_is_404_api(api_world):
+        w = api_world
+        assert_error(raw_post(w, requests_path(w), w.h("M1"), "{not json"), 404, "Not found")
+        assert_error(raw_post(w, schedules_path(w), w.h("B1"), "{not json"), 404, "Not found")
+        assert_error(raw_post(w, manual_path(w), w.h("R1"), "{not json"), 404, "Not found")
+        assert_error(raw_post(w, "/payment-runs", w.h("R1"), "{not json"), 404, "Not found")
+    
+        # Positive control for the two new routes (FINAL-07 review), after the 404 checks: with the
+        # needed role (M1, a manager of Mountain Ridge) the same malformed body gets 422 (section 5
+        # step 4; S-6 D36 step 3, D37 step 5; S-1 D15).
+>       assert_error(raw_post(w, manual_path(w), w.h("M1"), "{not json"), 422, "Invalid request body")
+
+tests/api/test_spec_layer_api.py:197: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422, detail = 'Invalid request body'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+______________________ test_inv8_token_never_returned_api ______________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1093fb830>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_inv8_token_never_returned_api(api_world):
+        w = api_world
+        secret = "pm_card_visa_secret_marker"
+        created = w.post(schedules_path(w), "R1",
+                         json={"method": "debit", "day_of_month": DUE_DAY, "token": secret})
+        assert created.status_code == 201
+        assert "token" not in created.json() and secret not in created.text
+        mine = w.get(f"{schedules_path(w)}/mine", "R1")
+        assert "token" not in mine.json() and secret not in mine.text
+        dup = w.post(schedules_path(w), "R1",
+                     json={"method": "debit", "day_of_month": DUE_DAY, "token": secret})
+        assert_error(dup, 409, "Schedule already exists")
+    
+        ran = run(w, RUN_DAY, "M1")
+>       assert ran.status_code == 200 and secret not in ran.text
+E       assert (404 == 200)
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_spec_layer_api.py:350: AssertionError
+________________ test_inv9_one_paid_payment_per_unit_month_api _________________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x107e47920>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_inv9_one_paid_payment_per_unit_month_api(api_world):
+        w = api_world
+        schedule(w)
+>       assert run_ok(w, RUN_DAY) == {"charged": 1, "failed": 0, "skipped": 0}
+               ^^^^^^^^^^^^^^^^^^
+
+tests/api/test_spec_layer_api.py:362: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+w = World(client=<starlette.testclient.TestClient object at 0x107e47920>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = '2026-12-05', user = 'M1', client = None
+
+    def run_ok(w, today=RUN_DAY, user="M1", client=None):
+        resp = run(w, today, user, client)
+>       assert resp.status_code == 200, resp.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:211: AssertionError
+___________ test_inv10_each_attempt_uses_its_own_idempotency_key_api ___________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109523740>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_inv10_each_attempt_uses_its_own_idempotency_key_api(api_world):
+        from app import settings
+    
+        w = api_world
+        delay = settings.RETRY_DELAY_DAYS
+        assert delay >= 1 and DUE_DAY + delay <= 28 and settings.MAX_PAYMENT_ATTEMPTS >= 2
+        schedule(w, token=DECLINED_TOKEN)                         # unit 12: attempt 1, then retry
+        schedule(w, user="R3", token=GOOD_TOKEN)                  # unit 20: attempt 1 only
+>       run_ok(w, RUN_DAY)
+
+tests/api/test_spec_layer_api.py:381: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+w = World(client=<starlette.testclient.TestClient object at 0x109523740>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = '2026-12-05', user = 'M1', client = None
+
+    def run_ok(w, today=RUN_DAY, user="M1", client=None):
+        resp = run(w, today, user, client)
+>       assert resp.status_code == 200, resp.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:211: AssertionError
+______________ test_inv11_run_creates_nothing_for_paid_month_api _______________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1094ff530>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_inv11_run_creates_nothing_for_paid_month_api(api_world):
+        w = api_world
+        schedule(w)
+>       assert run_ok(w, RUN_DAY)["charged"] == 1
+               ^^^^^^^^^^^^^^^^^^
+
+tests/api/test_spec_layer_api.py:395: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+w = World(client=<starlette.testclient.TestClient object at 0x1094ff530>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = '2026-12-05', user = 'M1', client = None
+
+    def run_ok(w, today=RUN_DAY, user="M1", client=None):
+        resp = run(w, today, user, client)
+>       assert resp.status_code == 200, resp.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:211: AssertionError
+_________ test_inv12_manual_payment_refused_while_pending_or_paid_api __________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1095437a0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_inv12_manual_payment_refused_while_pending_or_paid_api(api_world):
+        w = api_world
+        schedule(w)                                    # R1, unit 12: Pending, then Paid
+        schedule(w, user="R3", token=DECLINED_TOKEN)   # R3, unit 20: Failed only
+        w.fake.unavailable = True
+>       assert run_ok(w, RUN_DAY) == {"charged": 0, "failed": 0, "skipped": 2}
+               ^^^^^^^^^^^^^^^^^^
+
+tests/api/test_spec_layer_api.py:411: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+w = World(client=<starlette.testclient.TestClient object at 0x1095437a0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = '2026-12-05', user = 'M1', client = None
+
+    def run_ok(w, today=RUN_DAY, user="M1", client=None):
+        resp = run(w, today, user, client)
+>       assert resp.status_code == 200, resp.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:211: AssertionError
+______________ test_inv13_completed_payment_never_overwritten_api ______________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x10807ffb0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_inv13_completed_payment_never_overwritten_api(api_world):
+        from app import settings
+    
+        w = api_world
+        delay = settings.RETRY_DELAY_DAYS
+        assert delay >= 1 and DUE_DAY + delay <= 28 and settings.MAX_PAYMENT_ATTEMPTS >= 2
+        schedule(w, token=DECLINED_TOKEN)
+>       run_ok(w, RUN_DAY)
+
+tests/api/test_spec_layer_api.py:438: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+w = World(client=<starlette.testclient.TestClient object at 0x10807ffb0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = '2026-12-05', user = 'M1', client = None
+
+    def run_ok(w, today=RUN_DAY, user="M1", client=None):
+        resp = run(w, today, user, client)
+>       assert resp.status_code == 200, resp.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:211: AssertionError
+___________ test_inv14_amount_positive_and_billing_month_format_api ____________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x109541ac0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_inv14_amount_positive_and_billing_month_format_api(api_world):
+        w = api_world
+        for bad in ("2026-13", "2026-00", "2026-1", "202612"):
+>           assert_error(manual(w, "MR-12", bad), 422, "Invalid billing month")
+
+tests/api/test_spec_layer_api.py:460: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resp = <Response [404 Not Found]>, status = 422
+detail = 'Invalid billing month'
+
+    def assert_error(resp, status, detail):
+        """backend-design section 3: exact status, body exactly {"detail": detail}, JSON, and no
+        Location header on an error (S-1 D21)."""
+>       assert resp.status_code == status, (resp.status_code, resp.text)
+E       AssertionError: (404, '{"detail":"Not found"}')
+E       assert 404 == 422
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:156: AssertionError
+____________ test_inv15_one_api_run_at_a_time_and_lock_released_api ____________
+the first run ended before it reached the processor: status 404, body '{"detail":"Not found"}'
+_______ test_inv16_payments_listed_only_to_unit_resident_or_manager_api ________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x1093fa0c0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_inv16_payments_listed_only_to_unit_resident_or_manager_api(api_world):
+        w = api_world
+        schedule(w, user="R1")
+        schedule(w, user="R3")
+>       assert run_ok(w, RUN_DAY) == {"charged": 2, "failed": 0, "skipped": 0}
+               ^^^^^^^^^^^^^^^^^^
+
+tests/api/test_spec_layer_api.py:506: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+w = World(client=<starlette.testclient.TestClient object at 0x1093fa0c0>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+today = '2026-12-05', user = 'M1', client = None
+
+    def run_ok(w, today=RUN_DAY, user="M1", client=None):
+        resp = run(w, today, user, client)
+>       assert resp.status_code == 200, resp.text
+E       AssertionError: {"detail":"Not found"}
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/conftest.py:211: AssertionError
+__________ test_inv17_manual_payment_only_by_manager_for_own_unit_api __________
+
+api_world = World(client=<starlette.testclient.TestClient object at 0x10931ac90>, users={'R1': 1, 'R2': 2, 'R3': 3, 'R4': 4, 'M1':...NOBODY': 9}, communities={'MR': 1, 'PH': 2, 'EC': 3}, units={'MR-12': 1, 'MR-20': 2, 'MR-14': 3, 'PH-3': 4, 'EC-5': 5})
+
+    def test_inv17_manual_payment_only_by_manager_for_own_unit_api(api_world):
+        w = api_world
+        for user in ("R1", "R3", "B1", "ADMIN", "NOBODY", "M2", "R4"):
+            assert_error(manual(w, "MR-12", MONTH, user=user), 404, "Not found")
+        assert_error(manual(w, "EC-5", MONTH, user="M1", community="EC"), 404, "Not found")
+        assert_error(manual(w, "PH-3", MONTH, user="M1", community="MR"), 404, "Not found")
+        assert_error(manual(w, "MR-12", MONTH, user="M1", community="PH"), 404, "Not found")
+        assert history(w, user="M1", community="MR") == []
+        assert history(w, user="M1", community="PH") == []
+        assert history(w, user="M2", community="EC") == []
+    
+        ok = manual(w, "MR-12", MONTH, user="M1")
+>       assert ok.status_code == 201
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/api/test_spec_layer_api.py:533: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /Users/gustavoabreu/njit/cs690/communityconnect/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============ 113 failed, 179 passed, 1 warning in 644.49s (0:10:44) ============

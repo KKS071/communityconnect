@@ -1,0 +1,45 @@
+# One command per job (final milestone handout 4a and 7; docs/plans/backend-plan.md task 11).
+# Prerequisites: Python 3.12, Docker with Compose v2, make; Node 22 once the page (web/) exists.
+# Settings for `run`, `dev` and `demo-data` come from .env (copy .env.example); the tests do not
+# read .env, so a demo setting such as COMMUNITYCONNECT_DEMO_MODE never changes a test run.
+
+PYTHON ?= python3
+VENV := .venv
+PY := $(VENV)/bin/python
+LOAD_ENV := set -a; if [ -f .env ]; then . ./.env; fi; set +a;
+
+.PHONY: install db run dev test test-backend test-page demo-data mutation openapi
+
+install:  ## Python venv and requirements; page dependencies once package-lock.json exists
+	$(PYTHON) -m venv $(VENV)
+	$(PY) -m pip install -r requirements.txt
+	@if [ -f package-lock.json ]; then npm ci; else echo "No package-lock.json yet: page dependencies skipped."; fi
+
+db:  ## Start PostgreSQL in Docker and wait until it accepts connections
+	docker compose up -d db
+	@until docker compose exec -T db pg_isready -U postgres >/dev/null 2>&1; do sleep 1; done
+
+run: db  ## Build the page (if it exists) and start the API; the page is at http://localhost:8000/app/
+	@if [ -f package.json ]; then npm run build; fi
+	$(LOAD_ENV) $(VENV)/bin/uvicorn app.main:app
+
+dev: db  ## API with auto-reload
+	$(LOAD_ENV) $(VENV)/bin/uvicorn app.main:app --reload
+
+test: test-backend test-page  ## All backend tests with the coverage gate, then the page tests
+
+test-backend: db
+	$(PY) -m pytest --cov=app --cov-branch --cov-report=term-missing --cov-fail-under=80
+
+test-page:
+	@if [ -f package.json ]; then npm run coverage; else echo "No page yet (web/): page tests skipped."; fi
+
+demo-data: db  ## Load the demo data into an empty schema and print the users
+	$(LOAD_ENV) $(PY) scripts/load_demo_data.py
+
+mutation:  ## Mutation run (needs requirements-mutation.txt; Rust on Intel Macs)
+	$(PY) -m pip install -r requirements-mutation.txt
+	$(VENV)/bin/mutmut run; $(VENV)/bin/mutmut results
+
+openapi:  ## Export the OpenAPI document to docs/openapi.json
+	$(LOAD_ENV) $(PY) scripts/export_openapi.py

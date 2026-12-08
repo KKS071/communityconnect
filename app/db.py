@@ -3,6 +3,8 @@
 from datetime import date, timedelta
 import re
 
+from contextlib import contextmanager
+
 import psycopg
 from psycopg.rows import dict_row
 
@@ -93,6 +95,30 @@ def connect_read_committed() -> psycopg.Connection:
     conn = connect()
     conn.isolation_level = psycopg.IsolationLevel.READ_COMMITTED
     return conn
+
+
+# S-6 D32 (FA-2): the fixed key of the session advisory lock taken by a run started through
+# POST /payment-runs (D36). Advisory locks are per database, so every schema shares it.
+RUN_LOCK_KEY = 690_036_032
+
+
+@contextmanager
+def payment_run_lock():
+    """Try the run lock on a connection of its own and yield True if it was taken, False if
+    another session holds it (S-6 D32, INV-15). The lock is released, and the connection closed,
+    when the block ends, including when it raises (D31). Exceptions are not swallowed."""
+    conn = psycopg.connect(settings.DATABASE_URL, autocommit=True)
+    taken = False
+    try:
+        taken = bool(conn.execute("SELECT pg_try_advisory_lock(%s)",
+                                  (RUN_LOCK_KEY,)).fetchone()[0])
+        yield taken
+    finally:
+        try:
+            if taken:
+                conn.execute("SELECT pg_advisory_unlock(%s)", (RUN_LOCK_KEY,))
+        finally:
+            conn.close()
 
 
 def init_db() -> None:
@@ -256,7 +282,9 @@ def has_paid_payment(unit_id: int, billing_month: str) -> bool:
 def create_manual_payment(unit_id: int, billing_month: str, created_at: str) -> tuple[dict | None, str | None]:
     """Atomically check payment state and insert manual Paid payment (D13/D27).
 
-    Return (payment, None), or (None, 'Paid'/'Pending') for conflicts.
+    Return (payment, None), or (None, 'Paid'/'Pending') for conflicts, or (None, 'NoDues')
+    when the unit's community has no dues_amount_cents (S-6 D27 FA-2: the caller raises
+    DuesNotConfigured; db.py cannot import payments.py, which imports this module).
     Lock the unit row to serialize manual entries for the same unit. A single
     payment runner remains the design's operational assumption (D32).
     """
@@ -269,7 +297,7 @@ def create_manual_payment(unit_id: int, billing_month: str, created_at: str) -> 
         if unit is None:
             raise ValueError("Unknown unit")
         if unit["dues_amount_cents"] is None:
-            raise ValueError("Dues amount is not configured")
+            return None, "NoDues"
 
         states = conn.execute(
             "SELECT status FROM payments WHERE unit_id = %s AND billing_month = %s",
