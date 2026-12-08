@@ -35,30 +35,36 @@ export default function SchedulePanel({ communityId }) {
   }
 
   return (
-    <div>
-      <h2>Payment schedule</h2>
+    <div className="card">
+      <h2 className="card__title">Payment schedule</h2>
       {schedule ? (
-        <p aria-label="My schedule">
+        <p className="summary" aria-label="My schedule">
           Scheduled: day {schedule.day_of_month} of each month, {schedule.method}
           {schedule.active ? '' : ' (inactive)'}
         </p>
       ) : (
-        <form onSubmit={create} aria-label="New schedule">
-          <label>
-            Method{' '}
+        <form className="form form--inline" onSubmit={create} aria-label="New schedule">
+          <label className="field">
+            <span className="field__label">Method</span>
             <select value={method} onChange={(e) => setMethod(e.target.value)}>
               {METHODS.map((m) => (
                 <option key={m}>{m}</option>
               ))}
             </select>
-          </label>{' '}
-          <label>
-            Day <input value={day} onChange={(e) => setDay(e.target.value)} size={3} />
-          </label>{' '}
-          <label>
-            Payment token <input value={token} onChange={(e) => setToken(e.target.value)} />
-          </label>{' '}
-          <button type="submit">Create schedule</button>
+          </label>
+          <label className="field">
+            <span className="field__label">Day</span>
+            <input value={day} inputMode="numeric" onChange={(e) => setDay(e.target.value)} />
+          </label>
+          <label className="field">
+            <span className="field__label">Payment token</span>
+            <input value={token} autoComplete="off" onChange={(e) => setToken(e.target.value)} />
+          </label>
+          <div>
+            <button type="submit" className="btn btn--primary">
+              Create schedule
+            </button>
+          </div>
         </form>
       )}
       <Message result={result} />

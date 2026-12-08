@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import * as data from '../api/data.js'
 import { unitLabel } from '../demo.js'
+import Badge from './Badge.jsx'
 import Message from './Message.jsx'
 
 export default function PaymentsPanel({ communityId }) {
@@ -18,18 +19,23 @@ export default function PaymentsPanel({ communityId }) {
   }
 
   return (
-    <div>
-      <h2>Payment history</h2>
-      <form onSubmit={show} aria-label="Payment history">
-        <label>
-          Month <input value={month} onChange={(e) => setMonth(e.target.value)} size={8} />
-        </label>{' '}
-        <button type="submit">Show payments</button>
+    <div className="card">
+      <h2 className="card__title">Payment history</h2>
+      <form className="form form--inline" onSubmit={show} aria-label="Payment history">
+        <label className="field">
+          <span className="field__label">Month</span>
+          <input value={month} placeholder="YYYY-MM" onChange={(e) => setMonth(e.target.value)} />
+        </label>
+        <div>
+          <button type="submit" className="btn btn--secondary">
+            Show payments
+          </button>
+        </div>
       </form>
       <Message result={result} />
-      {payments && payments.length === 0 && <p>No payments for {month}.</p>}
+      {payments && payments.length === 0 && <p className="empty">No payments for {month}.</p>}
       {payments && payments.length > 0 && (
-        <table aria-label="Payments">
+        <table className="table" aria-label="Payments">
           <thead>
             <tr>
               <th>Unit</th>
@@ -43,12 +49,14 @@ export default function PaymentsPanel({ communityId }) {
           <tbody>
             {payments.map((p) => (
               <tr key={p.id}>
-                <td>{unitLabel(p.unit_id)}</td>
-                <td>{p.billing_month}</td>
-                <td>${(p.amount_cents / 100).toFixed(2)}</td>
-                <td>{p.method}</td>
-                <td>{p.status}</td>
-                <td>{p.attempt}</td>
+                <td data-label="Unit">{unitLabel(p.unit_id)}</td>
+                <td data-label="Month">{p.billing_month}</td>
+                <td data-label="Amount">${(p.amount_cents / 100).toFixed(2)}</td>
+                <td data-label="Method">{p.method}</td>
+                <td data-label="Status">
+                  <Badge status={p.status} />
+                </td>
+                <td data-label="Attempt">{p.attempt}</td>
               </tr>
             ))}
           </tbody>

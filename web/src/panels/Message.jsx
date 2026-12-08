@@ -2,5 +2,9 @@
 export default function Message({ result }) {
   if (!result) return null
   if (result.ok) return null
-  return <p role="alert">{result.detail}</p>
+  return (
+    <p role="alert" className="alert">
+      {result.detail}
+    </p>
+  )
 }

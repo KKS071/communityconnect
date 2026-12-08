@@ -1964,3 +1964,19 @@ checks: `tests/test_openapi_errors.py`: **21 passed** (19 fail against the code 
 evidence: CS 690 Final Project Milestone handout 5c ("answer every finding: fixed with a SHA, or rejected with a reason"); `docs/backend-design.md` §3, §4, §6, §7; S-6 D9, D22; Entries 85, 106, 112.
 
 risk: Findings 4 and 5 need the team to change `docs/backend-design.md` (contract wording); until then the contract and the backend differ on the documentation routes. Finding 1 remains as an accepted limitation. `evidence/final/green.txt` (Entry 107) predates these changes; this entry's full run (876 passed) supersedes it as the latest backend result.
+
+### Entry 115 — Design System and Mobile Layout for the Page
+
+artifact: `web/src/styles/tokens.css`, `base.css`, `components.css` (new), `web/src/panels/Badge.jsx` (new), and class names and structure in `web/src/App.jsx`, `web/src/main.jsx` (imports the styles), `web/index.html` (description, theme colours) and `web/src/panels/{Message,RequestsPanel,SchedulePanel,PaymentsPanel,ManagerPanel}.jsx`, from `agent-patches/AGENT-103-FINAL-design-system-mobile.patch`. `prompts/125-FINAL-Design-System-Mobile.md` and this entry, from `agent-patches/AGENT-105-FINAL-ledger-and-prompt-design-system.patch`. `docs/design-system.md` is prepared as `agent-patches/AGENT-104-FINAL-docs-design-system.patch` for a human to apply (`docs/` is human-owned) and is not in this commit. Branch `feat/final-milestone`, based on `b3f2196`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent; no subagent.
+
+prompts: Let's use a design language and system to make this mobile friendly and available for users; approved, go ahead with the design system (`prompts/125-FINAL-Design-System-Mobile.md`, section 1).
+
+review: Gustavo Abreu chose the approach (own tokens and plain CSS, no new dependency) and the look (calm, civic, trustworthy), and approved the bounded plan. He has not yet seen the page on a phone. Not changed: behaviour, API calls, `data.js`, and every visible text, role and ARIA name the page and characterization tests use.
+
+checks: `npm run coverage`: **59 passed** with no test changed; lines 100% (121/121), branches 93.82%. `npm run build`: OK (CSS 8.34 kB). Contrast: all 24 text colour pairs (light and dark, including every badge and alert) meet WCAG AA, from 6.37:1 to 17.85:1, computed with the WCAG relative-luminance formula. The page was not yet checked visually at phone, tablet and desktop widths (planned; needs the human's go-ahead to use the browser).
+
+evidence: Human request; AGENTS.md (no new dependency without asking); `docs/design/S-1.md` FA-1, `docs/design/S-6.md` FA-1/FA-2; WCAG 2.2 AA (contrast, target size, focus visible).
+
+risk: The layout has not been looked at on a real phone or screen reader yet; automated checks cover only contrast, the tests and the build. No accessibility audit tool (such as axe) was run. Dark mode follows the operating system and was checked only by contrast numbers.

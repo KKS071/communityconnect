@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import * as data from '../api/data.js'
 import { CATEGORIES, communityName } from '../demo.js'
+import Badge from './Badge.jsx'
 import Message from './Message.jsx'
 
 export default function RequestsPanel({ communityId }) {
@@ -38,43 +39,56 @@ export default function RequestsPanel({ communityId }) {
   }
 
   return (
-    <div>
-      <h2>Maintenance requests — {communityName(communityId)}</h2>
-      <form onSubmit={submit} aria-label="New request">
-        <label>
-          Category{' '}
+    <div className="card">
+      <h2 className="card__title">Maintenance requests — {communityName(communityId)}</h2>
+      <form className="form" onSubmit={submit} aria-label="New request">
+        <label className="field">
+          <span className="field__label">Category</span>
           <select value={category} onChange={(e) => setCategory(e.target.value)}>
             {CATEGORIES.map((c) => (
               <option key={c}>{c}</option>
             ))}
           </select>
-        </label>{' '}
-        <label>
-          Description{' '}
+        </label>
+        <label className="field">
+          <span className="field__label">Description</span>
           <input value={description} onChange={(e) => setDescription(e.target.value)} />
-        </label>{' '}
-        <button type="submit">Submit request</button>
+        </label>
+        <div>
+          <button type="submit" className="btn btn--primary">
+            Submit request
+          </button>
+        </div>
       </form>
       <Message result={result} />
       {requests.length === 0 ? (
-        <p>No requests yet.</p>
+        <p className="empty">No requests yet.</p>
       ) : (
-        <ul aria-label="My requests">
+        <ul className="list" aria-label="My requests">
           {requests.map((r) => (
             <li key={r.id}>
-              #{r.id} {r.category}: {r.description} — <strong>{r.status}</strong>
+              #{r.id} {r.category}: {r.description} — <Badge status={r.status} />
             </li>
           ))}
         </ul>
       )}
-      <form onSubmit={lookUp} aria-label="Look up a request">
-        <label>
-          Request id <input value={lookupId} onChange={(e) => setLookupId(e.target.value)} />
-        </label>{' '}
-        <button type="submit">Look up</button>
+      <form className="form form--inline" onSubmit={lookUp} aria-label="Look up a request">
+        <label className="field">
+          <span className="field__label">Request id</span>
+          <input
+            value={lookupId}
+            inputMode="numeric"
+            onChange={(e) => setLookupId(e.target.value)}
+          />
+        </label>
+        <div>
+          <button type="submit" className="btn btn--secondary">
+            Look up
+          </button>
+        </div>
       </form>
       {found && found.ok && (
-        <p aria-label="Looked-up request">
+        <p className="summary" aria-label="Looked-up request">
           #{found.data.id} {found.data.category}: {found.data.description} — {found.data.status}
         </p>
       )}

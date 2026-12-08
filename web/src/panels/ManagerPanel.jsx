@@ -23,11 +23,11 @@ export default function ManagerPanel({ communityId }) {
   }
 
   return (
-    <div>
-      <h2>Manager</h2>
-      <form onSubmit={record} aria-label="Manual payment">
-        <label>
-          Unit{' '}
+    <div className="card">
+      <h2 className="card__title">Manager</h2>
+      <form className="form form--inline" onSubmit={record} aria-label="Manual payment">
+        <label className="field">
+          <span className="field__label">Unit</span>
           <select value={unitId} onChange={(e) => setUnitId(e.target.value)}>
             {units.map((u) => (
               <option key={u.id} value={u.id}>
@@ -35,22 +35,32 @@ export default function ManagerPanel({ communityId }) {
               </option>
             ))}
           </select>
-        </label>{' '}
-        <label>
-          Billing month <input value={month} onChange={(e) => setMonth(e.target.value)} size={8} />
-        </label>{' '}
-        <button type="submit">Record manual payment</button>
+        </label>
+        <label className="field">
+          <span className="field__label">Billing month</span>
+          <input value={month} placeholder="YYYY-MM" onChange={(e) => setMonth(e.target.value)} />
+        </label>
+        <div>
+          <button type="submit" className="btn btn--primary">
+            Record manual payment
+          </button>
+        </div>
       </form>
-      {manual?.ok && <p role="status">Recorded: {manual.data.billing_month}, {manual.data.status}</p>}
+      {manual?.ok && <p role="status" className="alert alert--success">Recorded: {manual.data.billing_month}, {manual.data.status}</p>}
       <Message result={manual} />
-      <form onSubmit={startRun} aria-label="Payment run">
-        <label>
-          Run date (demo) <input value={today} onChange={(e) => setToday(e.target.value)} placeholder="YYYY-MM-DD" />
-        </label>{' '}
-        <button type="submit">Start payment run</button>
+      <form className="form form--inline" onSubmit={startRun} aria-label="Payment run">
+        <label className="field">
+          <span className="field__label">Run date (demo)</span>
+          <input value={today} onChange={(e) => setToday(e.target.value)} placeholder="YYYY-MM-DD" />
+        </label>
+        <div>
+          <button type="submit" className="btn btn--secondary">
+            Start payment run
+          </button>
+        </div>
       </form>
       {run?.ok && (
-        <p role="status">
+        <p role="status" className="alert alert--success">
           Charged {run.data.charged}, failed {run.data.failed}, skipped {run.data.skipped}
         </p>
       )}

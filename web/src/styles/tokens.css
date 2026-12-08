@@ -1,0 +1,85 @@
+/* CommunityConnect design tokens (docs/design-system.md). Calm, civic, trustworthy.
+   Every colour pair used for text meets WCAG 2.2 AA (4.5:1) on its background. */
+:root {
+  color-scheme: light dark;
+
+  /* Brand and neutrals */
+  --color-primary: #1d4ed8;          /* deep blue: buttons, links, focus */
+  --color-primary-strong: #1e3a8a;   /* hover, header */
+  --color-on-primary: #ffffff;
+  --color-bg: #f5f7fa;               /* page */
+  --color-surface: #ffffff;          /* cards */
+  --color-surface-muted: #eef2f7;    /* table header, inputs at rest */
+  --color-border: #cbd5e1;
+  --color-text: #0f172a;             /* slate 900 */
+  --color-text-muted: #475569;       /* slate 600 */
+
+  /* Status (badge background / text) */
+  --color-open-bg: #e0e7ff;        --color-open-fg: #3730a3;
+  --color-progress-bg: #fef3c7;    --color-progress-fg: #92400e;
+  --color-resolved-bg: #dcfce7;    --color-resolved-fg: #166534;
+  --color-paid-bg: #dcfce7;        --color-paid-fg: #166534;
+  --color-pending-bg: #e0f2fe;     --color-pending-fg: #075985;
+  --color-failed-bg: #fee2e2;      --color-failed-fg: #991b1b;
+
+  /* Feedback */
+  --color-danger-bg: #fef2f2;  --color-danger-border: #fca5a5;  --color-danger-fg: #991b1b;
+  --color-success-bg: #f0fdf4; --color-success-border: #86efac; --color-success-fg: #166534;
+
+  /* Type: system fonts, 16px base so phones never zoom into inputs */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.375rem;
+  --font-size-2xl: 1.75rem;
+  --line-height: 1.5;
+  --font-weight-medium: 500;
+  --font-weight-bold: 650;
+
+  /* Space: 4px grid */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-8: 3rem;
+
+  /* Shape and depth */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.06), 0 2px 8px rgb(15 23 42 / 0.06);
+  --focus-ring: 0 0 0 3px rgb(29 78 216 / 0.45);
+
+  /* Touch and layout */
+  --touch-target: 44px;
+  --container-max: 960px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-primary: #60a5fa;
+    --color-primary-strong: #93c5fd;
+    --color-on-primary: #0b1220;
+    --color-bg: #0b1220;
+    --color-surface: #111a2e;
+    --color-surface-muted: #18233b;
+    --color-border: #2c3a55;
+    --color-text: #e2e8f0;
+    --color-text-muted: #a3b0c2;
+
+    --color-open-bg: #27306b;      --color-open-fg: #c7d2fe;
+    --color-progress-bg: #4a3410;  --color-progress-fg: #fde68a;
+    --color-resolved-bg: #12402a;  --color-resolved-fg: #bbf7d0;
+    --color-paid-bg: #12402a;      --color-paid-fg: #bbf7d0;
+    --color-pending-bg: #0c3a52;   --color-pending-fg: #bae6fd;
+    --color-failed-bg: #4c1717;    --color-failed-fg: #fecaca;
+
+    --color-danger-bg: #3a1414;  --color-danger-border: #7f1d1d; --color-danger-fg: #fecaca;
+    --color-success-bg: #10301f; --color-success-border: #166534; --color-success-fg: #bbf7d0;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+    --focus-ring: 0 0 0 3px rgb(96 165 250 / 0.55);
+  }
+}
