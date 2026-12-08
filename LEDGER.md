@@ -2449,3 +2449,21 @@ checks: Documentation only; patch application, whitespace and scope checks passe
 evidence: Approved T3 plan; production v1 handover T3; S-1 R2; S-6 OQ4; current demo loader/page conventions.
 
 risk: Design precedes implementation. No base-table, loader, dependency or application change. Buckets are display groups, not SLAs. Optional admin refuses unsupported layouts.
+
+### Entry 138 — T3 S-19 API contract and invariants
+
+artifact: `docs/backend-design.md`, `prompts/148-PROD-S19-API-Contract.md` and this entry, through `agent-patches/AGENT-141-PROD-S19-API-Contract.patch`.
+Branch `feat/production-v1`, based on `4066f6f`. Commit: the commit adding this entry.
+
+tool: OpenAI Codex, 2026-12-08; main agent, building on independently reviewed S-19 design.
+
+prompts: Gustavo Abreu's approval of all seven T3 steps, quoted verbatim in `prompts/148-PROD-S19-API-Contract.md`.
+
+review: Gustavo Abreu approved scope and execution; he has not reviewed the resulting files.
+Main agent reviewed the diff and design references. No human review is invented.
+
+checks: Documentation only; patch, whitespace and scope checks passed. No tests run before test-writing step.
+
+evidence: docs/design/S-19.md; approved T3 plan; existing caller/error contract.
+
+risk: Contract precedes implementation. Existing endpoints retain their contract; aggregate response introduces no base-table migration.

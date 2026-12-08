@@ -142,6 +142,13 @@ None of these rules is enforced only in the page. The page shows what the API re
 | INV-21 | Only the submitter, still a resident of the community, reopens or follows up a request, and reopens only while `now − resolved_at < REOPEN_WINDOW_DAYS` days | S-2 R4, D9, D10, D11, AC-9, AC-41 | `access.require_resident` plus a submitter check; window check under the row lock. Planned (S-2) |
 | INV-22 | The manager request list and every `ManagerRequestOut` contain only requests of the path or request's community, each with that community's stored name | S-2 D5 | Query `WHERE r.community_id = %s` joined to `communities`. Planned (S-2) |
 | INV-23 | A follow-up links only to a `Resolved` request of the same caller, community and unit, and the link never changes | S-2 D10, AC-42 | Follow-up route under INV-21 access; INSERT only. Planned (S-2) |
+| INV-77 | The estate summary includes only communities where the caller holds admin; valid non-admins get exact 404, invalid callers retain 401 | S-19 D1–D3, AC-60 | access.require_admin_anywhere and ordered auth; planned T3 |
+| INV-78 | Scoped counts and Paid sums cannot multiply through joins; resident totals count distinct scoped resident users | S-19 D5–D7, D10, AC-61 | Separate aggregates; membership reads only in access.py; planned T3 |
+| INV-79 | Active-request age uses the same whole-second UTC as_of, original creation time, clamped whole days and setting-defined exclusive upper bounds | S-19 D4, D8–D9, AC-62 | app.clock.now, settings.ESTATE_REQUEST_AGE_BUCKET_DAYS and summary builder; planned T3 |
+| INV-80 | Recorded money includes only Paid amounts of scoped units, all methods; billing-month axis is scoped, sorted and zero-filled between first/last Paid month | S-19 D10–D11, AC-63 | db scoped payment aggregate and integer month indexing; planned T3 |
+| INV-81 | Each estate GET reads a consistent read-only snapshot; new calls/restarts read persisted data rather than client caches or stored summaries | S-19 D3–D4, AC-64 | One REPEATABLE READ READ ONLY transaction for role/count/aggregate reads; planned T3 |
+| INV-82 | Estate responses contain only the exact aggregate fields, never tokens, processor IDs, idempotency keys, individual user IDs or request descriptions | S-19 D10, §4, AC-64 | Explicit EstateSummaryOut nested models and SELECT projections; planned T3 |
+| INV-83 | Demo admin provisioning requires fake/demo settings, preserves the exact standard demo, rejects unsupported layout before inserts and is serialized/idempotent | S-19 D18–D21, AC-66 | seed.provision_demo_admin with access-only membership validation and transaction locks; planned T3 |
 
 Each INV gets at least one test that tries to break it (handout 2c). FINAL.md lists those tests
 in its invariant table.
@@ -178,6 +185,7 @@ match `^[1-9][0-9]*$` and be at most 9223372036854775807; anything else is `404 
 | `POST /requests/{request_id}/reopen` | — (ignored) | `200 RequestOut` | 401. 404: bad id, missing, or caller not its submitter and a resident there (managers included). 409 "Only a resolved request can be reopened". 409 "Reopen window has passed" | AC-9, AC-41 |
 | `POST /requests/{request_id}/follow-ups` | `{"category": str, "description": str}` (`RequestIn`) | `201 RequestOut` (the new request) | 401. 404 as reopen. 422: S-1's four messages. 409 "Only a resolved request can have a follow-up" | AC-42 |
 | `GET /requests/{request_id}/status-changes` | — | `200 list[StatusChangeOut]`, oldest first | 401; 404 (not the submitter-resident and not a manager of its community) | AC-40 |
+| `GET /admin/estate-summary` | — | `200 EstateSummaryOut`, one live scoped estate snapshot | 401 "Unknown user": existing caller checks. 404 "Not found": authenticated caller has no admin membership. 500 "Internal server error": unexpected failure. No query/body filters | AC-60 to AC-64 |
 | Any other path or method | — | — | 404 "Not found" (unknown path); 405 "Method Not Allowed" | — |
 
 **Response models:**
@@ -192,9 +200,32 @@ match `^[1-9][0-9]*$` and be at most 9223372036854775807; anything else is `404 
 follow-up route reuses `RequestIn` unchanged; `RequestIn` and `RequestOut` keep their exact fields
 (S-2 D12).
 
-**Page calls:** the page (`web/src/api/data.js`) uses only the eight routes above, through
-`/app/` in production and the Vite dev proxy in development. It needs no other route. The user
-selector sends `X-User-Id`.
+**S-19 response models** (exact shapes; nested fields are always present):
+- `RequestCountsOut = {open: int, in_progress: int, resolved: int}`.
+- `RequestAgeBucketOut = {min_days: int, max_days_exclusive: int|null, count: int}`.
+- `MonthlyPaidOut = {billing_month: str, amount_cents: int}`.
+- `EstateTotalsOut = {community_count: int, unit_count: int, resident_count: int,
+  requests_by_status: RequestCountsOut, requests_by_age: list[RequestAgeBucketOut], paid_cents: int}`.
+- `EstateCommunityOut = {community_id: int, community_name: str, unit_count: int,
+  resident_count: int, requests_by_status: RequestCountsOut,
+  requests_by_age: list[RequestAgeBucketOut], paid_cents: int, paid_by_month: list[MonthlyPaidOut]}`.
+- `EstateSummaryOut = {as_of: str, totals: EstateTotalsOut,
+  communities: list[EstateCommunityOut], paid_by_month: list[MonthlyPaidOut]}`.
+
+All counts and cents are nonnegative integers. Communities sort by ID, age groups by min_days,
+months by billing_month; max_days_exclusive is the only nullable field. Status keys map
+Open/In progress/Resolved to open/in_progress/resolved. Aging includes active requests only,
+floors elapsed days from original creation, clamps future timestamps to zero, and uses the
+whole-second UTC as_of from clock.now. The setting defines all bucket bounds returned to the
+page. Monthly series include all scoped Paid billing months (all methods, including manual),
+zero-fill first through last inclusive, and use the same axis per community. Without any
+scoped Paid payment, all monthly series are empty and paid_cents is zero. Empty communities
+with an admin membership still have a zero-valued row. See S-19 D5–D11 for complete semantics.
+
+**Page calls:** `web/src/api/data.js` uses the listed S-1/S-2/S-6 routes and, for admins,
+`getEstateSummary()` calling `/admin/estate-summary`. The user selector sends X-User-Id.
+All existing data-module exports keep their behavior. The estate panel renders once per
+admin user, with chart-equivalent tables and no cached summary surviving a user switch.
 
 ## 5. Check order
 
@@ -219,6 +250,14 @@ Every route checks in this order, and the first failure is returned (S-1 D6, S-6
 - **Step 6 runs under the request-row lock,** in this order:
   - `status`: unchanged, then must move to In progress first, then cannot move back;
   - `reopen`: not resolved, then window passed.
+
+**S-19 estate summary:** caller validation first (401); admin scope second (404), resolved
+by access.py in the same REPEATABLE READ READ ONLY transaction as all counts/aggregates.
+There are no path IDs, body or declared query parameters. Unknown query keys cannot widen
+scope. Every aggregate uses only the returned admin-role community IDs, even when the caller
+has other roles elsewhere. Separate unit, resident, request and payment aggregates prevent
+join fan-out. Capture clock.now once and truncate to whole UTC seconds for as_of and ages.
+The endpoint performs no writes or processor calls; a new GET reads a new database snapshot.
 
 FastAPI parses a declared body parameter before it runs dependencies (`fastapi/routing.py:472`
 vs `:529`, FastAPI 0.165.2). So **bodies are validated inside a dependency that depends on the
@@ -255,6 +294,12 @@ REQUEST_CATEGORIES, MAX_DESCRIPTION_CHARS, RETRY_DELAY_DAYS, MAX_PAYMENT_ATTEMPT
 (S-2 D9: `7` days, to be confirmed by Kundan Singh, review DD-5) stay named settings in
 `app/settings.py` (S-1 D8, S-6 D15). They are never hard-coded elsewhere.
 
+S-19 adds named display setting `ESTATE_REQUEST_AGE_BUCKET_DAYS = (7, 30)` in
+`app/settings.py` only (no environment variable). Read it at call time; it must be nonempty,
+strictly increasing positive integers. It produces [0,7), [7,30), [30,infinity) groups, not
+an SLA. Return actual bounds, so the page does not copy numeric limits. Demo provisioning
+uses existing DEMO_MODE and PROCESSOR; no new credentials or settings.
+
 ## 7. Spec layer
 
 - **Typed models:** `app/models.py` (task 2) holds the request models `RequestIn`, `ScheduleIn`,
@@ -264,3 +309,10 @@ REQUEST_CATEGORIES, MAX_DESCRIPTION_CHARS, RETRY_DELAY_DAYS, MAX_PAYMENT_ATTEMPT
 - **Response models:** they make INV-8 structural, because `ScheduleOut` has no `token` field.
 - **OpenAPI:** the models are published in the OpenAPI document. `docs/openapi.json` is exported
   after the last contract change (handout 2b).
+
+**S-19 OpenAPI publication:** publish EstateSummaryOut and its nested models
+EstateTotalsOut, EstateCommunityOut, RequestCountsOut, RequestAgeBucketOut and MonthlyPaidOut.
+GET /admin/estate-summary is available independent of DEMO_MODE; auth/scoping is mandatory.
+Regenerate docs/openapi.json after backend implementation, including its 401/404/500 error
+schemas. Tests/test_export_openapi.py route/model additions are explicitly approved contract
+changes; no locked acceptance/API test changes are authorized.
