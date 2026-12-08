@@ -2028,3 +2028,19 @@ checks: `python -m pytest -v`: **876 passed, 0 failed, 1 warning in 753.34 s** (
 evidence: CS 690 Final Project Milestone handout 4f (green run; run the lock check again before `v1.0`); Entries 107, 114, 116.
 
 risk: The lock check ran against the lock commit, not the tag, because `final-tests-locked` is not in this clone; it should be repeated against the tag once pushed. Intermittent dropped database connections may recur until `pgagent` is stopped.
+
+### Entry 119 — Lock Check Against the Pushed `final-tests-locked` Tag (Deliverables 4b, 4f)
+
+artifact: `evidence/final/lock-check-tag.txt` (raw output: the remote tag and the lock check against it). `prompts/129-FINAL-Lock-Check-Against-Tag.md` and this entry, from `agent-patches/AGENT-111-FINAL-ledger-and-prompt-lock-check-tag.patch`. Branch `feat/final-milestone`, based on `99b7783`. Commit: the commit on that branch that adds this entry (it updates PR #15).
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent; no subagent. Gustavo Abreu pushed the branch and the tag (the agent does not push).
+
+prompts: I pushed the tag again, check it; yes, add the ledger entry (`prompts/129-FINAL-Lock-Check-Against-Tag.md`, section 1).
+
+review: Gustavo Abreu pushed `feat/final-milestone` and opened PR #15 (https://github.com/KKS071/communityconnect/pull/15) after he was given write access to KKS071/communityconnect (the first push was refused with 403), and then pushed `final-tests-locked`. This completes handout 4b's "tag and push that commit" step. Entries 107 and 118 ran the lock check against `929b9ec` because the tag did not exist yet; this entry runs it against the tag.
+
+checks: `git ls-remote --tags origin final-tests-locked`: `929b9ecc1c1f851fe153cdf0e08a34c678805f4c refs/tags/final-tests-locked` (confirmed also through the GitHub API). `git diff --stat final-tests-locked origin/feat/final-milestone -- tests/api tests/acceptance`: no output (`evidence/final/lock-check-tag.txt`). PR #15 at `99b7783`: 38 commits, mergeable (`CLEAN`); no CI checks are configured on the repository.
+
+evidence: CS 690 Final Project Milestone handout 4b (tag `final-tests-locked` and push it), 4f (lock check; run it again before `v1.0`); Entries 94, 107, 118.
+
+risk: The tag was pushed after the build commits it guards were already on the branch, so it is the commit history, not the time of the push, that shows the lock came first (`929b9ec` precedes `b4dae5c`, task 2). The lock check must be run once more before `v1.0`.
