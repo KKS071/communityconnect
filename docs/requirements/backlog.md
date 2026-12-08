@@ -124,6 +124,54 @@ As a resident, I want to attach a photo to a maintenance request, so that the ma
 
 - **AC-29** Given R1 attaches a JPEG photo no larger than MAX_PHOTO_MB to a new request, When R1 submits it, Then the request’s detail page shows the photo.
 
+### S-19: Admin estate dashboard (production v1)
+
+As a management-company admin, I want a live overview of only the communities I administer,
+so that I can see communities served, units/residents, work orders and money recorded as paid.
+
+**Evidence:** Gustavo Abreu's production v1 request and explicit T3 approval, 2026-12-08;
+production v1 handover T3; S-1 R2; S-6 OQ4. This is a new human-requested production story,
+not a claim of new interview evidence. Design: `docs/design/S-19.md`; contract: backend design.
+
+- **AC-60** Given a caller is admin in Mountain Ridge and Pine Hollow and manager in Elm Court,
+  When they GET `/admin/estate-summary`, Then every count, name, request and amount includes only
+  Mountain Ridge and Pine Hollow; valid residents, managers, board members and users without
+  admin membership get exactly 404 `{"detail":"Not found"}`, while invalid/unknown callers get
+  the existing 401 `{"detail":"Unknown user"}`. Caller-supplied query IDs cannot widen scope.
+- **AC-61** Given scoped community A has two units and two resident users, B has one unit and
+  one resident user also resident in A, and other-role/out-of-scope memberships exist, When the
+  admin reads the summary, Then per-community units/residents are A 2/2 and B 1/1, estate units
+  are 3 and distinct estate residents are 2; empty scoped communities still have zero rows,
+  and unrelated joins cannot multiply any count.
+- **AC-62** Given a frozen UTC as_of with Open requests aged 0, 6 and 7 days, In progress requests
+  aged 29 and 30 days and one future-created request, plus a Resolved request aged 100 days,
+  When the summary is read, Then status totals are open 3, in_progress 3, resolved 1; default
+  active-age groups [0,7), [7,30), [30,infinity) contain 3, 2 and 1. Ages use original creation,
+  future ages clamp to zero, settings are read at use time, and the exact returned bounds
+  come from ESTATE_REQUEST_AGE_BUCKET_DAYS in app/settings.py.
+- **AC-63** Given scoped Paid amounts are A January 10000 cents, A March 20000 cents (manual),
+  and B March 5000 cents, with additional Failed/Pending amounts and an out-of-scope Paid
+  payment in December, When the summary is read, Then estate paid_cents is 35000, A is 30000,
+  B is 5000, and estate January/February/March values are 10000/0/25000. Every community uses
+  that same monthly axis; billing_month determines grouping, and outside payments neither
+  change totals nor expand the axis. With no scoped Paid payments, totals are zero and all
+  monthly series are empty.
+- **AC-64** Given persisted scoped data changes between GETs or the app restarts, When the admin
+  refreshes the summary, Then the response reflects the current database in a consistent
+  read-only snapshot with one whole-second UTC as_of; only the exact aggregate response
+  fields appear, without individual user IDs, descriptions, tokens or processor metadata.
+- **AC-65** Given the admin is selected, When the page loads or Refresh is used, Then exactly one
+  Estate overview shows totals, stored community names, the status bar chart, paid-month line
+  chart and equivalent accessible tables with server-derived age labels. Loading, failure/Retry,
+  zero requests and no paid payments have explicit states. Switching users clears old values
+  and ignores stale responses; non-admin users neither see nor request the dashboard.
+- **AC-66** Given the standard eight-user demo with fake processor and demo mode enabled, When
+  scripts/add_demo_admin.py runs, Then ADMIN user 9 is added with admin memberships only in
+  Mountain Ridge and Pine Hollow, original IDs/data remain unchanged, and repeated/concurrent
+  invocations return 9 without duplicates. Unsafe settings or unsupported IDs/layout/sequence
+  are refused before inserts, with the S-19 exact messages; the ordinary loader remains the
+  original eight-user loader with no initial payments.
+
 ## 4c. INVEST check
 
 | Story | I    | N    | V    | E    | S    | T    | Problems for each fail                                                                                                                                                         |

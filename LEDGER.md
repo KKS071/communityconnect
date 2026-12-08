@@ -2467,3 +2467,21 @@ checks: Documentation only; patch, whitespace and scope checks passed. No tests 
 evidence: docs/design/S-19.md; approved T3 plan; existing caller/error contract.
 
 risk: Contract precedes implementation. Existing endpoints retain their contract; aggregate response introduces no base-table migration.
+
+### Entry 139 — T3 S-19 acceptance criteria and traceability
+
+artifact: `docs/requirements/backlog.md`, `docs/requirements/traceability.md`, `prompts/149-PROD-S19-Acceptance-Criteria.md` and this entry, through `agent-patches/AGENT-142-PROD-S19-Acceptance-Criteria.patch`.
+Branch `feat/production-v1`, based on `6a0212f`. Commit: the commit adding this entry.
+
+tool: OpenAI Codex, 2026-12-08; main agent, criteria derived from approved S-19 design and API contract.
+
+prompts: Gustavo Abreu's approval of all seven T3 steps, quoted verbatim in `prompts/149-PROD-S19-Acceptance-Criteria.md`.
+
+review: Gustavo Abreu approved scope and execution; he has not reviewed the resulting files.
+Main agent reviewed the diff and design references. No human review is invented.
+
+checks: Documentation only; AC/INV ranges checked against accepted/proposed IDs, patch application and whitespace/scope checks passed. No tests run before tests-first step.
+
+evidence: docs/design/S-19.md; backend design INV-77..83 and estate contract; approved human request.
+
+risk: Traceability names planned artifacts, not passing tests. No existing acceptance criterion or test expected value changed.

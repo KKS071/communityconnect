@@ -58,3 +58,19 @@ Final execution evidence is available in:
 
 The final regression execution reported 202 passed
 and 94.34% combined statement and branch coverage.
+
+## Production v1 S-19 (planned tests; not a passing-results claim)
+
+Source: Gustavo Abreu's approved admin estate request and docs/design/S-19.md, backed by the
+backend contract INV-77..83. The tests below are to be written first by the test-writer role.
+Execution results are recorded in LEDGER.md, not inferred from this matrix.
+
+| Story | AC | Contract | Planned test artifact |
+|---|---|---|---|
+| S-19 | AC-60 | INV-77 | tests/test_estate_summary.py; tests/test_export_openapi.py |
+| S-19 | AC-61 | INV-78 | tests/test_estate_summary.py |
+| S-19 | AC-62 | INV-79 | tests/test_estate_summary.py |
+| S-19 | AC-63 | INV-80 | tests/test_estate_summary.py |
+| S-19 | AC-64 | INV-81, INV-82 | tests/test_estate_summary.py |
+| S-19 | AC-65 | S-19 D12–D17 | web/src/panels/estate.test.jsx; web/src/api/data.test.js |
+| S-19 | AC-66 | INV-83 | tests/test_estate_demo.py |
