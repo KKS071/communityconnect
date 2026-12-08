@@ -1,11 +1,13 @@
-// A small in-memory fake of the eight API routes the page uses (docs/backend-design.md §4), for
-// the page's component tests (handout 5b). Install it with vi.stubGlobal('fetch', api.fetch).
+// A small in-memory fake of the thirteen API routes the page uses (docs/backend-design.md §4: the
+// eight S-1 and S-6 routes and the five S-2 routes), for the page's component tests (handout 5b).
+// Install it with vi.stubGlobal('fetch', api.fetch).
 //
 // Statuses, messages and response bodies follow the contract: §3 error shape {"detail": ...},
-// §4 routes and response models (ScheduleOut has no token, INV-8), §5 check order (S-1 D6 for
-// requests), and S-6 D21, D25, D34, D36, D37. The people, communities and units are the demo
-// memberships in ../demo.js; Mountain Ridge's dues are 18500 cents (scripts/load_demo_data.py),
-// and no other community has dues set (S-6 D14, D30).
+// §4 routes and response models (ScheduleOut has no token, INV-8; ManagerRequestOut and
+// StatusChangeOut, S-2 §4), §5 check order (S-1 D6 for requests; the S-2 rows), S-6 D21, D25,
+// D34, D36, D37, and S-2 R1 to R4, D2, D3, D5, D7, D9, D10, D11. The people, communities and
+// units are the demo memberships in ../demo.js; Mountain Ridge's dues are 18500 cents
+// (scripts/load_demo_data.py), and no other community has dues set (S-6 D14, D30).
 //
 // Simplifications (only what the page flows need; the real rules are in S-6 and backend-design):
 // - The fake processor approves every charge, so a due schedule's attempt 1 becomes Paid at once.
@@ -19,7 +21,20 @@
 // - Manual payments (D37, D27): an existing Paid month gives "Payment already recorded" before the
 //   dues are checked; "Scheduled payment is pending" cannot happen because nothing is Pending.
 // - created_at is the current UTC time; ids start at 1 per fake.
-import { CATEGORIES, MEMBERSHIPS, UNITS } from '../demo.js'
+// - S-2: the clock is the browser's UTC time unless a test sets `api.state.now` to an ISO time
+//   (it stands in for app/clock.py::now(), S-2 D6). REOPEN_WINDOW_DAYS below stands in for the
+//   setting in app/settings.py (S-2 D9); tests import it rather than repeat the number.
+// - S-2: there is no row lock (D4), no concurrency and no events hook (D8); one fake caller acts at
+//   a time. Board members and admins have no S-2 access, as in the contract. Follow-ups share the
+//   S-1 request-body rules above (so "Description is too long" is not modelled there either).
+// - S-2: a status-change row records the caller's role; a reopened request's created_at is kept.
+import { CATEGORIES, COMMUNITIES, MEMBERSHIPS, UNITS } from '../demo.js'
+
+/** Stands in for settings.REOPEN_WINDOW_DAYS (S-2 D9). */
+export const REOPEN_WINDOW_DAYS = 7
+const DAY_MS = 24 * 60 * 60 * 1000
+const STATUSES = ['Open', 'In progress', 'Resolved'] // also the manager list's order (S-2 D5)
+const FORWARD = { Open: 'In progress', 'In progress': 'Resolved' } // S-2 R2, a manager's moves
 
 const DUES_CENTS = { 1: 18500 }
 const ID = /^[1-9][0-9]*$/
@@ -56,8 +71,18 @@ function validDate(text) {
 }
 
 export function createFakeApi() {
-  const state = { requests: [], schedules: [], payments: [], nextId: 1, calls: [] }
-  const nowIso = () => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
+  const state = {
+    requests: [],
+    schedules: [],
+    payments: [],
+    changes: [],
+    nextId: 1,
+    nextChangeId: 1,
+    now: null, // an ISO time a test sets to move the clock (S-2 D6); null is the real time
+    calls: [],
+  }
+  const nowIso = () =>
+    (state.now === null ? new Date() : new Date(state.now)).toISOString().replace(/\.\d{3}Z$/, 'Z')
 
   function caller(headers) {
     const raw = headers.get('X-User-Id')
@@ -140,8 +165,8 @@ export function createFakeApi() {
 
   // --- routes --------------------------------------------------------------------------------
 
-  function postRequest(user, cid, text) {
-    const m = membership(user, cid, 'resident')
+  // RequestIn (S-1 D6, D7): shared by a new request and a follow-up (S-2 D10).
+  function requestIn(text) {
     const b = body(text)
     if (typeof b.category !== 'string' || typeof b.description !== 'string') {
       fail(422, 'Invalid request body')
@@ -149,18 +174,29 @@ export function createFakeApi() {
     const description = b.description.trim()
     if (description === '') fail(422, 'Description is required') // S-1 D6: description first
     if (!CATEGORIES.includes(b.category)) fail(422, 'Unknown category')
+    return { category: b.category, description }
+  }
+
+  function addRequest(user, cid, unitId, fields, related) {
     const r = {
       id: state.nextId++,
       community_id: cid,
-      unit_id: m.unit,
+      unit_id: unitId,
       submitted_by: user,
-      category: b.category,
-      description,
+      category: fields.category,
+      description: fields.description,
       status: 'Open',
       created_at: nowIso(),
+      related_request_id: related, // S-2 D10: set only at creation
     }
     state.requests.push(r)
-    return json(201, requestOut(r))
+    return r
+  }
+
+  function postRequest(user, cid, text) {
+    const m = membership(user, cid, 'resident')
+    const fields = requestIn(text)
+    return json(201, requestOut(addRequest(user, cid, m.unit, fields, null)))
   }
 
   function listRequests(user, cid) {
@@ -261,6 +297,121 @@ export function createFakeApi() {
     return json(201, paymentOut(addPayment(uid, b.billing_month, 'manual')))
   }
 
+  // --- S-2 routes (docs/design/S-2.md §4, §6; backend-design §4, §5) ----------------------------
+
+  const hasRole = (user, community, role) =>
+    MEMBERSHIPS.some((m) => m.user === user && m.community === community && m.role === role)
+
+  const changesOf = (rid) => state.changes.filter((c) => c.request_id === rid).sort((a, b) => a.id - b.id)
+
+  // ManagerRequestOut (S-2 §4): status_changed_at is the latest change's time, else created_at.
+  function managerRequestOut(r) {
+    const latest = changesOf(r.id).at(-1)
+    return {
+      id: r.id,
+      community_id: r.community_id,
+      community_name: COMMUNITIES.find((c) => c.id === r.community_id).name,
+      unit_id: r.unit_id,
+      unit_label: UNITS.find((u) => u.id === r.unit_id).label,
+      category: r.category,
+      description: r.description,
+      status: r.status,
+      created_at: r.created_at,
+      status_changed_at: latest ? latest.changed_at : r.created_at,
+      related_request_id: r.related_request_id,
+    }
+  }
+
+  // StatusChangeOut (S-2 §4, D7): the role, never the user id.
+  const statusChangeOut = (c) => ({
+    id: c.id,
+    from_status: c.from_status,
+    to_status: c.to_status,
+    changed_by_role: c.changed_by_role,
+    changed_at: c.changed_at,
+  })
+
+  // S-2 R3: every accepted change records exactly one row, with the status before and after.
+  function recordChange(r, to, user, role) {
+    state.changes.push({
+      id: state.nextChangeId++,
+      request_id: r.id,
+      from_status: r.status,
+      to_status: to,
+      changed_by: user,
+      changed_by_role: role,
+      changed_at: nowIso(),
+    })
+    r.status = to
+  }
+
+  // §5 step 3 through the request: a missing or hidden request is the same 404 (INV-2).
+  function findRequest(rid) {
+    const r = state.requests.find((x) => x.id === rid)
+    if (!r) fail(404, 'Not found')
+    return r
+  }
+
+  // S-2 R4, D10: the submitter, still a resident of the request's community.
+  function submitterRequest(user, rid) {
+    const r = findRequest(rid)
+    if (r.submitted_by !== user || !hasRole(user, r.community_id, 'resident')) fail(404, 'Not found')
+    return r
+  }
+
+  function managerRequests(user, cid) {
+    membership(user, cid, 'manager') // S-2 R1
+    const rows = state.requests
+      .filter((r) => r.community_id === cid) // S-2 D5, INV-22
+      .sort(
+        (a, b) =>
+          STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status) ||
+          (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0) ||
+          a.id - b.id,
+      )
+    return json(200, rows.map(managerRequestOut))
+  }
+
+  function changeStatus(user, rid, text) {
+    const r = findRequest(rid)
+    if (!hasRole(user, r.community_id, 'manager')) fail(404, 'Not found') // S-2 R1, AC-10, AC-43
+    const b = body(text)
+    if (typeof b.status !== 'string') fail(422, 'Invalid request body')
+    if (!STATUSES.includes(b.status)) fail(422, 'Unknown status') // case-sensitive (S-2 D2)
+    // S-2 D3, in state order.
+    if (b.status === r.status) fail(409, 'Status is unchanged')
+    if (r.status === 'Open' && b.status === 'Resolved') fail(409, 'Status must move to In progress first')
+    if (FORWARD[r.status] !== b.status) fail(409, 'Status cannot move back')
+    recordChange(r, b.status, user, 'manager')
+    return json(200, managerRequestOut(r))
+  }
+
+  function reopen(user, rid) {
+    const r = submitterRequest(user, rid) // the body is ignored (S-2 §4)
+    if (r.status !== 'Resolved') fail(409, 'Only a resolved request can be reopened')
+    // S-2 R4: resolved_at is the latest change to Resolved; none at all is D11's case.
+    const resolved = changesOf(r.id).filter((c) => c.to_status === 'Resolved').at(-1)
+    if (!resolved || Date.parse(nowIso()) - Date.parse(resolved.changed_at) >= REOPEN_WINDOW_DAYS * DAY_MS) {
+      fail(409, 'Reopen window has passed')
+    }
+    recordChange(r, 'Open', user, 'resident')
+    return json(200, requestOut(r))
+  }
+
+  function followUp(user, rid, text) {
+    const old = submitterRequest(user, rid)
+    const fields = requestIn(text) // §5: the body's 422s come before the 409
+    if (old.status !== 'Resolved') fail(409, 'Only a resolved request can have a follow-up')
+    return json(201, requestOut(addRequest(user, old.community_id, old.unit_id, fields, old.id)))
+  }
+
+  function statusChanges(user, rid) {
+    const r = findRequest(rid)
+    const submitter = r.submitted_by === user && hasRole(user, r.community_id, 'resident')
+    if (!submitter && !hasRole(user, r.community_id, 'manager')) fail(404, 'Not found') // S-2 D7
+    return json(200, changesOf(r.id).map(statusChangeOut))
+  }
+
   const routes = [
     [/^\/communities\/([^/]+)\/requests$/, { POST: (u, [c], q, t) => postRequest(u, pathId(c), t), GET: (u, [c]) => listRequests(u, pathId(c)) }],
     [/^\/requests\/([^/]+)$/, { GET: (u, [r]) => getRequest(u, pathId(r)) }],
@@ -272,6 +423,11 @@ export function createFakeApi() {
       /^\/communities\/([^/]+)\/units\/([^/]+)\/manual-payments$/,
       { POST: (u, [c, n], q, t) => manualPayment(u, pathId(c), pathId(n), t) },
     ],
+    [/^\/communities\/([^/]+)\/manager\/requests$/, { GET: (u, [c]) => managerRequests(u, pathId(c)) }],
+    [/^\/requests\/([^/]+)\/status$/, { POST: (u, [r], q, t) => changeStatus(u, pathId(r), t) }],
+    [/^\/requests\/([^/]+)\/reopen$/, { POST: (u, [r]) => reopen(u, pathId(r)) }],
+    [/^\/requests\/([^/]+)\/follow-ups$/, { POST: (u, [r], q, t) => followUp(u, pathId(r), t) }],
+    [/^\/requests\/([^/]+)\/status-changes$/, { GET: (u, [r]) => statusChanges(u, pathId(r)) }],
   ]
 
   async function fakeFetch(input, init = {}) {

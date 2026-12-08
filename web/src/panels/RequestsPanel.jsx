@@ -12,6 +12,7 @@ export default function RequestsPanel({ communityId }) {
   const [result, setResult] = useState(null)
   const [lookupId, setLookupId] = useState('')
   const [found, setFound] = useState(null)
+  const [history, setHistory] = useState(null)
 
   async function refresh() {
     const res = await data.listRequests(communityId)
@@ -35,7 +36,17 @@ export default function RequestsPanel({ communityId }) {
 
   async function lookUp(event) {
     event.preventDefault()
-    setFound(await data.getRequest(lookupId))
+    const res = await data.getRequest(lookupId)
+    setFound(res)
+    // S-2 D7: the resident sees the request's status history with it.
+    setHistory(res.ok ? await data.listStatusChanges(res.data.id) : null)
+  }
+
+  // S-2 AC-9 and AC-41: the submitter reopens a Resolved request within the window; the server
+  // answers "Reopen window has passed" after it.
+  async function reopen(requestId) {
+    setResult(await data.reopenRequest(requestId))
+    await refresh()
   }
 
   return (
@@ -72,6 +83,11 @@ export default function RequestsPanel({ communityId }) {
               <time className="list__meta" dateTime={r.created_at}>
                 {String(r.created_at).slice(0, 10)}
               </time>
+              {r.status === 'Resolved' && (
+                <button type="button" className="btn btn--secondary" onClick={() => reopen(r.id)}>
+                  Reopen
+                </button>
+              )}
             </li>
           ))}
         </ul>
@@ -100,6 +116,18 @@ export default function RequestsPanel({ communityId }) {
         </p>
       )}
       <Message result={found} />
+      {history && history.ok && history.data.length > 0 && (
+        <ol className="list" aria-label="Status history">
+          {history.data.map((c) => (
+            <li key={c.id}>
+              {c.from_status} → {c.to_status}
+              <span className="list__meta">
+                {c.changed_by_role ? `by the ${c.changed_by_role}` : 'recorded'} · {String(c.changed_at).slice(0, 10)}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   )
 }

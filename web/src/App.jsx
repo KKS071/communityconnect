@@ -8,6 +8,7 @@ import RequestsPanel from './panels/RequestsPanel.jsx'
 import SchedulePanel from './panels/SchedulePanel.jsx'
 import PaymentsPanel from './panels/PaymentsPanel.jsx'
 import ManagerPanel from './panels/ManagerPanel.jsx'
+import ManagerRequestsPanel from './panels/ManagerRequestsPanel.jsx'
 
 const ROLE_NAMES = { resident: 'Resident', manager: 'Manager', board_member: 'Board member' }
 
@@ -68,6 +69,7 @@ export default function App() {
             )}
             {m.role === 'manager' && (
               <>
+                <ManagerRequestsPanel key={`mr-${userId}`} communityId={m.community} />
                 <PaymentsPanel key={`p-${userId}`} communityId={m.community} />
                 <ManagerPanel key={`m-${userId}`} communityId={m.community} />
               </>

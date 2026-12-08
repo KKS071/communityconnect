@@ -2156,3 +2156,19 @@ checks: `python -m pytest tests/test_s2_status.py tests/test_export_openapi.py`:
 evidence: `docs/design/S-2.md`; `docs/backend-design.md` §1, §2 INV-18 to INV-23, §4, §5, §6; backlog AC-7 to AC-10, AC-39 to AC-43; run output `agent-patches/.work/runs/s2-full.txt` (git-ignored).
 
 risk: No mutation run on the new code yet. `request_status_changes` is append-only by code only; the database trigger proposed for NFR-5 is not built. `REOPEN_WINDOW_DAYS = 7` is still Proposed (DD-5, Kundan Singh).
+
+### Entry 127 — S-2 Page: Manager Request List, Reopen and Status History
+
+artifact: `web/src/api/data.js`, `web/src/panels/ManagerRequestsPanel.jsx` (new), `web/src/App.jsx`, `web/src/panels/RequestsPanel.jsx`, from `agent-patches/AGENT-122-PROD-s2-page.patch`; `web/src/test/fakeApi.js`, `web/src/panels/s2.test.jsx` (new), `web/src/api/data.test.js`, from `agent-patches/AGENT-123-PROD-s2-page-tests.patch`. `prompts/137-PROD-S2-Page.md` and this entry, from `agent-patches/AGENT-125-PROD-ledger-and-prompt-s2-page.patch`. Branch `feat/production-v1`, based on `965d1a0`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026. The main agent wrote the page code; the `test-writer` subagent wrote the page tests and the fake API's S-2 routes from the criteria and the contract.
+
+prompts: Yes, please start the next stage and continue until you are complete with all stages (`prompts/137-PROD-S2-Page.md`, section 1).
+
+review: Gustavo Abreu asked the agent to carry S-2 through every stage; he has not reviewed the page. All network calls stay in `web/src/api/data.js`. No existing test's expected value changed; `tests/characterization` is untouched.
+
+checks: In `web/`: `npm test -- --coverage`: **81 passed** (6 files), 99.33% of lines, 93.51% of branches. `npm run build`: passed. Backend unchanged since Entry 126 (1028 passed).
+
+evidence: `docs/design/S-2.md`; `docs/backend-design.md` §4 (S-2 rows, page calls); backlog AC-7 to AC-10, AC-39 to AC-43; run output `agent-patches/.work/runs/s2-page-cov.txt` (git-ignored).
+
+risk: The page has no follow-up button yet; AC-42 is covered on the page only through `data.followUpRequest`. Not checked by hand in a browser or by the `contract-checker` yet.
