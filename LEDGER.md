@@ -1740,3 +1740,19 @@ checks: `python -m pytest tests/test_manual_payment_errors.py`: **15 passed**. F
 evidence: CS 690 Final Project Milestone handout 4d (bounded task; reviewer report saved in `evidence/final/`); `docs/design/S-6.md` D13, D27, D28, D30, D37, OQ5; `docs/backend-design.md` §2, §4, §5; `docs/decisions/CD-001-architecture-decisions-for-acceptance.md` CD-3, CD-4; `docs/plans/backend-plan.md` task 7.
 
 risk: The manual-payment endpoint records no audit trail of who entered a payment and accepts a future billing month (S-6 D9, D37, unchanged). The suite result covers tasks 7 and 8 together, not each alone. The `reviewer` run on task 7 (handout 4d, plan) has not run yet. The task 6 reviewer finding remains open.
+
+### Entry 101 — Task 8: `seed.set_request_status` for the AC-6 Demo (S-1 D13, D17 FA-4)
+
+artifact: `tests/test_seed.py` (new; 6 test functions, 17 cases), from `agent-patches/AGENT-65-FINAL-task-8-seed-status-tests.patch`, written first; `app/seed.py` (`REQUEST_STATUSES` and `set_request_status(request_id, status)`), from `agent-patches/AGENT-66-FINAL-task-8-set-request-status.patch`. `prompts/111-FINAL-task-8-Set-Request-Status.md` and this entry, from `agent-patches/AGENT-67b-FINAL-ledger-and-prompt-task-8.patch`. Plan task 8 of `docs/plans/backend-plan.md`. Branch `feat/final-milestone`, based on `fbb88ae`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026. The `test-writer` subagent wrote `tests/test_seed.py` from S-1 D13, D17 (FA-4), D21 and AC-6 before the code changed; the main agent wrote the function, applied the patches and ran the checks.
+
+prompts: Commit task 6 when the suite finishes, let's complete the rest of the tasks; continue with Phase 5, task 8; commit task 7 and 8 when the suite finishes (`prompts/111-FINAL-task-8-Set-Request-Status.md`, section 1).
+
+review: Gustavo Abreu asked to complete the remaining tasks of the approved backend plan and to commit tasks 7 and 8 when the suite finished; he did not approve a separate task 8 plan or review the test patch. The function follows S-1 D17 FA-4 exactly: `ValueError` for an unknown request id or a status other than `Open`, `In progress` or `Resolved` (exact, case-sensitive); the API still exposes no status change (D13, S-2), checked by 405 for PATCH and PUT. Test-writer open point: D17 does not say whether setting the status a request already has is allowed; it is allowed and not tested.
+
+checks: `python -m pytest tests/test_seed.py`: **17 passed** (the subagent's report estimated 18 cases; pytest collected 17). Full `python -m pytest`, run with tasks 7 and 8 both applied: **820 passed, 0 failed, 1 warning in 720.34 s** (Entry 100). No other test changed.
+
+evidence: CS 690 Final Project Milestone handout 4d; `docs/design/S-1.md` D13, D17, D21 (FA-4); `docs/requirements/backlog.md` AC-6; `docs/plans/backend-plan.md` task 8.
+
+risk: `set_request_status` changes data without any authorization; it is for the demo loader and tests only and has no endpoint. The suite result covers tasks 7 and 8 together.

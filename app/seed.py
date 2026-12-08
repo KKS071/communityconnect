@@ -67,3 +67,23 @@ def set_dues(community_id: int, dues_amount_cents: int) -> None:
         ).fetchone()
         if row is None:
             raise ValueError("unknown community")
+
+
+REQUEST_STATUSES = ("Open", "In progress", "Resolved")  # S-1 section 5
+
+
+def set_request_status(request_id: int, status: str) -> None:
+    """Set a request's status for the demonstration of AC-6 (S-1 D13, D17 FA-4). The API exposes
+    no status change (S-2). Raise ValueError for an unknown request id or a status other than
+    Open, In progress or Resolved (exact, case-sensitive)."""
+    if status not in REQUEST_STATUSES:
+        raise ValueError("status must be Open, In progress or Resolved")
+    if type(request_id) is not int:
+        raise ValueError("unknown request")
+    db.init_db()
+    with db.connect() as conn:
+        row = conn.execute(
+            "UPDATE requests SET status = %s WHERE id = %s RETURNING id", (status, request_id)
+        ).fetchone()
+        if row is None:
+            raise ValueError("unknown request")
