@@ -19,7 +19,7 @@ from pydantic import ValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import clock, db, events, models, payments, processor, settings
-from app.access import (NotFound, require_any_manager, require_manager, require_payment_viewer,
+from app.access import (NotFound, estate_resident_counts, require_admin_anywhere, require_any_manager, require_manager, require_payment_viewer,
                         require_request_viewer, require_resident, require_submitter,
                         require_unit_in_community)
 from app.auth import current_user
@@ -35,11 +35,14 @@ _PUBLISHED_MODELS = (
     models.RequestIn, models.ScheduleIn, models.ManualPaymentIn, models.PaymentRunIn,
     models.RequestOut, models.ScheduleOut, models.PaymentOut, models.RunResultOut,
     models.ErrorOut, models.StatusIn, models.ManagerRequestOut, models.StatusChangeOut,
+    models.RequestCountsOut, models.RequestAgeBucketOut, models.MonthlyPaidOut,
+    models.EstateTotalsOut, models.EstateCommunityOut, models.EstateSummaryOut,
 )
 
 # The error statuses each route can return (backend-design section 4), published in the OpenAPI
 # document with the section 3 body {"detail": "<message>"} (contract check 5c, finding 3).
 _ERROR_STATUSES = {
+    ("get", "/admin/estate-summary"): ("401", "404", "500"),
     ("post", "/communities/{community_id}/requests"): ("401", "404", "422"),
     ("get", "/communities/{community_id}/requests"): ("401", "404"),
     ("get", "/requests/{request_id}"): ("401", "404"),
@@ -214,6 +217,16 @@ def create_app() -> FastAPI:
     async def _server_error(request: Request, exc: Exception):
         # Section 3; S-6 D36 step 6: never a traceback in the body.
         return JSONResponse(status_code=500, content={"detail": "Internal server error"})
+
+    @app.get("/admin/estate-summary", response_model=models.EstateSummaryOut)
+    def get_estate_summary(user: int = Depends(current_user)):
+        # Scope and all aggregates share one read-only MVCC snapshot (S-19 D3).
+        as_of = clock.now().astimezone(timezone.utc).replace(microsecond=0)
+        with db.connect() as conn:
+            conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+            community_ids = require_admin_anywhere(conn, user)
+            resident_counts, resident_total = estate_resident_counts(conn, community_ids)
+            return db.estate_summary(conn, community_ids, resident_counts, resident_total, as_of)
 
     @app.post("/communities/{community_id}/requests", status_code=201,
               response_model=models.RequestOut, openapi_extra=_request_body(models.RequestIn))

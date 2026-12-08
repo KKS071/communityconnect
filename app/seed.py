@@ -3,8 +3,9 @@
 Each function enforces the section 5 rules and raises ValueError on a violation."""
 
 import psycopg
+from psycopg import sql
 
-from app import clock, db
+from app import access, clock, db, settings
 
 ROLES = ("resident", "board_member", "manager", "admin")
 
@@ -99,3 +100,47 @@ def schema_is_empty() -> bool:
     db.init_db()
     with db.connect() as conn:
         return conn.execute("SELECT 1 FROM communities LIMIT 1").fetchone() is None
+
+
+# ---------------------------------------------------------------- S-19 optional standard demo
+
+def provision_demo_admin() -> int:
+    """Opt in to ADMIN9 for the unmodified base-demo identities (S-19 D18-D21).
+
+    Operational rows may change; identities/layout must not. Locks precede all layout
+    reads, so concurrent calls validate the freshly committed state at READ COMMITTED.
+    """
+    if not settings.DEMO_MODE or settings.PROCESSOR != "fake":
+        raise ValueError("Demo admin provisioning requires demo mode and fake processor")
+    try:
+        with db.connect() as conn:
+            conn.execute("SET TRANSACTION ISOLATION LEVEL READ COMMITTED")
+            conn.execute("LOCK TABLE users, communities, units IN SHARE ROW EXCLUSIVE MODE")
+            access.lock_demo_memberships(conn)
+            communities = conn.execute("SELECT id, name FROM communities ORDER BY id").fetchall()
+            units = conn.execute("SELECT id, community_id, label FROM units ORDER BY id").fetchall()
+            users = [r["id"] for r in conn.execute("SELECT id FROM users ORDER BY id").fetchall()]
+            if ([(r["id"], r["name"]) for r in communities] != [
+                    (1, "Mountain Ridge"), (2, "Pine Hollow"), (3, "Elm Court")]
+                    or [(r["id"], r["community_id"], r["label"]) for r in units] != [
+                        (1, 1, "12"), (2, 1, "20"), (3, 1, "14"), (4, 2, "3"), (5, 3, "5")]
+                    or users not in (list(range(1, 9)), list(range(1, 10)))):
+                raise ValueError("Unsupported demo layout")
+            has_admin = len(users) == 9
+            access.require_standard_demo_memberships(conn, has_admin)
+            sequence = conn.execute(sql.SQL("SELECT last_value, is_called FROM {}").format(
+                sql.Identifier(settings.DATABASE_SCHEMA, "users_id_seq"))).fetchone()
+            if (not sequence["is_called"] or (sequence["last_value"] < 9 if has_admin
+                                             else sequence["last_value"] != 8)):
+                raise ValueError("Unsupported demo layout")
+            if not has_admin:
+                user_id = conn.execute("INSERT INTO users DEFAULT VALUES RETURNING id").fetchone()["id"]
+                if user_id != 9:
+                    raise ValueError("Unsupported demo layout")
+                conn.execute(
+                    "INSERT INTO memberships (user_id, community_id, role) "
+                    "VALUES (%s, %s, %s), (%s, %s, %s)", (9, 1, "admin", 9, 2, "admin"),
+                )
+            return 9
+    except psycopg.Error as exc:
+        raise ValueError("Unsupported demo layout") from exc

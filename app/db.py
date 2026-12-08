@@ -1,6 +1,6 @@
 """PostgreSQL storage (docs/design/S-1.md section 5, D12, D16)."""
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 import re
 from pathlib import Path
 
@@ -406,3 +406,106 @@ def create_manual_payment(unit_id: int, billing_month: str, created_at: str) -> 
             (unit_id, billing_month, unit["dues_amount_cents"], key, created_at),
         ).fetchone()
         return row, None
+
+
+# ---------------------------------------------------------------- S-19 read-only estate metrics
+
+def _estate_age_buckets(bounds) -> list[dict]:
+    lower = 0
+    result = []
+    for upper in (*bounds, None):
+        result.append({"min_days": lower, "max_days_exclusive": upper, "count": 0})
+        lower = upper
+    return result
+
+
+def _estate_month_axis(months) -> list[str]:
+    """Use integer months: the existing billing-month contract permits year 0000."""
+    if not months:
+        return []
+    def index(month):
+        year, number = map(int, month.split("-"))
+        return year * 12 + number - 1
+    return [f"{month // 12:04d}-{month % 12 + 1:02d}"
+            for month in range(index(min(months)), index(max(months)) + 1)]
+
+
+def estate_summary(conn: psycopg.Connection, community_ids: list[int],
+                   resident_counts: dict, resident_total: int, as_of: datetime) -> dict:
+    """Build only aggregate fields in an authorized, caller-owned read-only snapshot.
+
+    Membership reads belong to access.py. Independent aggregates avoid join fan-out.
+    Neither stored summary state nor browser caches participate in these metrics.
+    """
+    bounds = settings.ESTATE_REQUEST_AGE_BUCKET_DAYS
+    if (not isinstance(bounds, (tuple, list)) or not bounds
+            or any(type(value) is not int or value <= 0 for value in bounds)
+            or any(left >= right for left, right in zip(bounds, bounds[1:]))):
+        raise ValueError("Invalid estate request age boundaries")
+    communities = conn.execute(
+        "SELECT id, name FROM communities WHERE id = ANY(%s) ORDER BY id",
+        (community_ids,),
+    ).fetchall()
+    units = conn.execute(
+        "SELECT community_id, COUNT(*) AS unit_count FROM units "
+        "WHERE community_id = ANY(%s) GROUP BY community_id", (community_ids,),
+    ).fetchall()
+    unit_counts = {row["community_id"]: row["unit_count"] for row in units}
+    summaries = {
+        row["id"]: {
+            "community_id": row["id"], "community_name": row["name"],
+            "unit_count": unit_counts.get(row["id"], 0),
+            "resident_count": resident_counts.get(row["id"], 0),
+            "requests_by_status": {"open": 0, "in_progress": 0, "resolved": 0},
+            "requests_by_age": _estate_age_buckets(bounds),
+            "paid_cents": 0, "paid_by_month": [],
+        } for row in communities
+    }
+    requests = conn.execute(
+        "SELECT community_id, status, created_at FROM requests "
+        "WHERE community_id = ANY(%s)", (community_ids,),
+    ).fetchall()
+    status_keys = {"Open": "open", "In progress": "in_progress", "Resolved": "resolved"}
+    for request in requests:
+        row = summaries[request["community_id"]]
+        row["requests_by_status"][status_keys[request["status"]]] += 1
+        if request["status"] != "Resolved":
+            created = datetime.fromisoformat(request["created_at"].replace("Z", "+00:00"))
+            age = max(0, (as_of - created).days)
+            group = next((i for i, upper in enumerate(bounds) if age < upper), len(bounds))
+            row["requests_by_age"][group]["count"] += 1
+    payments = conn.execute(
+        "SELECT u.community_id, p.billing_month, SUM(p.amount_cents) AS amount_cents "
+        "FROM payments p JOIN units u ON u.id = p.unit_id "
+        "WHERE u.community_id = ANY(%s) AND p.status = %s "
+        "GROUP BY u.community_id, p.billing_month ORDER BY u.community_id, p.billing_month",
+        (community_ids, "Paid"),
+    ).fetchall()
+    paid = {cid: {} for cid in summaries}
+    overall = {}
+    for payment in payments:
+        cid, month, amount = payment["community_id"], payment["billing_month"], int(payment["amount_cents"])
+        paid[cid][month] = amount
+        overall[month] = overall.get(month, 0) + amount
+        summaries[cid]["paid_cents"] += amount
+    axis = _estate_month_axis(overall)
+    for cid, row in summaries.items():
+        row["paid_by_month"] = [{"billing_month": month, "amount_cents": paid[cid].get(month, 0)}
+                                for month in axis]
+    totals = {
+        "community_count": len(summaries),
+        "unit_count": sum(row["unit_count"] for row in summaries.values()),
+        "resident_count": resident_total,
+        "requests_by_status": {key: sum(row["requests_by_status"][key] for row in summaries.values())
+                               for key in status_keys.values()},
+        "requests_by_age": _estate_age_buckets(bounds),
+        "paid_cents": sum(row["paid_cents"] for row in summaries.values()),
+    }
+    for i, bucket in enumerate(totals["requests_by_age"]):
+        bucket["count"] = sum(row["requests_by_age"][i]["count"] for row in summaries.values())
+    return {
+        "as_of": as_of.strftime("%Y-%m-%dT%H:%M:%SZ"), "totals": totals,
+        "communities": list(summaries.values()),
+        "paid_by_month": [{"billing_month": month, "amount_cents": overall.get(month, 0)}
+                          for month in axis],
+    }

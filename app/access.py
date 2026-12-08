@@ -92,3 +92,58 @@ def require_unit_in_community(conn: psycopg.Connection, unit_id: int, community_
     ).fetchone()
     if row is None:
         raise NotFound()
+
+
+# ---------------------------------------------------------------- S-19 estate and demo scope
+
+def require_admin_anywhere(conn: psycopg.Connection, user_id: int) -> list[int]:
+    """Return only the caller's admin-role community IDs, or the standard hidden 404."""
+    rows = conn.execute(
+        "SELECT community_id FROM memberships WHERE user_id = %s AND role = %s "
+        "ORDER BY community_id", (user_id, "admin"),
+    ).fetchall()
+    if not rows:
+        raise NotFound()
+    return [row["community_id"] for row in rows]
+
+
+def estate_resident_counts(conn: psycopg.Connection, community_ids: list[int]) -> tuple[dict, int]:
+    """Membership reads stay here; caller supplies the scope from require_admin_anywhere.
+
+    Use the caller's existing snapshot connection for both queries. The estate total is
+    distinct across communities, so it cannot be derived by adding community counts.
+    """
+    rows = conn.execute(
+        "SELECT community_id, COUNT(DISTINCT user_id) AS resident_count FROM memberships "
+        "WHERE community_id = ANY(%s) AND role = %s GROUP BY community_id",
+        (community_ids, "resident"),
+    ).fetchall()
+    total = conn.execute(
+        "SELECT COUNT(DISTINCT user_id) AS resident_count FROM memberships "
+        "WHERE community_id = ANY(%s) AND role = %s", (community_ids, "resident"),
+    ).fetchone()["resident_count"]
+    return {row["community_id"]: row["resident_count"] for row in rows}, total
+
+
+def lock_demo_memberships(conn: psycopg.Connection) -> None:
+    """Serialize opt-in demo provisioning before any layout reads (S-19 D20)."""
+    conn.execute("LOCK TABLE memberships IN SHARE ROW EXCLUSIVE MODE")
+
+
+def require_standard_demo_memberships(conn: psycopg.Connection, has_admin: bool) -> None:
+    """Reject unsupported demo roles/units instead of overwriting them (S-19 D19-D21)."""
+    expected = [
+        (1, 1, "resident", 1), (2, 2, "resident", 4), (3, 1, "resident", 2),
+        (4, 3, "resident", 5), (5, 1, "resident", 3),
+        (6, 1, "manager", None), (6, 2, "manager", None),
+        (7, 3, "manager", None), (8, 1, "board_member", None),
+    ]
+    if has_admin:
+        expected += [(9, 1, "admin", None), (9, 2, "admin", None)]
+    rows = conn.execute(
+        "SELECT user_id, community_id, role, unit_id FROM memberships "
+        "ORDER BY user_id, community_id",
+    ).fetchall()
+    actual = [(r["user_id"], r["community_id"], r["role"], r["unit_id"]) for r in rows]
+    if actual != expected:
+        raise ValueError("Unsupported demo layout")

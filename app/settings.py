@@ -41,3 +41,6 @@ FAKE_DECLINED_TOKENS = _token_list(
     os.environ.get("COMMUNITYCONNECT_FAKE_DECLINED_TOKENS", "pm_card_chargeDeclined"))
 # Turns on POST /payment-runs and its `today` (S-6 D36): `true` or `1`; default off.
 DEMO_MODE = os.environ.get("COMMUNITYCONNECT_DEMO_MODE", "").lower() in ("true", "1")
+
+# S-19 D9: approved display boundaries, not an SLA or the reopen window.
+ESTATE_REQUEST_AGE_BUCKET_DAYS = (7, 30)

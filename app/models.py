@@ -17,7 +17,7 @@ processor_id or failed_on can never be returned (INV-8).
 import re
 from datetime import date
 
-from pydantic import BaseModel, ConfigDict, ValidationError, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 from pydantic_core import PydanticCustomError
 
 from app import settings
@@ -240,3 +240,49 @@ class RunResultOut(_ResponseBody):
     charged: int
     failed: int
     skipped: int
+
+
+# ---------------------------------------------------------------- S-19 aggregate-only responses
+
+class RequestCountsOut(_ResponseBody):
+    open: int = Field(ge=0)
+    in_progress: int = Field(ge=0)
+    resolved: int = Field(ge=0)
+
+
+class RequestAgeBucketOut(_ResponseBody):
+    min_days: int = Field(ge=0)
+    max_days_exclusive: int | None
+    count: int = Field(ge=0)
+
+
+class MonthlyPaidOut(_ResponseBody):
+    billing_month: str
+    amount_cents: int = Field(ge=0)
+
+
+class EstateTotalsOut(_ResponseBody):
+    community_count: int = Field(ge=0)
+    unit_count: int = Field(ge=0)
+    resident_count: int = Field(ge=0)
+    requests_by_status: RequestCountsOut
+    requests_by_age: list[RequestAgeBucketOut]
+    paid_cents: int = Field(ge=0)
+
+
+class EstateCommunityOut(_ResponseBody):
+    community_id: int
+    community_name: str
+    unit_count: int = Field(ge=0)
+    resident_count: int = Field(ge=0)
+    requests_by_status: RequestCountsOut
+    requests_by_age: list[RequestAgeBucketOut]
+    paid_cents: int = Field(ge=0)
+    paid_by_month: list[MonthlyPaidOut]
+
+
+class EstateSummaryOut(_ResponseBody):
+    as_of: str
+    totals: EstateTotalsOut
+    communities: list[EstateCommunityOut]
+    paid_by_month: list[MonthlyPaidOut]

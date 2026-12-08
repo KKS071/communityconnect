@@ -2503,3 +2503,21 @@ checks: Before implementation, .venv/bin/python -m pytest tests/test_estate_summ
 evidence: agent-patches/.work/runs/t3-backend-before.txt; S-19; backend INV-77..83; AC-60..66. Test artifacts from AGENT-143-PROD-S19-Backend-Tests.patch; this provenance from AGENT-144.
 
 risk: Tests intentionally fail before code. Only the explicitly approved OpenAPI route/model set additions change existing expectations. Existing selector assertion remains unchanged as the user requested. Snapshot tests cover no persisted writes/freshness; actual isolation semantics require code review.
+
+### Entry 141 — T3 S-19 backend implementation and demo admin
+
+artifact: `app/access.py`, `app/db.py`, `app/main.py`, `app/models.py`, `app/seed.py`, `app/settings.py`, `scripts/add_demo_admin.py`, `docs/openapi.json`, `prompts/151-PROD-S19-Backend-Provenance.md` and this entry, through `agent-patches/AGENT-147-PROD-S19-Backend-Provenance.patch`.
+Branch `feat/production-v1`, based on `85ad49f`. Commit: the commit adding this entry.
+
+tool: OpenAI Codex, 2026-12-08; main agent; t3_backend_review independently reviewed SQL scope, snapshots, counts, Paid/age/month semantics, safe fields and serialized demo provisioning, with no blocking findings (including a final CLI-argument review).
+
+prompts: Gustavo Abreu's approval of all seven T3 steps, quoted verbatim in `prompts/151-PROD-S19-Backend-Provenance.md`.
+
+review: Gustavo Abreu approved scope and execution; he has not reviewed the resulting files.
+Main agent reviewed the diff and design references. No human review is invented.
+
+checks: Focused before code:22 failed/14 passed/12 errors; after code:48 passed,1 warning(32.05s); final CLI-targeted tests:16 passed,1 warning(4.04s), help exits0 and unknown args exit1 before any database connection. Full backend: 1098 passed, 1 warning in 2725.54s (0:45:25). OpenAPI export/check, patch and whitespace checks passed. Real HTTP on isolated server8013 verified admin MR/PH scope, counts/status, non-admin404 and unauthenticated401, caller query IDs ignored, fresh Paid totals and zero-filled months after two manual demo records.
+
+evidence: AGENT-145 backend patch, AGENT-146 OpenAPI patch, AGENT-155 CLI argument safeguard; raw agent-patches/.work/runs/t3-backend-before.txt, t3-backend-after.txt, t3-full-backend.txt, t3-openapi-export.txt, t3-openapi-check.txt, t3-api-smoke.txt, t3-isolated-admin.txt, t3-demo-final.txt, t3-demo-help.txt, t3-demo-unknown-argument.txt. Isolated project communityconnect-t3-check, databaseport55434/schema t3_demo.
+
+risk: No base-table migration, real processor operation, default-loader or locked-test change. Membership reads stay in access.py; GET uses one REPEATABLE READ READ ONLY snapshot. Demo helper refuses unsupported standard-layout/sequence states and requires fake/demo settings. Page/tests steps follow separately. User subsequently authorized a normal feature-branch push after all seven steps/checks.
