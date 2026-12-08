@@ -1,8 +1,20 @@
+
 [tool.mutmut]
+# Final milestone mutation run (handout 6c). Mutate the payment rules, the access rules and the
+# typed request models; run only the fast tests that exercise them. Not mutated, with reasons:
+# app/settings.py (constants only), app/clock.py (one-line clock), app/processor.py (test fake
+# and a placeholder), app/main.py and app/db.py (covered by the 15-minute API and S-6 suites,
+# too slow to run once per mutant; db.py was mutated in Milestone 2), app/seed.py and
+# app/auth.py (small; covered by the API tests). Run against its own test database
+# (COMMUNITYCONNECT_TEST_DATABASE_URL=.../communityconnect_test_mut) so it never clashes with
+# another test run.
 source_paths = ["app"]
-only_mutate = ["app/payments.py", "app/db.py"]
+only_mutate = ["app/payments.py", "app/access.py", "app/models.py"]
 also_copy = ["pytest.ini"]
 pytest_add_cli_args_test_selection = [
+    "tests/test_models.py",
+    "tests/test_access.py",
+    "tests/test_manual_payment_errors.py",
     "tests/test_s6_payments.py",
     "tests/acceptance",
 ]

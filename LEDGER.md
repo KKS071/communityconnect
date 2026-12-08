@@ -1932,3 +1932,19 @@ checks: `npm run coverage`: **56 passed** (4 files); lines 100% (118/118), state
 evidence: CS 690 Final Project Milestone handout 5b ("run the characterization tests again ... list each difference as an intended change or a bug"); `docs/backend-design.md` §4; S-1 D7, D9, D12; S-6 D11, D16, D17, D25, D35, D36; Entry 111.
 
 risk: The 9 "Check" rows are unresolved and the classification is the agent's, from test names; the team must confirm it in FINAL.md. The characterization tests are not independent against a live API (no reset between tests), which inflates the number of differences. The page's component tests run against a simplified fake, not the real backend; the end-to-end check (5d) is still to come.
+
+### Entry 113 — Mutation Run on the Backend (Deliverable 6c)
+
+artifact: `pyproject.toml` (`[tool.mutmut]`: mutate `app/payments.py`, `app/access.py`, `app/models.py`; run `tests/test_models.py`, `tests/test_access.py`, `tests/test_manual_payment_errors.py`, `tests/test_s6_payments.py`, `tests/acceptance`; the reasons for every module left out are in the file), from `agent-patches/AGENT-91-FINAL-6c-mutation-config.patch`; `evidence/final/mutation-backend.txt` (raw output: the end of `mutmut run` and the full `mutmut results`, with start and end times). `prompts/123-FINAL-6c-Mutation-Run.md` (score and survivor triage) and this entry, from `agent-patches/AGENT-100-FINAL-ledger-and-prompt-mutation.patch`. Branch `feat/final-milestone`, based on `c92c135`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent; mutmut 3.10.0. A separate test database `communityconnect_test_mut` was created in the Docker PostgreSQL for the run.
+
+prompts: Yes, set up the mutation run (`prompts/123-FINAL-6c-Mutation-Run.md`, section 1).
+
+review: Gustavo Abreu approved the scope (mutated files, fast test selection, separate database). He has not reviewed the triage. Survivor triage (prompt 123 §3, 10 rows covering all 23 survivors): 13 test gaps (two-unit runs for `continue`/`break`; counts of 2 or more; a Pending ACH replay; the stored `processor_id`; payment `created_at` in the mutation selection), 1 probably equivalent (attempt `<` vs `<=`, re-checked under the unit lock), 1 to check (retry condition), 8 equivalent or behaviour-equivalent ("Unchanged" string, the `ValueError` message, SQL keyword case). No test was added in this commit.
+
+checks: 384 mutants: **334 killed, 27 timeout, 23 survived, 0 no tests**. Score killed ÷ tested = **87.0%**; detected (killed + timeout) ÷ tested = **94.0%**. 0.31 mutations/second; 27 minutes. The mutated code was the code at `c92c135`.
+
+evidence: CS 690 Final Project Milestone handout 6c (score killed ÷ tested; up to 10 survivors triaged); `docs/plans/backend-plan.md` Phase 7; Entries 21, 23 (Milestone 2 mutation work).
+
+risk: `app/main.py` and `app/db.py` were not mutated in this milestone (too slow; `db.py` was mutated in Milestone 2), so the score says nothing about the routes. The triage is the agent's reading of each diff; the team should confirm it, and the test gaps are not closed yet. Timeouts were counted as detected; a stricter reading would count them separately.

@@ -1,0 +1,94 @@
+$ COMMUNITYCONNECT_TEST_DATABASE_URL=.../communityconnect_test_mut mutmut run
+Tue Dec  8 06:18:22 UTC 2026
+⠧ 325/384  🎉 283 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠇ 326/384  🎉 284 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠏ 327/384  🎉 285 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠋ 328/384  🎉 286 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠙ 329/384  🎉 287 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠹ 330/384  🎉 288 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠸ 331/384  🎉 289 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠼ 332/384  🎉 290 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠴ 333/384  🎉 291 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠦ 334/384  🎉 292 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠧ 336/384  🎉 294 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠇ 337/384  🎉 295 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠏ 338/384  🎉 296 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠋ 339/384  🎉 297 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠙ 340/384  🎉 298 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠹ 341/384  🎉 299 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠸ 342/384  🎉 300 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠼ 343/384  🎉 301 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠴ 345/384  🎉 303 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠦ 347/384  🎉 305 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠧ 348/384  🎉 306 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠇ 349/384  🎉 307 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠏ 350/384  🎉 308 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠋ 351/384  🎉 309 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠙ 352/384  🎉 310 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠹ 353/384  🎉 311 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠸ 354/384  🎉 312 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠼ 355/384  🎉 313 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠴ 356/384  🎉 314 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠦ 357/384  🎉 315 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠧ 358/384  🎉 316 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠇ 360/384  🎉 318 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠏ 361/384  🎉 319 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠋ 363/384  🎉 321 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠙ 364/384  🎉 322 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠹ 365/384  🎉 323 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠸ 366/384  🎉 324 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠼ 367/384  🎉 325 🫥 0  ⏰ 27  🤔 0  🙁 15  🔇 0  🧙 0
+⠴ 384/384  🎉 334 🫥 0  ⏰ 27  🤔 0  🙁 23  🔇 0  🧙 0
+0.31 mutations/second
+$ mutmut results
+    app.payments.x__timestamp__mutmut_2: survived
+    app.payments.x__timestamp__mutmut_3: survived
+    app.payments.x__timestamp__mutmut_4: survived
+    app.payments.x__charge_pending__mutmut_13: survived
+    app.payments.x__charge_pending__mutmut_28: survived
+    app.payments.x__charge_pending__mutmut_38: survived
+    app.payments.x__charge_pending__mutmut_39: survived
+    app.payments.x__charge_pending__mutmut_40: survived
+    app.payments.x__count_outcome__mutmut_14: survived
+    app.payments.x_run_due_payments__mutmut_24: survived
+    app.payments.x_run_due_payments__mutmut_28: survived
+    app.payments.x_run_due_payments__mutmut_29: survived
+    app.payments.x_run_due_payments__mutmut_30: survived
+    app.payments.x_run_due_payments__mutmut_71: survived
+    app.payments.x_run_due_payments__mutmut_77: survived
+    app.payments.x_run_due_payments__mutmut_84: survived
+    app.payments.x_run_due_payments__mutmut_100: survived
+    app.payments.x_run_due_payments__mutmut_109: survived
+    app.payments.x_run_due_payments__mutmut_115: survived
+    app.payments.x_run_due_payments__mutmut_150: survived
+    app.payments.x_run_due_payments__mutmut_155: survived
+    app.payments.x_run_due_payments__mutmut_157: survived
+    app.payments.x_record_manual_payment__mutmut_9: timeout
+    app.payments.x_record_manual_payment__mutmut_10: timeout
+    app.payments.x_record_manual_payment__mutmut_11: timeout
+    app.payments.x_record_manual_payment__mutmut_12: timeout
+    app.payments.x_record_manual_payment__mutmut_13: timeout
+    app.payments.x_record_manual_payment__mutmut_16: timeout
+    app.payments.x_record_manual_payment__mutmut_18: timeout
+    app.payments.x_record_manual_payment__mutmut_19: timeout
+    app.payments.x_record_manual_payment__mutmut_20: timeout
+    app.payments.x_record_manual_payment__mutmut_21: timeout
+    app.payments.x_record_manual_payment__mutmut_33: timeout
+    app.payments.x_record_manual_payment__mutmut_34: timeout
+    app.payments.x_record_manual_payment__mutmut_35: timeout
+    app.payments.x_record_manual_payment__mutmut_36: timeout
+    app.payments.x_record_manual_payment__mutmut_38: timeout
+    app.payments.x_record_manual_payment__mutmut_39: timeout
+    app.payments.x_record_manual_payment__mutmut_40: timeout
+    app.payments.x_record_manual_payment__mutmut_41: timeout
+    app.payments.x_record_manual_payment__mutmut_42: timeout
+    app.payments.x_record_manual_payment__mutmut_43: timeout
+    app.payments.x_record_manual_payment__mutmut_44: timeout
+    app.payments.x_record_manual_payment__mutmut_49: timeout
+    app.payments.x_record_manual_payment__mutmut_50: timeout
+    app.payments.x_record_manual_payment__mutmut_51: timeout
+    app.payments.x_record_manual_payment__mutmut_52: timeout
+    app.access.x_require_member__mutmut_7: survived
+    app.access.x_require_any_manager__mutmut_7: timeout
+    app.access.x_require_unit_in_community__mutmut_7: timeout
+Tue Dec  8 06:45:49 UTC 2026
