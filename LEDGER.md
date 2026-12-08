@@ -1820,3 +1820,19 @@ checks: `python -m pytest tests/test_export_openapi.py`: **12 passed**. Full `py
 evidence: CS 690 Final Project Milestone handout 2b; `docs/backend-design.md` §4, §7; `docs/design/S-6.md` D36; `docs/plans/backend-plan.md` task 12.
 
 risk: `docs/openapi.json` goes stale after any later contract change unless `make openapi` is run again; `python scripts/export_openapi.py --check` exits 1 in that case and should be run before `v1.0`. The export needs a reachable database because `create_app()` runs `init_db()`.
+
+### Entry 106 — `docs/openapi.json` Exported (handout 2b)
+
+artifact: `docs/openapi.json` (new, 17,082 bytes), the raw output of `python scripts/export_openapi.py` at `65ca391`. `prompts/116-FINAL-OpenAPI-JSON.md` and this entry, from `agent-patches/AGENT-82-FINAL-ledger-and-prompt-openapi-json.patch`. Branch `feat/final-milestone`, based on `65ca391`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent; no subagent. The file is tool output from `scripts/export_openapi.py` (task 12).
+
+prompts: Commit docs/openapi.json when the export is done (`prompts/116-FINAL-OpenAPI-JSON.md`, section 1).
+
+review: `docs/` is human-owned and the plan said a human commits this file; Gustavo Abreu told the agent to commit it. The agent checked the content against `docs/backend-design.md` §4 and §7: 7 paths with 8 methods (`/communities/{community_id}/requests` GET and POST; `/requests/{request_id}` GET; `.../payment-schedules` POST; `.../payment-schedules/mine` GET; `.../payments` GET; `/payment-runs` POST; `.../units/{unit_id}/manual-payments` POST) and the 8 models `RequestIn`, `ScheduleIn`, `ManualPaymentIn`, `PaymentRunIn`, `RequestOut`, `ScheduleOut`, `PaymentOut`, `RunResultOut`.
+
+checks: `python scripts/export_openapi.py --check`: exit 0 (the file matches the live app with demo mode on). No tests run: no code changed.
+
+evidence: CS 690 Final Project Milestone handout 2b ("docs/openapi.json if generated"); `docs/backend-design.md` §4, §7; Entry 105.
+
+risk: FastAPI also publishes its default `HTTPValidationError` and `ValidationError` schemas for 422 responses, but every 422 body this API returns is `{"detail": "<message>"}` (backend-design §3), so the document describes the 422 body shape inaccurately; fixing it would mean overriding the default 422 response in the OpenAPI document (a later, separate change). The file goes stale after any contract change; run `--check` before `v1.0`.
