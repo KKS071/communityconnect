@@ -14,6 +14,9 @@ export default function SchedulePanel({ communityId }) {
   async function refresh() {
     const res = await data.getMySchedule(communityId)
     setSchedule(res.ok ? res.data : null)
+    // 404 is the normal "no schedule yet" answer (S-6 D22); any other error shows its message
+    // instead of looking like an empty schedule (contract check 5c, finding 2).
+    if (!res.ok && res.status !== 404) setResult(res)
   }
 
   useEffect(() => {

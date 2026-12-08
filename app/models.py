@@ -185,6 +185,13 @@ class PaymentOut(_ResponseBody):
     created_at: str
 
 
+class ErrorOut(_ResponseBody):
+    """Every error body (backend-design section 3): {"detail": "<message>"}. Published in the
+    OpenAPI document in place of FastAPI's default validation-error schema (contract check 5c)."""
+
+    detail: str
+
+
 class RunResultOut(_ResponseBody):
     """backend-design section 4; S-6 D16, D36 step 5."""
 

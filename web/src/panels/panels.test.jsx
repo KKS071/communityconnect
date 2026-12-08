@@ -423,7 +423,10 @@ describe('the page talks to the API (S-1 D1, D14; backend-design §3, §4)', () 
     render(<App />)
     chooseUser(R1)
     const resident = region('resident in community 1')
-    await waitFor(() => expect(alerts(resident)).toEqual(['The server could not be reached']))
+    // contract-check finding 2 (evidence/final/contract-check.md), human-approved: the schedule panel now shows non-404 errors, so the requests panel and the schedule panel each show one alert.
+    await waitFor(() =>
+      expect(alerts(resident)).toEqual(['The server could not be reached', 'The server could not be reached']),
+    )
     expect(within(resident).getByText('No requests yet.')).toBeTruthy()
   })
 })

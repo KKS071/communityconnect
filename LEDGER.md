@@ -1948,3 +1948,19 @@ checks: 384 mutants: **334 killed, 27 timeout, 23 survived, 0 no tests**. Score 
 evidence: CS 690 Final Project Milestone handout 6c (score killed ÷ tested; up to 10 survivors triaged); `docs/plans/backend-plan.md` Phase 7; Entries 21, 23 (Milestone 2 mutation work).
 
 risk: `app/main.py` and `app/db.py` were not mutated in this milestone (too slow; `db.py` was mutated in Milestone 2), so the score says nothing about the routes. The triage is the agent's reading of each diff; the team should confirm it, and the test gaps are not closed yet. Timeouts were counted as detected; a stricter reading would count them separately.
+
+### Entry 114 — Contract Check and Answers (Deliverable 5c)
+
+artifact: `evidence/final/contract-check.md` (raw output of `scripts/contract_check.sh`, the headless `contract-checker` subagent, at `c92c135`: verdict pass, five minor findings). Fixes for findings 2 and 3: `web/src/panels/SchedulePanel.jsx`, `app/models.py` (`ErrorOut`), `app/main.py` (OpenAPI error responses and the required `month` parameter), from `agent-patches/AGENT-98-FINAL-5c-contract-fixes.patch`; tests `tests/test_openapi_errors.py` (new, 21) and `web/src/panels/schedule-errors.test.jsx` (new, 3), from `AGENT-99-FINAL-5c-contract-fix-tests.patch`; one expected value in `web/src/panels/panels.test.jsx` (two alerts instead of one), from `AGENT-101-FINAL-5c-panel-test-two-alerts.patch`; `docs/openapi.json` re-exported; `evidence/final/coverage-frontend.txt` updated. `prompts/124-FINAL-5c-Contract-Check.md` (every finding and its answer) and this entry, from `agent-patches/AGENT-102-FINAL-ledger-and-prompt-5c.patch`. Branch `feat/final-milestone`, based on `3c7a7ae`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026. The `contract-checker` subagent ran headless (`claude -p`); the main agent wrote fixes 2 and 3; the `test-writer` subagent wrote the new tests (run in scratch copies) and, on the human's approval, changed one expected value.
+
+prompts: Answer the contract check findings when it finishes; commit the contract fixes when the tests pass / when the suite finishes (`prompts/124-FINAL-5c-Contract-Check.md`, section 1).
+
+review: Answers (prompt 124 §2): finding 1 rejected (no §4 route lists categories; INV-4 still enforced by the server); 2 fixed (non-404 schedule errors shown); 3 fixed (`ErrorOut`, §4 error codes per operation, `month` required); 4 rejected for the code, contract clarification left to the team; 5 rejected as a false positive, wording clarification left to the team. Fix 2 broke the committed page test "5b: when the server cannot be reached ..." (one alert expected, two shown); the agent stopped and asked, and **Gustavo Abreu approved updating that one expected value** (two alerts, both "The server could not be reached") because hiding the schedule error was the defect; test-writer changed only that value, with a comment citing finding 2.
+
+checks: `tests/test_openapi_errors.py`: **21 passed** (19 fail against the code before the fix). Page: `npm run coverage` **59 passed**, lines 100% (119/119). Full `python -m pytest`: **876 passed, 0 failed, 1 warning in 867.93 s**. `scripts/export_openapi.py --check`: exit 1 before the re-export (stale), exit 0 after.
+
+evidence: CS 690 Final Project Milestone handout 5c ("answer every finding: fixed with a SHA, or rejected with a reason"); `docs/backend-design.md` §3, §4, §6, §7; S-6 D9, D22; Entries 85, 106, 112.
+
+risk: Findings 4 and 5 need the team to change `docs/backend-design.md` (contract wording); until then the contract and the backend differ on the documentation routes. Finding 1 remains as an accepted limitation. `evidence/final/green.txt` (Entry 107) predates these changes; this entry's full run (876 passed) supersedes it as the latest backend result.

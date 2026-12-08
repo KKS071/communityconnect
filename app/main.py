@@ -33,7 +33,26 @@ _MAX_ID = 9223372036854775807
 _PUBLISHED_MODELS = (
     models.RequestIn, models.ScheduleIn, models.ManualPaymentIn, models.PaymentRunIn,
     models.RequestOut, models.ScheduleOut, models.PaymentOut, models.RunResultOut,
+    models.ErrorOut,
 )
+
+# The error statuses each route can return (backend-design section 4), published in the OpenAPI
+# document with the section 3 body {"detail": "<message>"} (contract check 5c, finding 3).
+_ERROR_STATUSES = {
+    ("post", "/communities/{community_id}/requests"): ("401", "404", "422"),
+    ("get", "/communities/{community_id}/requests"): ("401", "404"),
+    ("get", "/requests/{request_id}"): ("401", "404"),
+    ("post", "/communities/{community_id}/payment-schedules"): ("401", "404", "409", "422"),
+    ("get", "/communities/{community_id}/payment-schedules/mine"): ("401", "404"),
+    ("get", "/communities/{community_id}/payments"): ("401", "404", "422"),
+    ("post", "/payment-runs"): ("401", "404", "409", "422", "500"),
+    ("post", "/communities/{community_id}/units/{unit_id}/manual-payments"):
+        ("401", "404", "409", "422"),
+}
+_ERROR_DESCRIPTIONS = {
+    "401": "Unknown user", "404": "Not found", "409": "Conflict with the current state",
+    "422": "Invalid request", "500": "Internal server error",
+}
 
 
 class Invalid(Exception):
@@ -274,6 +293,28 @@ def create_app() -> FastAPI:
             for model in _PUBLISHED_MODELS:
                 published.setdefault(model.__name__, model.model_json_schema(
                     ref_template="#/components/schemas/{model}"))
+            # Section 3: every error is {"detail": "<message>"}, so FastAPI's default
+            # validation-error schema (detail as a list) is replaced by ErrorOut.
+            published.pop("HTTPValidationError", None)
+            published.pop("ValidationError", None)
+            error_body = {"application/json": {
+                "schema": {"$ref": "#/components/schemas/ErrorOut"}}}
+            for path, operations in schema.get("paths", {}).items():
+                for method, operation in operations.items():
+                    responses = operation.setdefault("responses", {})
+                    responses.pop("422", None)
+                    for status in _ERROR_STATUSES.get((method, path), ()):
+                        responses[status] = {"description": _ERROR_DESCRIPTIONS[status],
+                                             "content": error_body}
+            # S-6 D9: `month` is required (missing or malformed is 422 "Invalid month").
+            payments = schema.get("paths", {}).get(
+                "/communities/{community_id}/payments", {}).get("get")
+            for parameter in (payments or {}).get("parameters", []):
+                if parameter.get("name") == "month":
+                    parameter["required"] = True
+                    parameter["schema"] = {"type": "string",
+                                           "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+                                           "title": "Month"}
             app.openapi_schema = schema
         return app.openapi_schema
 

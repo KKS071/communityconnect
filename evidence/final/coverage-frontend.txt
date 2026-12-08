@@ -7,26 +7,26 @@
       Coverage enabled with v8
 
 
- Test Files  4 passed (4)
-      Tests  56 passed (56)
-   Start at  01:29:05
-   Duration  14.63s (environment 60%, tests 25%, import 6%, transform 6%, worker 4%)
+ Test Files  5 passed (5)
+      Tests  59 passed (59)
+   Start at  01:53:32
+   Duration  2.89s (environment 55%, tests 20%, import 16%, worker 5%, transform 4%)
 
 [34m % [39m[2mCoverage report from [22m[33mv8[39m
 -------------------|---------|----------|---------|---------|-------------------
 File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -------------------|---------|----------|---------|---------|-------------------
-All files          |     100 |     93.5 |     100 |     100 |                   
+All files          |     100 |    93.82 |     100 |     100 |                   
  src               |     100 |    89.47 |     100 |     100 |                   
   demo.js          |     100 |       50 |     100 |     100 | 46-50             
- src/panels        |     100 |    91.89 |     100 |     100 |                   
+ src/panels        |     100 |    92.68 |     100 |     100 |                   
   ManagerPanel.jsx |     100 |       75 |     100 |     100 | 9-22              
-  ...dulePanel.jsx |     100 |     87.5 |     100 |     100 | 40                
+  ...dulePanel.jsx |     100 |    91.66 |     100 |     100 | 43                
 -------------------|---------|----------|---------|---------|-------------------
 
 =============================== Coverage summary ===============================
-Statements   : 100% ( 130/130 )
-Branches     : 93.5% ( 72/77 )
+Statements   : 100% ( 132/132 )
+Branches     : 93.82% ( 76/81 )
 Functions    : 100% ( 56/56 )
-Lines        : 100% ( 118/118 )
+Lines        : 100% ( 119/119 )
 ================================================================================
