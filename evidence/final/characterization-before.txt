@@ -1,0 +1,13 @@
+
+> communityconnect-page@0.0.0 test:characterization
+> vitest run tests/characterization
+
+
+ RUN  v5.1.2 /Users/gustavoabreu/njit/cs690/communityconnect
+
+
+ Test Files  1 passed (1)
+      Tests  107 passed (107)
+   Start at  01:21:53
+   Duration  1.12s (environment 82%, transform 8%, tests 6%, import 3%, worker 1%)
+

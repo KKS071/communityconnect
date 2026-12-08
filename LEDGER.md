@@ -1900,3 +1900,19 @@ checks: `npm run coverage`: **30 passed** (3 files); lines 97.11%, statements 89
 evidence: CS 690 Final Project Milestone handout 5 (page with its data module), 5a (pin before change), 6a (page coverage gate); `docs/design/S-1.md` FA-1; `docs/design/S-6.md` FA-1, FA-2, D36, D37; `docs/plans/backend-plan.md` "How the page calls the API".
 
 risk: The v0 module keeps a hard-coded copy of the dues, categories and demo ids; it disagrees with the backend in the ways listed in the review, which is expected until 5b. The demo user ids are correct only when the demo loader ran on an empty schema. Branch coverage is 79.78%; only the line gate (80%) is enforced.
+
+### Entry 111 — Characterization Tests for `data.js`, Before It Changes (Deliverable 5a)
+
+artifact: `tests/characterization/data.characterization.test.js` (new; 107 tests, one `describe` per exported function of `web/src/api/data.js`: normal input, empty data, bad input), from `agent-patches/AGENT-89-FINAL-5a-characterization-tests.patch`; `evidence/final/characterization-before.txt` (raw output of `npm run test:characterization` on the v0 module). `prompts/121-FINAL-5a-Characterization.md` and this entry, from `agent-patches/AGENT-93-FINAL-ledger-and-prompt-5a.patch`. Branch `feat/final-milestone`, based on `e61e3f8`. Commit: the commit on that branch that adds this entry. It is committed before any change to `web/src/api/data.js` (handout 5a, SEQ-4).
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026. The `test-writer` subagent wrote the tests by reading and running the current v0 module (characterization: expected values pin existing behaviour); the main agent applied and ran them in place.
+
+prompts: Please help me get to the final outcome if we can parallelize; continue with Phase 6 (`prompts/121-FINAL-5a-Characterization.md`, section 1).
+
+review: Gustavo Abreu has not reviewed the tests. Behaviour that may be a bug or differs from the contract was pinned, not fixed, and marked `// NOTE (5a)`. The 22 distinct notes, for FINAL.md 5a: user ids `' '`, `true`, `' 1 '`, `'1e0'` are accepted (0 or 1); `resetStore`/`setCurrentUser` are synchronous; a corrupt store throws instead of answering; non-canonical ids such as `'01'` are accepted; a `null` body throws instead of 422; description length counts UTF-16 units; schedules have no `created_at`; one id counter for every table; no Pending state, so no 409 "Scheduled payment is pending"; ACH schedules are not counted; no idempotency key (INV-10); no retry (AC-22); dues hard-coded, and communities without dues silently skipped; a run covers every community; `'2026-02-30'` and `'2026-03-00'` accepted as dates; `'2026-13-15'` stores billing month `2026-13` (breaks INV-14); a run without `today` uses the UTC date; a manual payment after a Failed attempt is also attempt 1. Test-writer open point: tests that pin v0 internals (the localStorage key, stored fields, the shared id counter, the sync/async split, corrupt-store behaviour) will not hold after the switch to the API; 5b records each as an intended change or a bug.
+
+checks: In place: `npm run test:characterization`: **107 passed** (`evidence/final/characterization-before.txt`); `npm test`: **137 passed** (4 files). Run with Homebrew Node 25.6.0.
+
+evidence: CS 690 Final Project Milestone handout 5a ("characterization tests for the data module, before you change it; normal input, empty data and bad input; note bugs, do not fix them"); Entry 110.
+
+risk: Because characterization pins what v0 does, these tests encode the v0 gaps above; they are a record for 5b, not a specification. Their expected values come from running the module, the one place in this project where that is the point.
