@@ -87,3 +87,11 @@ def set_request_status(request_id: int, status: str) -> None:
         ).fetchone()
         if row is None:
             raise ValueError("unknown request")
+
+
+def schema_is_empty() -> bool:
+    """True if the schema has no community yet, so demo data can be loaded (backend plan task 9).
+    Creates the tables first if they are missing."""
+    db.init_db()
+    with db.connect() as conn:
+        return conn.execute("SELECT 1 FROM communities LIMIT 1").fetchone() is None
