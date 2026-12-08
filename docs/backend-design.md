@@ -43,6 +43,13 @@ All ids are `BIGINT GENERATED ALWAYS AS IDENTITY`, and every `created_at` is TEX
 | | description | TEXT | yes | | `char_length >= 1`. Stored trimmed, at most `MAX_DESCRIPTION_CHARS` (API) |
 | | status | TEXT | yes | | `Open`, `In progress` or `Resolved` |
 | | created_at | TEXT | yes | | UTC |
+| | related_request_id | BIGINT | no | | FK requests; `<> id`. Set only by a follow-up (S-2 D10); same community and submitter (API) |
+| request_status_changes | id | BIGINT | yes | PK | Increasing (S-2 §5) |
+| | request_id | BIGINT | yes | INDEX (request_id, id) | FK requests |
+| | from_status | TEXT | yes | | `Open`, `In progress` or `Resolved` |
+| | to_status | TEXT | yes | | `Open`, `In progress` or `Resolved`; CHECK `to_status <> from_status` |
+| | changed_by | BIGINT | no | | FK users. The caller; null only for `seed.set_request_status` (S-2 D11). Never returned (S-2 D7) |
+| | changed_at | TEXT | yes | | UTC, from `app/clock.py::now()` (S-2 D6). Rows are only inserted (INV-20) |
 | schedules | id | BIGINT | yes | PK | |
 | | unit_id | BIGINT | yes | UNIQUE | FK units. One schedule per unit (S-6 D11) |
 | | method | TEXT | yes | | `ach`, `debit` or `credit` |
@@ -85,6 +92,12 @@ None of these rules is enforced only in the page. The page shows what the API re
 | INV-15 | At most one payment run started through the API runs at a time | S-6 D32 (FA-2) | PostgreSQL advisory try-lock in `db.payment_run_lock()`, added in task 6. Planned |
 | INV-16 | Payments are listed only to the unit's own resident, or to a manager of that community (all its units); everyone else gets 404 | S-6 D8, D23, OQ4 | `access.require_payment_viewer` (`app/access.py:27-43`); unit filter (`app/main.py:201-203`) |
 | INV-17 | Only a manager of the community records a manual payment, and only for a unit of that community | S-6 D37 (FA-2) | `access.require_manager` and `require_unit_in_community`, added in task 5. Planned |
+| INV-18 | Only a manager of the request's community lists that community's manager requests or changes a request's status; everyone else, the submitter included, gets 404 | S-2 R1, AC-10, AC-43 | `access.require_manager` on the request's community, in an ordered dependency. Planned (S-2) |
+| INV-19 | Status moves only `Open` → `In progress` → `Resolved` (manager) and `Resolved` → `Open` (submitter, within the window); any other move gets 409 and changes nothing. Changes to one request are serialized | S-2 R2, D3, D4, AC-8 | Transition check after `SELECT … FOR UPDATE` on the request row, READ COMMITTED. Planned (S-2) |
+| INV-20 | Each accepted change writes exactly one `request_status_changes` row and calls `events.request_status_changed` once, in the same transaction; a refused change does neither; rows are never updated or deleted; a request with rows has the status of its latest row | S-2 R3, R5, D6, D8 | One transaction in the status and reopen routes; DB CHECKs. Planned (S-2) |
+| INV-21 | Only the submitter, still a resident of the community, reopens or follows up a request, and reopens only while `now − resolved_at < REOPEN_WINDOW_DAYS` days | S-2 R4, D9, D10, D11, AC-9, AC-41 | `access.require_resident` plus a submitter check; window check under the row lock. Planned (S-2) |
+| INV-22 | The manager request list and every `ManagerRequestOut` contain only requests of the path or request's community, each with that community's stored name | S-2 D5 | Query `WHERE r.community_id = %s` joined to `communities`. Planned (S-2) |
+| INV-23 | A follow-up links only to a `Resolved` request of the same caller, community and unit, and the link never changes | S-2 D10, AC-42 | Follow-up route under INV-21 access; INSERT only. Planned (S-2) |
 
 Each INV gets at least one test that tries to break it (handout 2c). FINAL.md lists those tests
 in its invariant table.
@@ -116,6 +129,11 @@ match `^[1-9][0-9]*$` and be at most 9223372036854775807; anything else is `404 
 | `GET /communities/{community_id}/payments?month=YYYY-MM` | — | `200 list[PaymentOut]`, ordered by unit_id, attempt, id | 401; 404 (not the unit's resident and not a manager there; includes board members and admins, OQ4); 422 "Invalid month" | AC-19 to AC-22 |
 | `POST /payment-runs` (only when DEMO_MODE is on) | `{"today": str}`, `today` optional | `200 RunResultOut` | 401. 404 "Not found": demo mode off, or caller is not a manager in any community. 422 "Invalid request body". 422 "Invalid date". 409 "Payment run already in progress". 500 "Internal server error": the run stopped (S-6 D31) | AC-19, AC-20, AC-22 |
 | `POST /communities/{community_id}/units/{unit_id}/manual-payments` | `{"billing_month": str}` | `201 PaymentOut` | 401. 404: bad ids, caller not a manager of the community, or unit not in the community. 422 "Invalid request body". 422 "Invalid billing month". 409 "Payment already recorded". 409 "Scheduled payment is pending" (OQ5). 409 "Dues are not set" | AC-21 |
+| `GET /communities/{community_id}/manager/requests` | — | `200 list[ManagerRequestOut]`: `Open`, `In progress`, `Resolved`; each by created_at, then id, ascending | 401; 404 (bad id, or not a manager there; includes residents, board members and admins) | AC-39 |
+| `POST /requests/{request_id}/status` | `{"status": str}` | `200 ManagerRequestOut` | 401. 404: bad id, missing, or caller not a manager of its community. 422 "Invalid request body": not a JSON object, or `status` missing or not a string. 422 "Unknown status": not exactly `Open`, `In progress` or `Resolved`. 409 "Status is unchanged". 409 "Status must move to In progress first": `Open` → `Resolved`. 409 "Status cannot move back" | AC-7, AC-8, AC-10, AC-40, AC-43 |
+| `POST /requests/{request_id}/reopen` | — (ignored) | `200 RequestOut` | 401. 404: bad id, missing, or caller not its submitter and a resident there (managers included). 409 "Only a resolved request can be reopened". 409 "Reopen window has passed" | AC-9, AC-41 |
+| `POST /requests/{request_id}/follow-ups` | `{"category": str, "description": str}` (`RequestIn`) | `201 RequestOut` (the new request) | 401. 404 as reopen. 422: S-1's four messages. 409 "Only a resolved request can have a follow-up" | AC-42 |
+| `GET /requests/{request_id}/status-changes` | — | `200 list[StatusChangeOut]`, oldest first | 401; 404 (not the submitter-resident and not a manager of its community) | AC-40 |
 | Any other path or method | — | — | 404 "Not found" (unknown path); 405 "Method Not Allowed" | — |
 
 **Response models:**
@@ -123,6 +141,12 @@ match `^[1-9][0-9]*$` and be at most 9223372036854775807; anything else is `404 
 - `ScheduleOut` = `{id, unit_id, method, day_of_month, active}` (no `token`)
 - `PaymentOut` = `{id, unit_id, billing_month, amount_cents, method, status, attempt, created_at}`
 - `RunResultOut` = `{charged, failed, skipped}`
+- `ManagerRequestOut` = `{id, community_id, community_name, unit_id, unit_label, category, description, status, created_at, status_changed_at, related_request_id}` (S-2)
+- `StatusChangeOut` = `{id, from_status, to_status, changed_by_role, changed_at}`; `changed_by_role` is `manager`, `resident` or null (S-2 D7)
+
+**Request model added for S-2:** `StatusIn` = `{status: str}`, strict, `extra = ignore` (§7). The
+follow-up route reuses `RequestIn` unchanged; `RequestIn` and `RequestOut` keep their exact fields
+(S-2 D12).
 
 **Page calls:** the page (`web/src/api/data.js`) uses only the eight routes above, through
 `/app/` in production and the Vite dev proxy in development. It needs no other route. The user
@@ -139,6 +163,18 @@ Every route checks in this order, and the first failure is returned (S-1 D6, S-6
 5. Value rules, in field order: 422 with the specific message.
 6. State: 409.
 7. Success.
+
+**S-2 routes:**
+- **Step 3 finds the community through the request.** The four `/requests/{request_id}/…` routes
+  read the request row, and the caller must hold the required role in its community; otherwise
+  404, the same for a missing or a hidden request (INV-2).
+- **Who passes step 3:**
+  - `status`: a manager of the request's community;
+  - `reopen` and `follow-ups`: the submitter, with the `resident` role there;
+  - `status-changes`: either.
+- **Step 6 runs under the request-row lock,** in this order:
+  - `status`: unchanged, then must move to In progress first, then cannot move back;
+  - `reopen`: not resolved, then window passed.
 
 FastAPI parses a declared body parameter before it runs dependencies (`fastapi/routing.py:472`
 vs `:529`, FastAPI 0.165.2). So **bodies are validated inside a dependency that depends on the
@@ -160,8 +196,9 @@ Read in `app/settings.py`. `.env.example` lists every setting with a placeholder
 | (compose) | `COMMUNITYCONNECT_DB_PORT` | `5432` | Host port for the Docker database (task 11) |
 | (unused) | `STRIPE_TEST_KEY` | placeholder | Named in S-6 D20; the Stripe processor is not built |
 
-REQUEST_CATEGORIES, MAX_DESCRIPTION_CHARS, RETRY_DELAY_DAYS and MAX_PAYMENT_ATTEMPTS stay named
-settings in `app/settings.py` (S-1 D8, S-6 D15). They are never hard-coded elsewhere.
+REQUEST_CATEGORIES, MAX_DESCRIPTION_CHARS, RETRY_DELAY_DAYS, MAX_PAYMENT_ATTEMPTS and REOPEN_WINDOW_DAYS
+(S-2 D9: `7` days, to be confirmed by Kundan Singh, review DD-5) stay named settings in
+`app/settings.py` (S-1 D8, S-6 D15). They are never hard-coded elsewhere.
 
 ## 7. Spec layer
 

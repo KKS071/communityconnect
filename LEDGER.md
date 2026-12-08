@@ -2076,3 +2076,19 @@ checks: INV numbers checked for duplicates across all four backend-design amendm
 evidence: Production-readiness review (Claude Doc, Gustavo Abreu, 2026-12-08); `docs/requirements/backlog.md`; `docs/requirements/evidence-log.md`; `docs/design/S-1.md`, `docs/design/S-6.md`; `docs/backend-design.md`; ADR 0006.
 
 risk: The proposals are long and agent-written; accepting them without a careful read would put unreviewed decisions into the contract. New dependencies (`stripe`, `pyotp`, `cryptography`, `@stripe/*`, an email SDK) are listed but not approved. Several proposals change mutation-tested payment code (NFR-4, NFR-5), so the mutation run must be repeated. Nothing here moves real money; Stripe stays in test mode.
+
+### Entry 122 — S-2 Design Accepted: Design Doc, Contract Rows and Criteria
+
+artifact: `docs/design/S-2.md` (new, ACCEPTED), `docs/backend-design.md` (S-2 rows: §1 `requests.related_request_id` and the `request_status_changes` table; §2 INV-18 to INV-23; §4 five routes and the `ManagerRequestOut`, `StatusChangeOut` and `StatusIn` models; §5 S-2 check-order notes; REOPEN_WINDOW_DAYS among the named settings), `docs/requirements/backlog.md` (AC-39 to AC-43) and `docs/requirements/traceability.md` (five rows). `prompts/132-PROD-S2-Design-Accepted.md` and this entry. All from `agent-patches/AGENT-116-PROD-s2-design-accepted.patch`. Branch `feat/production-v1`, based on `36f6dca`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent; no subagent. The text comes from the proposal of Entry 121.
+
+prompts: Let's continue; the human's answers accepting S-2 as proposed, S-2's own history table, and no backward moves by a manager (`prompts/132-PROD-S2-Design-Accepted.md`, section 1).
+
+review: Gustavo Abreu, project lead, accepted the S-2 design as proposed on 2026-12-08, for the team. He answered S-2 OQ1 (a manager never moves a request back) and OQ5 (S-2 keeps its own history now; NFR-5 may also log later). Still open for others: D9 REOPEN_WINDOW_DAYS = 7 to be confirmed by Kundan Singh (review DD-5); S-2 OQ2 (per-community window) and OQ3 (ordering and paging of Resolved requests). Kundan Singh and Sandeep Garg have not reviewed. S-3's parts were left out until S-3 is accepted.
+
+checks: Documentation only; no tests run, no code changed. `git apply --check` on AGENT-116: passed. The existing contract rows, messages and models are unchanged (S-2 D12).
+
+evidence: Production-readiness review (Claude Doc, 2026-12-08); `docs/proposals/production-v1/S-2.md` and `backend-design-amendment-S2-S3.md` (Entry 121); backlog S-2; evidence E-1, E-2, E-12; Q-6.
+
+risk: The contract now names five routes that do not exist yet; the next commits are the S-2 tests (written first, from the criteria) and then the code. `tests/test_export_openapi.py` pins the exact route list and must be updated as a contract change when the routes are built. REOPEN_WINDOW_DAYS may change if Kundan Singh does not confirm 7.

@@ -16,6 +16,11 @@ The test names for S-1 and S-6 are the names in each design doc’s section 9. A
 | E-2              | S-2      | AC-8  | Not yet written                                                                     | — |
 | E-1              | S-2      | AC-9  | Not yet written                                                                     | — |
 | E-3              | S-2      | AC-10 | Not yet written                                                                     | — |
+| E-1, E-12        | S-2      | AC-39 | Not yet written                                                                     | — |
+| E-2              | S-2      | AC-40 | Not yet written                                                                     | — |
+| Q-6 (DD-5)       | S-2      | AC-41 | Not yet written                                                                     | — |
+| Q-6 (DD-5)       | S-2      | AC-42 | Not yet written                                                                     | — |
+| — (S-1 R2)       | S-2      | AC-43 | Not yet written                                                                     | — |
 | E-3              | S-3      | AC-11 | Not yet written                                                                     | — |
 | E-3              | S-3      | AC-12 | Not yet written                                                                     | — |
 | E-5, E-20        | S-4      | AC-13 | Not yet written                                                                     | — |

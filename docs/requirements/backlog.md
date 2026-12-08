@@ -30,6 +30,14 @@ As a community manager, I want to move a request from Open to In progress to Res
 - **AC-9** Given R1’s request was Resolved less than REOPEN_WINDOW_DAYS ago, When R1 reopens it, Then the request shows status Open.
 - **AC-10** Given M2 manages only Elm Court, When M2 tries to change the status of R1’s Mountain Ridge request, Then the portal shows “Not found” and the status is unchanged.
 
+**Production v1 additions** (accepted by Gustavo Abreu on 2026-12-08, from the production-readiness review and `docs/design/S-2.md`; REOPEN_WINDOW_DAYS is DD-5, to be confirmed by Kundan Singh; AC-41 to AC-43 rest on the review and the S-1 access rule, not on an interview):
+
+- **AC-39** Given Mountain Ridge has an Open request from December 1, an Open request from December 3 and an In progress request from November 20, and Pine Hollow has an Open request from November 1, When M1 opens Mountain Ridge's request list, Then the list shows the December 1 request first, then the December 3 request, then the In progress request, and does not show the Pine Hollow request.
+- **AC-40** Given R1's request is Open, When M1 sets it to In progress, Then the request's status history shows one change from Open to In progress, made by a manager, with the time of the change.
+- **AC-41** Given R1's request was Resolved REOPEN_WINDOW_DAYS or more ago, When R1 reopens it, Then the portal shows "Reopen window has passed" and the request stays Resolved.
+- **AC-42** Given R1's request was Resolved REOPEN_WINDOW_DAYS or more ago, When R1 reports the same problem again as a follow-up to it, Then R1's request list shows a new Open request, and M1's Mountain Ridge request list shows that new request linked to the old one.
+- **AC-43** Given R1's request is Open, When R1 tries to set its status to Resolved, Then the portal shows "Not found" and the request stays Open.
+
 ### S-3: Manager switches between communities
 
 As a community manager, I want to switch between my communities from one login and see only the selected community’s requests, so that I never answer a resident with another community’s information.
