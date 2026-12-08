@@ -280,3 +280,27 @@ describe('resetStore (5b)', () => {
     expect(data.getCurrentUser()).toBe(6)
   })
 })
+
+
+// S-19 D12: the estate export retains the existing shared result/header contract.
+describe('S-19 estate summary (AC-60, AC-64, AC-65)', () => {
+  test('AC-65: getEstateSummary GETs the unfiltered endpoint as the current caller without a body', async () => {
+    data.setCurrentUser(9)
+    const body = { as_of: '2026-12-08T12:00:00Z', totals: {}, communities: [], paid_by_month: [] }
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, body))
+    expect(await data.getEstateSummary()).toEqual({ ok: true, status: 200, data: body })
+    expect(lastCall()).toEqual({ url: '/admin/estate-summary', init: {
+      method: 'GET', headers: { 'X-User-Id': '9' },
+    } })
+  })
+  test.each([[401, 'Unknown user'], [404, 'Not found'], [500, 'Internal server error']])(
+    'AC-60/64: estate %i retains the server detail', async (status, detail) => {
+      fetchMock.mockResolvedValueOnce(jsonResponse(status, { detail }))
+      expect(await data.getEstateSummary()).toEqual({ ok: false, status, detail })
+    },
+  )
+  test('AC-65: estate network failure uses the shared reachable-server error', async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    expect(await data.getEstateSummary()).toEqual({ ok: false, status: 0, detail: 'The server could not be reached' })
+  })
+})

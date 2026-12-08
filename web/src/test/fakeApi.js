@@ -412,7 +412,58 @@ export function createFakeApi() {
     return json(200, changesOf(r.id).map(statusChangeOut))
   }
 
+
+  // S-19 D1–D11: computed from current test state; no cache or production code is used.
+  // Fixed test bounds stand in for the named server setting; page label tests substitute
+  // a response with other bounds. This fake does not model database transactions/locks.
+  function estateSummary(user) {
+    const scope = MEMBERSHIPS.filter((m) => m.user === user && m.role === 'admin').map((m) => m.community)
+    if (!scope.length) fail(404, 'Not found')
+    const as_of = nowIso()
+    const paid = state.payments.filter((p) => p.status === 'Paid' && UNITS.some((u) => u.id === p.unit_id && scope.includes(u.community)))
+    const months = [...new Set(paid.map((p) => p.billing_month))].sort()
+    const axis = []
+    if (months.length) {
+      let [year, month] = months[0].split('-').map(Number)
+      const [lastYear, lastMonth] = months.at(-1).split('-').map(Number)
+      while (year * 12 + month <= lastYear * 12 + lastMonth) {
+        axis.push(`${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}`)
+        if (++month === 13) { year++; month = 1 }
+      }
+    }
+    const monthly = (payments) => axis.map((billing_month) => ({ billing_month,
+      amount_cents: payments.filter((p) => p.billing_month === billing_month).reduce((s, p) => s + p.amount_cents, 0) }))
+    const counts = (requests) => ({
+      open: requests.filter((r) => r.status === 'Open').length,
+      in_progress: requests.filter((r) => r.status === 'In progress').length,
+      resolved: requests.filter((r) => r.status === 'Resolved').length,
+    })
+    const ages = (requests) => [[0, 7], [7, 30], [30, null]].map(([min_days, max_days_exclusive]) => ({
+      min_days, max_days_exclusive,
+      count: requests.filter((r) => {
+        if (!['Open', 'In progress'].includes(r.status)) return false
+        const age = Math.max(0, Math.floor((Date.parse(as_of) - Date.parse(r.created_at)) / DAY_MS))
+        return age >= min_days && (max_days_exclusive === null || age < max_days_exclusive)
+      }).length,
+    }))
+    const residents = (ids) => new Set(MEMBERSHIPS.filter((m) => ids.includes(m.community) && m.role === 'resident').map((m) => m.user)).size
+    const communities = COMMUNITIES.filter((c) => scope.includes(c.id)).sort((a, b) => a.id - b.id).map((c) => {
+      const units = UNITS.filter((u) => u.community === c.id)
+      const requests = state.requests.filter((r) => r.community_id === c.id)
+      const payments = paid.filter((p) => units.some((u) => u.id === p.unit_id))
+      return { community_id: c.id, community_name: c.name, unit_count: units.length, resident_count: residents([c.id]),
+        requests_by_status: counts(requests), requests_by_age: ages(requests),
+        paid_cents: payments.reduce((s, p) => s + p.amount_cents, 0), paid_by_month: monthly(payments) }
+    })
+    const requests = state.requests.filter((r) => scope.includes(r.community_id))
+    return json(200, { as_of, totals: { community_count: communities.length,
+      unit_count: communities.reduce((s, c) => s + c.unit_count, 0), resident_count: residents(scope),
+      requests_by_status: counts(requests), requests_by_age: ages(requests), paid_cents: paid.reduce((s, p) => s + p.amount_cents, 0) },
+      communities, paid_by_month: monthly(paid) })
+  }
+
   const routes = [
+    [/^\/admin\/estate-summary$/, { GET: (u) => estateSummary(u) }],
     [/^\/communities\/([^/]+)\/requests$/, { POST: (u, [c], q, t) => postRequest(u, pathId(c), t), GET: (u, [c]) => listRequests(u, pathId(c)) }],
     [/^\/requests\/([^/]+)$/, { GET: (u, [r]) => getRequest(u, pathId(r)) }],
     [/^\/communities\/([^/]+)\/payment-schedules$/, { POST: (u, [c], q, t) => postSchedule(u, pathId(c), t) }],

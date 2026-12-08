@@ -2521,3 +2521,21 @@ checks: Focused before code:22 failed/14 passed/12 errors; after code:48 passed,
 evidence: AGENT-145 backend patch, AGENT-146 OpenAPI patch, AGENT-155 CLI argument safeguard; raw agent-patches/.work/runs/t3-backend-before.txt, t3-backend-after.txt, t3-full-backend.txt, t3-openapi-export.txt, t3-openapi-check.txt, t3-api-smoke.txt, t3-isolated-admin.txt, t3-demo-final.txt, t3-demo-help.txt, t3-demo-unknown-argument.txt. Isolated project communityconnect-t3-check, databaseport55434/schema t3_demo.
 
 risk: No base-table migration, real processor operation, default-loader or locked-test change. Membership reads stay in access.py; GET uses one REPEATABLE READ READ ONLY snapshot. Demo helper refuses unsupported standard-layout/sequence states and requires fake/demo settings. Page/tests steps follow separately. User subsequently authorized a normal feature-branch push after all seven steps/checks.
+
+### Entry 142 — T3 S-19 page tests before implementation
+
+artifact: `web/src/panels/estate.test.jsx`, `web/src/api/data.test.js`, `web/src/test/fakeApi.js`, `prompts/152-PROD-S19-Page-Tests-Provenance.md` and this entry, through `agent-patches/AGENT-150-PROD-S19-Page-Tests-Provenance.patch`.
+Branch `feat/production-v1`, based on `79f73ad`. Commit: the commit adding this entry.
+
+tool: OpenAI Codex, 2026-12-08; t3_page_test_writer authored tests/fake route from S-19 and contract without production-source inspection; main agent applied patches and ran them.
+
+prompts: Gustavo Abreu's approval of all seven T3 steps, quoted verbatim in `prompts/152-PROD-S19-Page-Tests-Provenance.md`.
+
+review: Gustavo Abreu approved scope and execution; he has not reviewed the resulting files.
+Main agent reviewed the diff and design references. No human review is invented.
+
+checks: Before page code, root Node22 run: 15 failed | 81 passed (96). Earlier identical scratch run:15 failed/81 passed(10.47s). Existing tests/expectations untouched; whitespace/patch checks passed.
+
+evidence: AGENT-148 page tests, AGENT-149 four-digit fake years, AGENT-156 numeric max-year termination; raw t3-page-before.txt and t3-page-root-before.txt.
+
+risk: Tests intentionally fail until page code. User declined editing web/src/demo.test.js, which remains unchanged; base USERS stays eight and optional admin is exposed separately in step7. Fake changes model only the approved estate contract, not production implementation.
