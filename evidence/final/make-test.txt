@@ -1,0 +1,65 @@
+docker compose up -d db
+ Container communityconnect-db-1 Running 
+.venv/bin/python -m pytest --cov=app --cov-branch --cov-report=term-missing --cov-fail-under=80
+============================= test session starts ==============================
+platform darwin -- Python 3.12.12, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/gustavoabreu/njit/cs690/communityconnect
+configfile: pytest.ini
+testpaths: tests
+plugins: hypothesis-6.170.32, cov-7.1.0, platformdirs-4.14.9, anyio-4.16.0
+collected 842 items
+
+tests/acceptance/test_s6_acceptance.py .....                             [  0%]
+tests/api/test_contract_errors_api.py .................................. [  4%]
+........................................................................ [ 13%]
+........................................................................ [ 21%]
+.........................................................                [ 28%]
+tests/api/test_s1_api.py .........                                       [ 29%]
+tests/api/test_s6_api.py .........                                       [ 30%]
+tests/api/test_spec_layer_api.py ....................................... [ 35%]
+                                                                         [ 35%]
+tests/test_access.py ...................................                 [ 39%]
+tests/test_load_demo_data.py .............                               [ 40%]
+tests/test_manual_payment_errors.py ...............                      [ 42%]
+tests/test_models.py ................................................... [ 48%]
+........................................................................ [ 57%]
+........................................................................ [ 65%]
+....................                                                     [ 68%]
+tests/test_run_lock.py ........                                          [ 69%]
+tests/test_runtime_settings.py ....................................      [ 73%]
+tests/test_s1_requests.py .............................................. [ 78%]
+............................................                             [ 84%]
+tests/test_s6_payments.py .............................................. [ 89%]
+...........................................................              [ 96%]
+tests/test_s6_properties.py ..                                           [ 96%]
+tests/test_seed.py .................                                     [ 98%]
+tests/test_static.py .........                                           [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /Users/gustavoabreu/njit/cs690/communityconnect/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.12.12-final-0 _______________
+
+Name               Stmts   Miss Branch BrPart  Cover   Missing
+--------------------------------------------------------------
+app/__init__.py        0      0      0      0   100%
+app/access.py         32      0     14      0   100%
+app/auth.py           14      0      4      0   100%
+app/clock.py           3      0      0      0   100%
+app/db.py            104      4     32      4    94%   75, 191, 200, 203
+app/main.py          155      1     28      1    99%   130, 271->278
+app/models.py        114      0     20      0   100%
+app/payments.py       86      2     44      2    97%   51, 86
+app/processor.py      39      1      8      0    98%   46
+app/seed.py           57      8     22      6    82%   19-20, 25, 31, 43, 61, 69, 82
+app/settings.py       12      0      0      0   100%
+--------------------------------------------------------------
+TOTAL                616     16    172     13    96%
+Required test coverage of 80% reached. Total coverage: 96.32%
+================== 842 passed, 1 warning in 799.73s (0:13:19) ==================
+No page yet (web/): page tests skipped.
+make exit=0

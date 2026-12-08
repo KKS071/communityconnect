@@ -1788,3 +1788,19 @@ checks: `python -m pytest tests/test_static.py`: **9 passed**. Full `python -m p
 evidence: CS 690 Final Project Milestone handout 5 and 7 (the page is served by the app); ADR 0005; `docs/design/S-1.md` FA-1, D21; `docs/backend-design.md` §3, §4; `docs/plans/backend-plan.md` task 10.
 
 risk: The full-suite run for this commit was not clean (one transient connection error, verified by re-running, not by a second full run). The PostgreSQL log also shows a failed password login for user `postgres` about every 5 seconds since 2026-12-07 05:23 UTC from some other client on this machine; it is not from the tests (they connect successfully) but is unexplained and may relate to the dropped connection. `web/dist` does not exist until Phase 6, so `/app/` is 404 today.
+
+### Entry 104 — Task 11: Makefile, `.env.example` and the Database Port Setting (FM-7-1, FM-7-3)
+
+artifact: `Makefile` (new: `install`, `db`, `run`, `dev`, `test`, `test-backend`, `test-page`, `demo-data`, `mutation`, `openapi`), `.env.example` (new: every setting of backend-design §6 with local placeholders; demo values `PROCESSOR=fake`, `DEMO_MODE=true` marked as never for production; `STRIPE_TEST_KEY` marked unused) and `docker-compose.yml` (host port `${COMMUNITYCONNECT_DB_PORT:-5432}`), from `agent-patches/AGENT-69-FINAL-task-11-makefile-env.patch`. `evidence/final/make-test.txt` (raw output of `make test`). `prompts/114-FINAL-task-11-Makefile-Env.md` and this entry, from `agent-patches/AGENT-78-FINAL-ledger-and-prompt-task-11.patch`. Plan task 11 of `docs/plans/backend-plan.md`. Branch `feat/final-milestone`, based on `7600c56`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 7, 2026, main agent; no subagent wrote this task.
+
+prompts: Continue with Phase 5, task 11; commit task 11 when the suite finishes (`prompts/114-FINAL-task-11-Makefile-Env.md`, section 1).
+
+review: Gustavo Abreu asked to complete the remaining plan tasks and to commit task 11 when the suite finished; he did not approve a separate task 11 plan. Design choices by the agent: `run`, `dev`, `demo-data` and `openapi` load `.env`; `test` does not, so a demo setting never changes a test run; `db` waits for `pg_isready`; `test-page` and the `npm` steps are skipped with a message until the page exists; `mutation` installs `requirements-mutation.txt` first. The page scaffold (Phase 6, AGENT-76-v2) was briefly applied while `make test` ran and was un-applied (`git apply -R`) before `make test` reached its page step, so this run did not see it.
+
+checks: Every target checked with `make -n` (commands as intended); `docker compose config` resolves the port to 5432 by default. `make test`: **842 passed, 0 failed, 1 warning in 799.73 s; coverage 96.32% (branch coverage on, gate 80%: reached); "No page yet (web/): page tests skipped."; make exit 0** (`evidence/final/make-test.txt`). The plan's check, `make test` passing on a team member's machine, and the fresh-clone check (handout 7) are still to be done by a human.
+
+evidence: CS 690 Final Project Milestone handout 4a and 7 (one command per job; `.env.example`); `docs/backend-design.md` §6; `docs/plans/backend-plan.md` task 11; Entries 89, 102.
+
+risk: The Makefile targets have been run here only on one Intel Mac with Docker and Python 3.12; `make install`, `make run` and `make demo-data` have not been run end to end yet. `.env.example` enables demo mode and the fake processor for the local demonstration; copying it to a real deployment would turn on the payment-run endpoint (ADR 0006). AGENTS.md still lists these commands as provisional until the fresh-clone check.

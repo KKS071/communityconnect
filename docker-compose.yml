@@ -7,7 +7,8 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: communityconnect
     ports:
-      - "5432:5432"
+      # Host port: COMMUNITYCONNECT_DB_PORT from .env (default 5432), for machines where 5432 is taken.
+      - "${COMMUNITYCONNECT_DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d:ro
