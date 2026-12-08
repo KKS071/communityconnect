@@ -1,0 +1,4 @@
+$ git ls-remote --tags origin final-tests-locked
+929b9ecc1c1f851fe153cdf0e08a34c678805f4c	refs/tags/final-tests-locked
+$ git diff --stat final-tests-locked origin/feat/final-milestone -- tests/api tests/acceptance   # origin/feat/final-milestone = 99b7783
+(no output: no file under tests/api or tests/acceptance changed since the tag)
