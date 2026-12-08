@@ -11,5 +11,6 @@ httpx==0.29.0
 pytest==9.2.0
 pytest-cov==7.1.0
 hypothesis==6.170.32
+allure-pytest==2.16.2
 # Mutation testing (mutmut) is in requirements-mutation.txt: it needs libcst, which has no
 # x86_64 macOS wheel, so it needs a Rust toolchain on Intel Macs.

@@ -2188,3 +2188,19 @@ checks: Documentation only; no tests run, no code changed. `git apply --check` o
 evidence: The two answers above; `docs/proposals/production-v1/README.md` "Decisions the team must make before any P0 code".
 
 risk: DD-9's legal check and the production email provider remain open. AC-38 still needs rewording by a human before S-18 is accepted.
+
+### Entry 129 — Allure Test Reports for the Backend and the Page
+
+artifact: `requirements.txt`, `package.json`, `package-lock.json`, `tests/allure_labels.py` (new), `vite.config.js`, `allurerc.mjs` (new), `Makefile`, `.gitignore` (the Allure lines only), `prompts/139-PROD-Allure-Reports.md` and this entry, from `agent-patches/AGENT-127-PROD-allure-reports.patch`. Branch `feat/production-v1`, based on `21418c4`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent.
+
+prompts: Gustavo Abreu's request for Allure reports, quoted in `prompts/139-PROD-Allure-Reports.md`, section 1; his choice "Allure 3, Node only" approved the three new dependencies.
+
+review: Gustavo Abreu chose the tool and approved the dependencies; he has not reviewed the files. No test and no expected value changed; the label plugin is not loaded by a normal `python -m pytest` run, and Vitest adds the reporter only with `ALLURE=1`.
+
+checks: `ALLURE=1 npx vitest run`: 81 passed, 81 Allure results; `npx allure generate allure-results`: report built. `python -m pytest -p tests.allure_labels --alluredir=allure-results tests/test_models.py`: 215 passed; a result carries feature "Typed models" and tag INV-4. The full `make report` was not run (the backend suite takes about 17 minutes).
+
+evidence: The commands above, run by the agent on 2026-12-08.
+
+risk: `npm audit` reports 6 moderate advisories in `glob` and `minimatch`, pulled in by the dev-only Allure CLI; they never reach the built page. Allure labels come from test names, so a test without an AC or INV ID in its name has only a feature label.
