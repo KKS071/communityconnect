@@ -2092,3 +2092,19 @@ checks: Documentation only; no tests run, no code changed. `git apply --check` o
 evidence: Production-readiness review (Claude Doc, 2026-12-08); `docs/proposals/production-v1/S-2.md` and `backend-design-amendment-S2-S3.md` (Entry 121); backlog S-2; evidence E-1, E-2, E-12; Q-6.
 
 risk: The contract now names five routes that do not exist yet; the next commits are the S-2 tests (written first, from the criteria) and then the code. `tests/test_export_openapi.py` pins the exact route list and must be updated as a contract change when the routes are built. REOPEN_WINDOW_DAYS may change if Kundan Singh does not confirm 7.
+
+### Entry 123 — Personas and User Journeys (production v1)
+
+artifact: `docs/proposals/production-v1/user-journeys.md` (new: six fictional composite personas mapped to demo users and evidence, eight moment-by-moment journeys mapped to stories, ACs and build status, a build order derived from them, and open questions), `prompts/133-PROD-Personas-User-Journeys.md` and this entry, from `agent-patches/AGENT-117-PROD-personas-user-journeys.patch`. Branch `feat/production-v1`, based on `0284227`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent; no subagent.
+
+prompts: Let's humanize the User Journeys that we want to use with a persona (`prompts/133-PROD-Personas-User-Journeys.md`, section 1).
+
+review: Gustavo Abreu asked for the journeys; no team member has reviewed them. Status PROPOSED. The personas are fictional composites, stated as such: names, ages and details are invented; every pain point cites the team's evidence (E-1 to E-21, INT-01 to INT-04); only the two quotations recorded in the interview table are presented as real, and other lines are labelled fictional. The resident and tenant personas rest on what managers said about them, not on resident or tenant interviews (none were held).
+
+checks: Documentation only; no tests run, no code changed. Every evidence ID cited exists in `docs/requirements/evidence-log.md`; every story status matches the repository (S-1, S-6 built; S-2 accepted; others proposed or planned).
+
+evidence: `docs/interviews/interviews.md` (participation table, quotations INT-02:P12, INT-03:P11); `docs/requirements/evidence-log.md`; production-readiness review (Claude Doc, 2026-12-08); `docs/proposals/production-v1/README.md`.
+
+risk: Personas can be mistaken for research; the doc says they are composites and that resident and tenant interviews must test them (A-1, A-3, no tenant interviewed). Story statuses will go out of date as stories are built.
