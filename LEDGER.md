@@ -2060,3 +2060,19 @@ checks: `npm run coverage`: **59 passed**; lines 100% (124/124). `npm run build`
 evidence: Production-readiness review (Claude Doc, "Built today vs the original plan": S-1 and S-3 rows); `docs/requirements/backlog.md` AC-1; evidence log E-3.
 
 risk: The date shown is the UTC date of `created_at`, so a request made late in the evening in the US shows the next day's date; a local-time display would need a design decision. The community titles are visual only: the API still has no community switch (S-3 is not built).
+
+### Entry 121 — Production v1: P0 Design Proposals (for team approval)
+
+artifact: `docs/proposals/production-v1/` (new, 20 files: `README.md` (index and decision list); story designs `S-2.md`, `S-3.md`, `S-9.md`, `S-12.md`, `S-16.md`, `S-6-finish-NFR-3-stripe.md`; `NFR-1-sign-in.md`, `NFR-2-authorization.md`, `NFR-4-scheduled-runs.md`, `NFR-5-audit-log.md`; draft ADRs `adr-0007-scheduled-payment-runs.md`, `adr-0008-magic-link-sign-in.md`, `adr-0009-stripe-test-mode-processor.md`; four `backend-design-amendment-*.md` and two `backlog-amendment-*.md`). `prompts/131-PROD-P0-Design-Proposals.md` and this entry. All from `agent-patches/AGENT-115-PROD-p0-design-proposals.patch`. Branch `feat/production-v1`, based on `6967577`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026. Four `general-purpose` subagents drafted the proposals in parallel; the main agent consolidated them (one invariant numbering, an index and a single decision list).
+
+prompts: Let's implement these changes following our review (https://claude.ai/artifact/91vBa9x8LSrKGxZ4HbqD5A); the human's choices on start order, branch, sign-in (email magic link) and payments (Stripe, test mode only) (`prompts/131-PROD-P0-Design-Proposals.md`, section 1).
+
+review: Not reviewed by any team member. Status PROPOSED: no contract, design doc, backlog or ADR changes until the team accepts each proposal and moves the accepted text into place (AGENTS.md "API contract rule"). Decisions made by Gustavo Abreu on 2026-12-08 are marked as his; every other decision is marked Proposed with the owner the review names. Blocking team decisions listed in the README: the default sign-in mode for the locked tests; the owner/tenant model; AC-38 versus DD-9 (card fee on debit) and DD-9's legal check; ACH charging (S-6 D34/OQ2); the email provider. Conflicts between drafts are listed, not resolved: status history in two places; two `notifications` table designs; unique `users.email` versus shared tenant/owner addresses; owner of the S-12 hook; the audit export showing board members payment amounts against S-6 OQ4.
+
+checks: INV numbers checked for duplicates across all four backend-design amendments after renumbering (none); AC numbers checked (each defined by one story). Documentation only: no tests run, no application code changed.
+
+evidence: Production-readiness review (Claude Doc, Gustavo Abreu, 2026-12-08); `docs/requirements/backlog.md`; `docs/requirements/evidence-log.md`; `docs/design/S-1.md`, `docs/design/S-6.md`; `docs/backend-design.md`; ADR 0006.
+
+risk: The proposals are long and agent-written; accepting them without a careful read would put unreviewed decisions into the contract. New dependencies (`stripe`, `pyotp`, `cryptography`, `@stripe/*`, an email SDK) are listed but not approved. Several proposals change mutation-tested payment code (NFR-4, NFR-5), so the mutation run must be repeated. Nothing here moves real money; Stripe stays in test mode.
