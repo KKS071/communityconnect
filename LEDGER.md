@@ -2383,3 +2383,51 @@ risk: This commit intentionally fails until T2 SQL is implemented. Dedicated pay
 cover Paid/Failed/Pending amounts and retries; the real demo loader remains unchanged and
 starts with zero payments. DML rejection asserts the non-updatable SQLSTATE class, rather
 than accepting arbitrary SQL errors.
+
+### Entry 136 — T2 Read-Only Sample-Data Views and Local Adminer
+
+artifact: `db/changelog/sql/002-sample-data-views.sql`, its include in
+`db/changelog/db.changelog-master.yaml`, and `docker-compose.yml` Adminer service,
+from `agent-patches/AGENT-138-PROD-sample-data-views-adminer.patch`;
+`prompts/146-PROD-Sample-Data-Views-Adminer.md` and this entry from AGENT-139.
+Branch `feat/production-v1`, based on tests-first commit `6cd48c8`.
+Commit: the commit adding this entry.
+
+tool: OpenAI Codex, 2026-12-08, main agent; `t2_impl_review` read-only code-reviewer checked
+SQL row meanings, nulls, history ordering, secret exclusion, non-updatability, repeated init
+and Adminer service scope. No blocking findings.
+
+prompts: Gustavo Abreu approved all three T2 commits and adminer:6.3.1-standalone,
+quoted verbatim in prompt 146. No further dependency or application-code changes.
+
+review: Gustavo Abreu approved scope and execution; he has not reviewed the resulting code.
+Main agent reviewed the final diff. Baseline, application code, locked tests and tests-first
+assertions remain unchanged. User's local .claude/settings.json and .gitignore edits excluded.
+
+checks: Before implementation, 20 new failures and 14 existing migration passes (Entry 135).
+After SQL, focused view/migration suite: 34 passed, 1 warning (3.50 s). Full backend suite:
+1062 passed, 1 warning in 1947.83s (0:32:27). Patch application, diff whitespace and Compose configuration checks passed.
+Real Liquibase baseline-to-T2 migration ran only SQL 002 and retained the existing demo data;
+fresh migration applied both changesets. Fresh/upgrade view definitions matched, metadata
+reported all three non-updatable/non-insertable, migration locks released and public schema
+remained empty. Repeat migration ran zero changesets and status reported up to date.
+All four documented query blocks executed unchanged against the isolated demo database:
+9 people/role rows, 2 request rows and initially 0 payment rows; all original base-table counts
+preserved. Adminer 6.3.1 returned HTTP 200, defaulted to server db, accepted PostgreSQL login,
+selected schema demo, and displayed all three views including seeded people/request rows.
+Compose default service list is only db; Adminer is opt-in tools and loopback-bound to 8081.
+
+evidence: Raw git-ignored output under `agent-patches/.work/runs/`: `t2-tests-before.txt`,
+`t2-tests-after.txt`, `t2-full-backend.txt`, `t2-adminer-pull.txt`,
+`t2-baseline-before-upgrade.txt`, `t2-demo-before-upgrade.txt`, `t2-migrate-upgrade.txt`,
+`t2-migrate-fresh.txt`, `t2-migrate-repeat.txt`, `t2-migrate-status.txt`,
+`t2-real-view-checks.txt`, `t2-adminer-smoke.txt` and `t2-compose-config.json`.
+Isolation used project communityconnect-t2-check, separate volume and host database port 55433;
+production and the user's existing database/sample rows were not used for migration checks.
+
+risk: Adminer is an administrative local tool; its postgres login can modify base tables,
+even though supplied joined views reject writes. Never deploy it to production. Views inspect
+all rows in the selected schema and are not API authorization boundaries. Payments start empty
+in the untouched demo loader; dedicated fixtures cover Paid/Failed/Pending attempts and totals.
+Rollback directives supplied but not executed. No real payment processing, new runtime setting,
+API endpoint or base-table change. No push. See docs/sample-data.md for setup and queries.

@@ -30,5 +30,15 @@ services:
       LIQUIBASE_SEARCH_PATH: /liquibase/changelog
       LIQUIBASE_COMMAND_CHANGELOG_FILE: db.changelog-master.yaml
     command: [update]
+  # Development/demo inspection only. Never enable this tool in production.
+  adminer:
+    image: adminer:6.3.1-standalone
+    profiles: [tools]
+    depends_on:
+      - db
+    ports:
+      - "127.0.0.1:8081:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: db
 volumes:
   pgdata:
