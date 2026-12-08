@@ -2204,3 +2204,19 @@ checks: `ALLURE=1 npx vitest run`: 81 passed, 81 Allure results; `npx allure gen
 evidence: The commands above, run by the agent on 2026-12-08.
 
 risk: `npm audit` reports 6 moderate advisories in `glob` and `minimatch`, pulled in by the dev-only Allure CLI; they never reach the built page. Allure labels come from test names, so a test without an AC or INV ID in its name has only a feature label.
+
+### Entry 130 — Production v1 Handover Plan
+
+artifact: `docs/plans/production-v1-handover.md` (new), `prompts/140-PROD-Handover-Plan.md` and this entry, from `agent-patches/AGENT-128-PROD-handover-plan.patch`. Branch `feat/production-v1`, based on `ac4c782`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent.
+
+prompts: Gustavo Abreu's request for a handover plan and the two requests it carries forward, quoted in `prompts/140-PROD-Handover-Plan.md`, section 1.
+
+review: Gustavo Abreu asked for the plan; he has not reviewed it. It records only decisions he made in this session (listed in its §5); the task designs in its §6 are the agent's proposals, to be shown as a plan before each task starts.
+
+checks: Documentation only; no tests run. Every commit, file path, ledger number and status string it cites was checked against the repository when written (`Paid` in `app/payments.py`; the latest story in the review is S-18).
+
+evidence: `git log` of `feat/production-v1`; `docs/proposals/production-v1/README.md`; `app/db.py` (`init_db`); `tests/conftest.py` (per-test schema).
+
+risk: The plan goes out of date as tasks finish; whoever finishes a task should update its numbering table (§2). The Liquibase design must keep the locked `tests/conftest.py` working; the plan says how, but it is untested.
