@@ -60,8 +60,11 @@ def test_t1_expected_application_tables_columns_and_types(db_schema):
     db.init_db()
     with db.connect() as conn:
         rows = conn.execute(
-            "SELECT table_name, column_name, data_type "
-            "FROM information_schema.columns WHERE table_schema = %s",
+            "SELECT c.table_name, c.column_name, c.data_type "
+            "FROM information_schema.columns c "
+            "JOIN information_schema.tables t ON t.table_schema = c.table_schema "
+            "AND t.table_name = c.table_name "
+            "WHERE c.table_schema = %s AND t.table_type = 'BASE TABLE'",
             (db_schema,),
         ).fetchall()
     actual = {}

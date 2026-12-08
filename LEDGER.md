@@ -2353,3 +2353,33 @@ risk: The documented T2 views and Adminer service precede implementation. Views 
 rows in the chosen schema for development inspection, not API authorization boundaries.
 The postgres login remains administrative. Payment fixtures in tests will be distinct from
 the untouched demo loader. No application code, dependency or existing test changed here.
+
+### Entry 135 — T2 Inspection View Tests Before SQL
+
+artifact: `tests/test_sample_data_views.py` (new, 20 cases) and the BASE TABLE metadata-query
+filter in `tests/test_migrations.py`, from `agent-patches/AGENT-136-PROD-sample-data-tests.patch`;
+`prompts/145-PROD-Sample-Data-Tests-First.md` and this entry from AGENT-137. Branch
+`feat/production-v1`, based on documentation commit `7af5dba`. Commit: this entry's commit.
+
+tool: OpenAI Codex, 2026-12-08; `t2_test_writer` test-writer authored the tests from the
+committed view contract only, without application source inspection. Child scratch writes
+were sandbox-blocked; it delivered text and the main agent transcribed/generated the patch.
+
+prompts: Gustavo Abreu's approval of all three T2 commits, quoted in prompt 145.
+
+review: Gustavo Abreu approved scope and execution; he has not reviewed the tests. Main agent
+reviewed assertions against the view contract. The existing EXPECTED_COLUMNS mapping and
+assertions remain unchanged; only its metadata query now excludes view columns. No locked
+test, fixture, expected value or application file changed.
+
+checks: Before SQL implementation, `.venv/bin/python -m pytest tests/test_sample_data_views.py
+tests/test_migrations.py -q`: 20 failed, 14 passed, 1 warning (4.06 s). All new failures are
+missing view objects/metadata. Existing migration tests pass. Patch/whitespace checks passed.
+
+evidence: `agent-patches/.work/runs/t2-tests-before.txt` (raw, git-ignored);
+`docs/sample-data.md`, backend design §1 and baseline table contract, ADR 0010.
+
+risk: This commit intentionally fails until T2 SQL is implemented. Dedicated payment fixtures
+cover Paid/Failed/Pending amounts and retries; the real demo loader remains unchanged and
+starts with zero payments. DML rejection asserts the non-updatable SQLSTATE class, rather
+than accepting arbitrary SQL errors.
