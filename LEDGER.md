@@ -1836,3 +1836,19 @@ checks: `python scripts/export_openapi.py --check`: exit 0 (the file matches the
 evidence: CS 690 Final Project Milestone handout 2b ("docs/openapi.json if generated"); `docs/backend-design.md` §4, §7; Entry 105.
 
 risk: FastAPI also publishes its default `HTTPValidationError` and `ValidationError` schemas for 422 responses, but every 422 body this API returns is `{"detail": "<message>"}` (backend-design §3), so the document describes the 422 body shape inaccurately; fixing it would mean overriding the default 422 response in the OpenAPI document (a later, separate change). The file goes stale after any contract change; run `--check` before `v1.0`.
+
+### Entry 107 — Green Run and Lock Check (Deliverable 4f), with the Task 6 and 7 Reviewer Runs (4d)
+
+artifact: `evidence/final/green.txt` (raw output of `python -m pytest -v` on the code of `65ca391`) and `evidence/final/lock-check.txt` (raw output of the lock check). `prompts/117-FINAL-Green-Run.md` and this entry, from `agent-patches/AGENT-83-FINAL-ledger-and-prompt-green-run.patch`. Branch `feat/final-milestone`, based on `25cead2`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026, main agent. The headless `reviewer` subagent runs recorded below ran through `scripts/review_task.sh` (`claude -p`, the model of the local Claude Code CLI; its version is not printed in the JSON).
+
+prompts: Run the green run when task 12 is done (`prompts/117-FINAL-Green-Run.md`, section 1).
+
+review: **Green run (4f).** Every test passes: all of the locked `tests/api/`, the Milestone 1 and 2 acceptance and regression tests, and the new unit tests of tasks 2 to 12. **Lock check (4f).** The tag `final-tests-locked` does not exist in this clone (Gustavo Abreu was asked to create and push it on the lock commit `929b9ec`), so the check ran against `929b9ec` directly: `git diff --stat 929b9ec HEAD -- tests/api tests/acceptance` printed nothing. **Reviewer runs (4d; FM-8-2 asks for an entry per run).** (1) Task 6, `scripts/review_task.sh ac8315d 2990697 task-6`, `evidence/final/reviewer-task-6.json`: verdict `pass`, one minor finding, `app/db.py:116` (INV-15): an error from `pg_advisory_unlock` after a failed run would hide the run's own error; cost $0.75. (2) Task 7, first run, `evidence/final/reviewer-task-7.json`: interrupted before it reviewed anything; verdict `fail` only for that reason; cost $0.30. (3) Task 7 re-run, `evidence/final/reviewer-task-7-rerun.json`: verdict `pass`, two minor findings, `app/db.py:158` (INV-9: `create_pending_payment` is unused and lacks the unit-row lock) and `app/db.py:299` (AC-21: the no-dues check comes before the Paid/Pending checks, while S-6 D37 step 6 lists them in the other order; not settled by the design); cost $0.54. All three findings are open: reported to Gustavo Abreu, who has not decided.
+
+checks: `python -m pytest -v`: **854 passed, 0 failed, 1 warning in 958.92 s** (the warning is Starlette's `httpx` deprecation). Lock check: no output. `make test` at `a9b83d3` (Entry 104): 842 passed, coverage 96.32% (gate 80%).
+
+evidence: CS 690 Final Project Milestone handout 4d (reviewer report in `evidence/final/`), 4f (green run and lock check; run the lock check again before `v1.0`); Entries 94, 99, 100, 102, 104, 105.
+
+risk: The lock check must be run again against the real `final-tests-locked` tag once it exists, and again before `v1.0`. Three minor reviewer findings are open. The green run covers the backend only; the page (Phase 6) and its tests are not part of it.
