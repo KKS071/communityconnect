@@ -1996,3 +1996,19 @@ checks: `npm run coverage`: **59 passed**; lines 100% (123/123), branches 95.06%
 evidence: Human request; HTML input types `date`, `month`, `number`; S-6 D1, D21, D36 step 3, D37 step 5; S-6 §4 (month).
 
 risk: Native date and month pickers look different in each browser, and older desktop Safari shows `type="month"` as a plain text box, where an invalid month still gets the server's message. Three page tests now test the control instead of the server's message; the server rules are covered only by the backend and API tests.
+
+### Entry 117 — FINAL.md, Factual Draft (Deliverable 9)
+
+artifact: `FINAL.md` (new: deliverable map, roles, scope, invariant table, 4b–4f, 5a–5d, 6a–6d, review-catch candidates, and a closing table of what the team still writes or confirms), `prompts/127-FINAL-FINAL-md-Draft.md` and this entry, from `agent-patches/AGENT-109-FINAL-final-md-draft.patch`. Branch `feat/final-milestone`, based on `b7b2a8c`. Commit: the commit on that branch that adds this entry.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026. A `general-purpose` subagent drafted FINAL.md twice (at `2ed58d7`, then updated at `0f384a5`), reading the repository, LEDGER.md and `git log` only; the main agent updated it for `b7b2a8c` and committed it.
+
+prompts: Yes, start B to E in parallel; let's continue; yes (`prompts/127-FINAL-FINAL-md-Draft.md`, section 1).
+
+review: Gustavo Abreu asked for FINAL.md to be added; the team has not reviewed it. It is a draft of the factual parts only: 41 places are marked `> TEAM TO WRITE`, **TEAM TO CONFIRM** or **NOT DONE YET** (roles, M2 feedback, the narrative of review changes and plan changes, decisions on the open reviewer findings, which 5a notes are bugs, the 9 "Check" rows of 5b, findings 4 and 5 of 5c, 5d, the meaning of the mutation score, three review catches, the video link). It flags two discrepancies: Entry 111 lists 22 distinct 5a notes while the test file has 26 comments (24 rows; the missing one says v0 checks the description before the category, which the same test also showed for the API); and the 876-passed run of Entry 114 has no raw output file.
+
+checks: Every cited SHA was taken from `git log` by the subagent; `app/main.py` line numbers in the invariant table were re-checked at `0f384a5`. No tests were run for this entry (documentation only).
+
+evidence: CS 690 Final Project Milestone handout 9 (FINAL.md contents and order); LEDGER.md Entries 81–116; `evidence/final/`.
+
+risk: FINAL.md is a turn-in document in the team's name; until the team writes and confirms the marked parts it is incomplete, and agent-written classifications must not be presented as the team's judgement. Facts can go stale if more commits follow; re-check the SHAs before `v1.0`.
