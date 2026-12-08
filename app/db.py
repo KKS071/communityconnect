@@ -3,6 +3,8 @@
 from datetime import date, timedelta
 import re
 
+from contextlib import contextmanager
+
 import psycopg
 from psycopg.rows import dict_row
 
@@ -93,6 +95,30 @@ def connect_read_committed() -> psycopg.Connection:
     conn = connect()
     conn.isolation_level = psycopg.IsolationLevel.READ_COMMITTED
     return conn
+
+
+# S-6 D32 (FA-2): the fixed key of the session advisory lock taken by a run started through
+# POST /payment-runs (D36). Advisory locks are per database, so every schema shares it.
+RUN_LOCK_KEY = 690_036_032
+
+
+@contextmanager
+def payment_run_lock():
+    """Try the run lock on a connection of its own and yield True if it was taken, False if
+    another session holds it (S-6 D32, INV-15). The lock is released, and the connection closed,
+    when the block ends, including when it raises (D31). Exceptions are not swallowed."""
+    conn = psycopg.connect(settings.DATABASE_URL, autocommit=True)
+    taken = False
+    try:
+        taken = bool(conn.execute("SELECT pg_try_advisory_lock(%s)",
+                                  (RUN_LOCK_KEY,)).fetchone()[0])
+        yield taken
+    finally:
+        try:
+            if taken:
+                conn.execute("SELECT pg_advisory_unlock(%s)", (RUN_LOCK_KEY,))
+        finally:
+            conn.close()
 
 
 def init_db() -> None:

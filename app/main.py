@@ -7,7 +7,7 @@ path ids and the membership check (404), so the S-1 D6 order holds. Responses ar
 models, so the stored token is never returned (INV-8)."""
 
 import re
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -16,8 +16,9 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import clock, db, models, processor
-from app.access import NotFound, require_payment_viewer, require_resident
+from app import clock, db, models, payments, processor, settings
+from app.access import (NotFound, require_any_manager, require_payment_viewer,
+                        require_resident)
 from app.auth import current_user
 
 _ID = re.compile(r"[1-9][0-9]*")
@@ -58,6 +59,14 @@ def community_resident(community_id: str, user: int = Depends(current_user)) -> 
     cid = _parse_id(community_id)
     with db.connect() as conn:
         return require_resident(conn, user, cid)
+
+
+def any_manager(user: int = Depends(current_user)) -> int:
+    """S-6 D36 steps 1 and 2: the caller (401), then a manager in at least one community (404;
+    CD-001 CD-1 option A)."""
+    with db.connect() as conn:
+        require_any_manager(conn, user)
+    return user
 
 
 def json_body(model, access_dependency):
@@ -197,6 +206,25 @@ def create_app() -> FastAPI:
                 params += (unit_id,)
             query += " ORDER BY p.unit_id, p.attempt, p.id"
             return conn.execute(query, params).fetchall()
+
+    if settings.DEMO_MODE:  # S-6 D36: the route exists only in demo mode; otherwise 404 (D21)
+
+        @app.post("/payment-runs", response_model=models.RunResultOut,
+                  openapi_extra=_request_body(models.PaymentRunIn))
+        def start_payment_run(
+            _user: int = Depends(any_manager),
+            body: models.PaymentRunIn = Depends(json_body(models.PaymentRunIn, any_manager)),
+        ):
+            # A plain def: the run blocks, so it runs in the threadpool, not on the event loop.
+            today = (date.fromisoformat(body.today) if body.today is not None
+                     else clock.now().date())  # D36 step 3: the UTC date of clock.now()
+            with db.payment_run_lock() as taken:  # D32, INV-15
+                if not taken:
+                    return JSONResponse(status_code=409,
+                                        content={"detail": "Payment run already in progress"})
+                result = payments.run_due_payments(today)  # D31: a stop becomes 500 (step 6)
+            return {"charged": result.charged, "failed": result.failed,
+                    "skipped": result.skipped}
 
     def _openapi() -> dict:
         """Publish every model under components.schemas (backend-design section 7)."""
