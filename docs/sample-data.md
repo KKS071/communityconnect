@@ -151,3 +151,31 @@ base tables separately from view columns so the original table contract remains 
 
 Sources: ADR 0010; `docs/backend-design.md` §1; production v1 handover T2;
 `scripts/load_demo_data.py`; `app/seed.py`; the committed baseline changelog.
+
+## Optional T3 estate admin (implementation follows S-19)
+
+The ordinary loader above still creates exactly eight users and no admin. To exercise the
+estate dashboard, after loading the standard demo and configuring .env for demo mode with
+the fake processor, explicitly provision its optional admin:
+
+```sh
+set -a
+. ./.env
+set +a
+.venv/bin/python scripts/add_demo_admin.py
+```
+
+The command prints `ADMIN user_id=9`, grants admin in Mountain Ridge and Pine Hollow only,
+and is idempotent for that standard layout. The page's ADMIN choice uses ID 9. Elm Court is
+excluded from its estate. No existing users, memberships, payments or IDs are overwritten;
+the eight-user loader is unchanged. The optional state has nine users and eleven memberships.
+A schema whose original IDs, memberships, community/unit layout or users identity sequence
+no longer matches the standard demo is refused with `Unsupported demo layout`; do not reset
+or delete it to force this command. It also refuses without demo mode and fake processor.
+See S-19 §6 for the exact checks. This is local demo provisioning, not production sign-in.
+
+Select ADMIN in the page to see one Estate overview. The existing sample requests appear,
+but money starts at zero because the loader creates no payments. Use the existing manager
+fake/demo manual-payment or payment-run flow, then ADMIN's Refresh, to observe recorded Paid
+money. No real payment processing is authorized. The page reports the current server as_of;
+status-age groups come from API bounds rather than a browser clock.

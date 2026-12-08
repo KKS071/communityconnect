@@ -2431,3 +2431,21 @@ all rows in the selected schema and are not API authorization boundaries. Paymen
 in the untouched demo loader; dedicated fixtures cover Paid/Failed/Pending attempts and totals.
 Rollback directives supplied but not executed. No real payment processing, new runtime setting,
 API endpoint or base-table change. No push. See docs/sample-data.md for setup and queries.
+
+### Entry 137 — T3 S-19 design and optional demo workflow
+
+artifact: `docs/design/S-19.md`, `docs/sample-data.md`, `prompts/147-PROD-S19-Design.md` and this entry, through `agent-patches/AGENT-140-PROD-S19-Design.patch`.
+Branch `feat/production-v1`, based on `fcbd258`. Commit: the commit adding this entry.
+
+tool: OpenAI Codex, 2026-12-08; main agent; t3_design_review independently reviewed access/snapshot, metrics and demo semantics.
+
+prompts: Gustavo Abreu's approval of all seven T3 steps, quoted verbatim in `prompts/147-PROD-S19-Design.md`.
+
+review: Gustavo Abreu approved scope and execution; he has not reviewed the resulting files.
+Main agent reviewed the diff and design references. No human review is invented.
+
+checks: Documentation only; patch application, whitespace and scope checks passed. No tests run before contract/tests stages.
+
+evidence: Approved T3 plan; production v1 handover T3; S-1 R2; S-6 OQ4; current demo loader/page conventions.
+
+risk: Design precedes implementation. No base-table, loader, dependency or application change. Buckets are display groups, not SLAs. Optional admin refuses unsupported layouts.
