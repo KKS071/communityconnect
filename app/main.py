@@ -8,11 +8,13 @@ models, so the stored token is never returned (INV-8)."""
 
 import re
 from datetime import date, datetime, timezone
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -22,6 +24,8 @@ from app.access import (NotFound, require_any_manager, require_manager, require_
 from app.auth import current_user
 
 _ID = re.compile(r"[1-9][0-9]*")
+# The built page (ADR 0005; S-1 FA-1, D21): served at /app/ only when web/dist has been built.
+WEB_DIST = Path(__file__).resolve().parents[1] / "web" / "dist"
 _MAX_ID = 9223372036854775807
 
 # Every model published under components.schemas (backend-design section 7), including those
@@ -255,6 +259,12 @@ def create_app() -> FastAPI:
                 result = payments.run_due_payments(today)  # D31: a stop becomes 500 (step 6)
             return {"charged": result.charged, "failed": result.failed,
                     "skipped": result.skipped}
+
+    # ADR 0005, S-1 D21 (FA-1): the built page under /app/ only. No catch-all route: every path
+    # outside /app/ keeps the 404 {"detail": "Not found"} rule, and a missing file under /app/
+    # gets the same 404 through the HTTP-error handler above.
+    if (WEB_DIST / "index.html").is_file():
+        app.mount("/app", StaticFiles(directory=WEB_DIST, html=True), name="page")
 
     def _openapi() -> dict:
         """Publish every model under components.schemas (backend-design section 7)."""
