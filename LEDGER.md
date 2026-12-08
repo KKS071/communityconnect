@@ -2248,3 +2248,31 @@ risk: Target design precedes implementation. The compatibility SQL runner is not
 future changesets must account for repeat initialization and its supported subset. The
 Liquibase image tag remains unselected and requires approval before adding the dependency.
 Local `.claude/settings.json` and `.gitignore` edits are excluded. No runtime behavior changes.
+
+### Entry 132 — T1 Migration Tests Before Implementation
+
+artifact: `tests/test_migrations.py`, from `agent-patches/AGENT-130-PROD-liquibase-tests.patch`;
+`prompts/142-PROD-Liquibase-Tests-First.md` and this entry from AGENT-131. Branch
+`feat/production-v1`, based on `1c4f2db`. Commit: the commit adding this entry.
+
+tool: OpenAI Codex, 2026-12-08; `migration_test_writer` test-writer subagent authored the tests
+from ADR 0010, S-1 D16/D18 and backend design §1/§6 only, without reading application code.
+Main agent transcribed its draft, generated/applied the patch and ran the tests.
+
+prompts: User approval "approved", following the two-commit T1 plan and image recommendation;
+quoted in `prompts/142-PROD-Liquibase-Tests-First.md`.
+
+review: Gustavo Abreu approved execution; he has not reviewed the tests. Main agent reviewed
+scope and design sources. No existing test or expected value changed.
+
+checks: Before implementation, `.venv/bin/python -m pytest tests/test_migrations.py -q`:
+11 failed, 3 passed, 1 warning (1.20 s). Failures identify the missing changelog and reader seam;
+existing schema shape, repeated initialization and isolation pass. Patch application and
+whitespace checks passed. Full-suite validation belongs to the implementation commit.
+
+evidence: `agent-patches/.work/runs/t1-tests-before.txt` (raw, git-ignored); accepted ADR 0010,
+S-1 D16/D18 and backend design §1/§6.
+
+risk: The suite intentionally fails until implementation. Parser fixtures use the agreed
+private `_CHANGELOG_MASTER` Path seam. Only the documented subset is supported; actual
+Liquibase behavior requires a separate Docker migration check.
