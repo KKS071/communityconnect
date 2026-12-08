@@ -1804,3 +1804,19 @@ checks: Every target checked with `make -n` (commands as intended); `docker comp
 evidence: CS 690 Final Project Milestone handout 4a and 7 (one command per job; `.env.example`); `docs/backend-design.md` §6; `docs/plans/backend-plan.md` task 11; Entries 89, 102.
 
 risk: The Makefile targets have been run here only on one Intel Mac with Docker and Python 3.12; `make install`, `make run` and `make demo-data` have not been run end to end yet. `.env.example` enables demo mode and the fake processor for the local demonstration; copying it to a real deployment would turn on the payment-run endpoint (ADR 0006). AGENTS.md still lists these commands as provisional until the fresh-clone check.
+
+### Entry 105 — Task 12: OpenAPI Export Script (handout 2b; backend-design §7)
+
+artifact: `tests/test_export_openapi.py` (new; 11 test functions, 12 cases), from `agent-patches/AGENT-70-FINAL-task-12-openapi-export-tests.patch`, written first; `scripts/export_openapi.py` (new: `build()` with DEMO_MODE on and restored, `render()` stable JSON, `main()` with `--output` and `--check`), from `agent-patches/AGENT-79-FINAL-task-12-openapi-export.patch`. `prompts/115-FINAL-task-12-OpenAPI-Export.md` and this entry, from `agent-patches/AGENT-81-FINAL-ledger-and-prompt-task-12.patch`. Plan task 12 of `docs/plans/backend-plan.md`. Branch `feat/final-milestone`, based on `a9b83d3`. Commit: the commit on that branch that adds this entry. `docs/openapi.json` itself is exported and committed separately, on the human's instruction.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 8, 2026. The `test-writer` subagent wrote `tests/test_export_openapi.py` from backend-design §4, §7 and S-6 D36 before the script existed; the main agent wrote the script, applied the patches and ran the checks.
+
+prompts: Continue with Phase 5, task 12; commit task 12 when the suite finishes; commit docs/openapi.json when the export is done; run the green run when task 12 is done (`prompts/115-FINAL-task-12-OpenAPI-Export.md`, section 1).
+
+review: Gustavo Abreu asked to complete the remaining plan tasks and to commit task 12 when the suite finished; he did not approve a separate task 12 plan or review the test patch. The test-writer added one test beyond the brief: `build()` must equal the served `/openapi.json` in demo mode (the plan's check for task 12).
+
+checks: `python -m pytest tests/test_export_openapi.py`: **12 passed**. Full `python -m pytest -v` on the code of this commit: **854 passed, 0 failed, 1 warning in 958.92 s** (842 + 12); that run is the handout 4f green run, saved as `evidence/final/green.txt` and committed with its own entry. The Phase 6 scaffold files were present, untracked, in the working tree during the run; they contain no Python and pytest does not collect them.
+
+evidence: CS 690 Final Project Milestone handout 2b; `docs/backend-design.md` §4, §7; `docs/design/S-6.md` D36; `docs/plans/backend-plan.md` task 12.
+
+risk: `docs/openapi.json` goes stale after any later contract change unless `make openapi` is run again; `python scripts/export_openapi.py --check` exits 1 in that case and should be run before `v1.0`. The export needs a reachable database because `create_app()` runs `init_db()`.
