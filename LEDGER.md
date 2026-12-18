@@ -2723,6 +2723,21 @@ no entry records the change and the team should decide whether one is needed.
 Merge commits not named either (not counted above): `3877bed` (pull request #1), `8617c99` (merge of
 `main`), `b4be5e1` (#10), `66a1fe3` (#11), `5c577b1` (#12), `d3e79cc` (#14).
 
+Commits after `v1.0` whose entries name them only as "the commit that adds this entry" (a later
+entry may cite them as its base, which does not say which entry they belong to):
+
+| SHA | Date | Author | Commit | Ledger |
+|---|---|---|---|---|
+| `b8f9d9b` | 2026-12-17 | Gustavo Abreu | test(prod): 5b characterization rerun with a clean database per test | Adds Entry 146 |
+| `7dfac59` | 2026-12-18 | Gustavo Abreu | docs(prod): 3a architecture document and diagram show the system as built | Adds Entry 147 |
+| `821b61e` | 2026-12-18 | Gustavo Abreu | docs(prod): 5d end-to-end screenshots through the page across a restart | Adds Entry 148 |
+| `fb17e7e` | 2026-12-18 | Gustavo Abreu | docs(prod): 6d end-to-end column of the traceability matrix | Adds Entry 149 |
+| `e47dd38` | 2026-12-18 | Gustavo Abreu | docs(prod): FINAL.md no longer says 5d is not done | Adds Entry 150 |
+| `dc896f1` | 2026-12-18 | Gustavo Abreu | docs(prod): ledger commit index for the 37 commits no entry named | Adds Entry 151 and this index |
+
+The commit that adds these six rows is itself named only by the next commit that touches this
+index.
+
 ### Entry 151 — Commit Index for the 37 Commits No Entry Named by SHA
 
 artifact: `LEDGER.md`, section "Commit index: commits up to `v1.0` that no entry names by SHA", from `agent-patches/AGENT-180-PROD-8-ledger-commit-index.patch`; this entry, from `agent-patches/AGENT-181-PROD-8-ledger-entry-151.patch`; `prompts/161-PROD-8-Ledger-Commit-Index.md`, from `agent-patches/AGENT-182-PROD-8-prompt-161.patch`. Branch `feat/production-v1`, based on `e47dd38`. Commit: the commit on that branch that adds this entry. Answers the instructor's final-milestone feedback on 8 ("37 commits, mostly from Milestone 2, are not named by SHA in the ledger").
