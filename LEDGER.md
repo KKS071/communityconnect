@@ -2589,3 +2589,19 @@ checks: On the developer's Mac: `bash scripts/check_setup.sh`: Part 1 all PASS o
 evidence: The command output above, run by the agent on 2026-12-08.
 
 risk: **Not yet followed on a fresh clone by a person**, which is the real test of a cold-reader README (handout 4a). The check script is tested only on macOS (bash 3.2); Linux and WSL are untested. The throwaway schema `t5check` remains in the local `communityconnect` database; a person may drop it.
+
+### Entry 146 — 5b Characterization Rerun with a Clean Database per Test
+
+artifact: `scripts/characterization_isolated.py` (new), from `agent-patches/AGENT-159-PROD-5b-characterization-isolated-rerun.patch`; `evidence/final/characterization-after-isolated.txt` (raw output of that script); `FINAL.md` §1 row 5b, §6 5b and the remaining-items table and this entry, from `agent-patches/AGENT-161-PROD-5b-final-and-ledger.patch`; `prompts/156-PROD-5b-Characterization-Isolated-Rerun.md`, from `agent-patches/AGENT-162-PROD-5b-prompt-156.patch`. Branch `feat/production-v1`, based on `9ef965e`. Commit: the commit on that branch that adds this entry. Answers the instructor's final-milestone feedback on 5b ("46 of 107 characterization tests fail after the swap, and nine of those differences were never resolved").
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 17, 2026, main agent; no subagents.
+
+prompts: Gustavo Abreu's requests to triage the 46 characterization failures, prepare a runner script, apply it and run it, and draft this update, quoted in `prompts/156-PROD-5b-Characterization-Isolated-Rerun.md`, section 1.
+
+review: Gustavo Abreu approved the runner-script patch, applying it and running it. He has not reviewed the classification. The agent first triaged the 46 differences of Entry 112 from the failure output in `evidence/final/characterization-after.txt` and found that most failed in setup on data left by earlier tests, and that the Entry 112 classification, made from test names, was contradicted by the output in places (a `null` body is not 422; the "Invalid date" and D25 rows never reached their check). The script keeps tests and application code unchanged and gives every test a freshly seeded schema. It runs one `DROP SCHEMA` statement outside the five SQL modules AGENTS.md names, built with `psycopg.sql.Identifier` and limited to schema names starting with `char5b_`; the team should accept this or move it into `app/seed.py`. The patch file's first header line names a scratch path instead of `/dev/null`; `git apply --numstat` confirms the target `scripts/characterization_isolated.py`.
+
+checks: `git apply --check` and `--numstat` on AGENT-159: clean, one new file. `python scripts/characterization_isolated.py --only "resetStore > restarts id generation"`: 1 test, ran alone, ids start at 1. Full run, `COMMUNITYCONNECT_DATABASE_URL=postgresql://postgres:postgres@localhost:5433/communityconnect`, Node 25.6.0: **81 passed, 26 failed** of 107 (exit 1, as expected when any test differs). Compared with Entry 112's 46: no new difference; 20 differences gone. No backend or page test suite was run: no application code or test changed.
+
+evidence: `evidence/final/characterization-after-isolated.txt`; `evidence/final/characterization-after.txt` (Entry 112); CS 690 Final Project Milestone handout 5b; `docs/backend-design.md` §4 and §5; S-1 D12; S-6 D25.
+
+risk: The 9 differences caused by D25 hide the behaviours those tests were written for (D16 counting, D17 no retry, cross-community runs, manual-payment skip and attempt number); the characterization rerun does not cover them, and their mapping to backend tests is not checked here. The `null`-body bug in `web/src/api/data.js` is recorded, not fixed. The run used Docker PostgreSQL on host port 5433 because a local PostgreSQL 18 held 5432; the script refuses to run if its backend port is busy but does not check which server it reaches on the database URL.

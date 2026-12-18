@@ -38,7 +38,7 @@ AC-18 to AC-22).
 | 5 Page scaffold | `web/`, `package.json`, `package-lock.json`, `vite.config.js` | done | `a76e060` (Entry 108) |
 | 5 v0 page (localStorage data module) | `web/src/api/data.js`, `web/src/demo.js`, `web/src/panels/` | done | `e61e3f8` (Entry 110) |
 | 5a Characterization tests | `tests/characterization/data.characterization.test.js`, `evidence/final/characterization-before.txt` | done (107 passed), committed before `data.js` changed | `7216f99` (Entry 111) |
-| 5b Swap + after-run | `web/src/api/data.js`, `evidence/final/characterization-after.txt` | done: 61 passed / 46 differ; classification drafted, 9 rows **TEAM TO CONFIRM** | `c92c135` (Entry 112) |
+| 5b Swap + after-run | `web/src/api/data.js`, `evidence/final/characterization-after.txt` | done: 61 passed / 46 differ with a shared database; clean rerun per test (`evidence/final/characterization-after-isolated.txt`): 81 passed / 26 differ, classified (24 intended, 2 one v0 bug kept); **TEAM TO CONFIRM** | `c92c135` (Entry 112); Entry 146 |
 | 5c Contract check | `evidence/final/contract-check.md` | done: verdict pass, 5 minor findings, all answered (2 fixed, 3 rejected) | `b3f2196` (Entry 114) |
 | 5 Design system and mobile layout | `web/src/styles/`, `web/src/panels/Badge.jsx`, panels | done (not yet checked visually on a phone, Entry 115); `docs/design-system.md` is a patch for a human to apply (`AGENT-104`) | `0f384a5` (Entry 115) |
 | 5 Native form controls | `web/src/panels/*.jsx` | done: date and month pickers, a 1–28 day list, a number field; 59 page tests, lines 100% | `b7b2a8c` (Entry 116) |
@@ -289,40 +289,47 @@ contract-check fixes `b3f2196` (Entry 114); design system and mobile layout `0f3
   (data now lives on the server, S-1 D12). The component tests run against a test-only fake API
   (`web/src/test/fakeApi.js`), which simplifies the backend (every charge Paid at once; no Pending,
   decline, retry or run lock).
-- `evidence/final/characterization-after.txt`: rerun against a live demo backend (uvicorn on port
-  8010, `PROCESSOR=fake`, `DEMO_MODE=true`): **61 passed, 46 differ** of 107.
-- Classification of the 46 differences (agent's, from test names and the design docs; the full
-  46-row table with the reason for each row is in `prompts/122-FINAL-5b-Data-Module-Swap.md` §3):
+- `evidence/final/characterization-after.txt`: first rerun against a live demo backend (uvicorn on
+  port 8010, `PROCESSOR=fake`, `DEMO_MODE=true`): **61 passed, 46 differ** of 107. This run is
+  **not a fair comparison**: all 107 tests shared one database with no reset between them
+  (`resetStore` is a no-op since the swap), so most tests failed in setup on rows left by earlier
+  tests (409 "Schedule already exists", extra rows in lists). The first classification of these
+  46 (Entry 112, prompt 122 §3) was made from test names, not from the failure output, and is
+  replaced by the one below.
+- `evidence/final/characterization-after-isolated.txt`: rerun with a clean database for every test
+  (Entry 146). `scripts/characterization_isolated.py` starts the same backend on a dedicated
+  schema; before each test it drops and recreates that schema and seeds only what v0's demo store
+  held (the demo people, communities, units and Mountain Ridge dues, ids as in `web/src/demo.js`),
+  then runs that test alone and checks that exactly one test ran. No test and no application file
+  changed. Result: **81 passed, 26 differ** of 107. All 26 were among the 46; no test that passed
+  in the first rerun fails here. The other 20 differences, including 8 of the 9 rows marked Check,
+  were data left by earlier tests.
 
-| Classification | Count | 5b table rows |
-|---|---|---|
-| Intended (data now on the server: no reset, per-table ids, data persisting between tests, server clock, v0 stored fields gone) | 25 | 3–13, 15, 18, 20, 23, 26–30, 37, 39–42 |
-| Intended, a v0 bug fixed (`'01'` ids 404; `null` body 422; `2026-02-30`, day `00`, month `13` "Invalid date"; 1001 emoji fit) | 8 | 1, 14, 34, 36, 38, 43, 44, 46 |
-| Intended, a v0 gap fixed (D25 due after creation, D16 counting, D17/D35 retry) | 4 | 31, 32, 33, 35 |
-| **Check (TEAM TO CONFIRM)**: probably data left by earlier tests, since the server is not reset between tests | 9 | 2, 16, 17, 19, 21, 22, 24, 25, 45 |
-| Total | 46 | |
+Classification of the 26 differences, from the failure output of the isolated run:
 
-The nine rows marked **Check**, **TEAM TO CONFIRM** (from prompt 122 §3):
+| Classification | Count | Characterization tests that differ | Reason |
+|---|---|---|---|
+| Intended: data now lives on the server | 8 | resetStore × 3 (removes stored data; restarts ids; a corrupt store rejects); createSchedule "the schedule has no created_at field", "the token is stored as given, not trimmed", "requests, schedules and payments share one id counter"; runPayments "payments carry no failed_on, processor_id or idempotency_key", "without today, the month comes from the UTC date" | These tests read v0's `localStorage` store, which no longer exists (S-1 D12); ids are per table on the server |
+| Intended: a v0 bug fixed by the contract | 7 | submitRequest and getRequest `'01'` id → 404; submitRequest 1001 emoji → 201; runPayments `2026-02-30`, `2026-13-15`, `2026-03-00` → 422 "Invalid date"; runPayments non-string `today` → 422 "Invalid request body" | Ids must match `^[1-9][0-9]*$` (`docs/backend-design.md` §4); the description limit counts code points (`MAX_DESCRIPTION_CHARS` = 2000); calendar dates are checked; a non-string `today` is a shape error (§5 step 4) |
+| Intended: S-6 D25 (due only after the schedule's creation date) | 9 | runPayments "charges card schedules due by today…", "a second run counts the Paid unit as skipped…", "a schedule whose day has not come yet…", "a new month is charged again", "a manager of any community runs payments for every community", "a manual payment for the month makes the run count the unit as skipped", "without today, the run uses the real clock"; recordManualPayment "a month already Paid by a run → 409", "after a Failed scheduled payment, a manual payment is allowed…" | The tests create schedules on the day they run and then run a month in the past (or fake only the browser's clock); D25 charges a schedule only on a date strictly after its `created_at` date, so nothing is charged. v0 had no D25 check (Entry 110). The two recordManualPayment tests follow from that: no scheduled payment exists |
+| Bug kept from v0 | 2 | submitRequest and createSchedule "a null body rejects with a TypeError" | `web/src/api/data.js` (lines 52 and 64) destructures `null` and throws synchronously instead of returning a rejected promise; the contract answers a non-object body with 422 "Invalid request body". Low impact: the page never passes `null`. Not fixed |
+| Total | 26 | | |
 
-| 5b row | Characterization test that differs | Agent's note |
-|---|---|---|
-| 2 | createSchedule > a rejected create stores nothing | Checked through v0's store; with the API the check sees earlier tests' rows |
-| 16 | listPayments > a manager sees every unit of the community for that month, ordered by unit | Likely earlier tests' data in the same month |
-| 17 | listPayments > a resident sees only their own unit's payments | Likely earlier tests' data |
-| 19 | listRequests > a numeric-string community id is accepted | The API accepts `'1'`; the difference is likely earlier tests' data, not the id |
-| 21 | listRequests > returns only the caller own requests, newest first | Likely earlier tests' data |
-| 22 | recordManualPayment > a manager records a Paid manual payment at the community dues | Likely earlier tests' data (month already Paid → 409) |
-| 24 | recordManualPayment > after a Failed scheduled payment, a manual payment is allowed and also has attempt 1 | Depends on D25 and earlier data; D27 allows a manual payment after only Failed attempts; confirm the attempt number |
-| 25 | recordManualPayment > the payment shows in the list | Likely earlier tests' data |
-| 45 | submitRequest > a rejected submission stores nothing | Checked through v0's store; with the API the check sees earlier tests' rows |
+No difference shows the API breaking the contract. Limits:
 
-Entry 112 records that no difference was found where the API breaks the contract, and that the
-characterization tests are not independent against a live API (no reset between tests), which
-inflates the number of differences. The run used a schema with only the demo users, communities,
-units and Mountain Ridge dues; an earlier run against the full demo data was not kept.
+- The 9 D25 tests no longer reach what they were written to check (outcome counting D16, no retry
+  of a Failed charge D17, runs started by a manager of any community, a manually paid month being
+  skipped, the attempt number of a manual payment). The characterization rerun says nothing about
+  those behaviours; the backend tests do, and the mapping has not been checked here.
+- Corrections to the first classification: a `null` body is **not** answered with 422 (the v0
+  `TypeError` remains); Check row 24 is the D25 consequence, not leftover data; "only the current
+  month is charged" (a "v0 gap fixed" row) passes in the isolated run.
+- The isolated run used the project database in Docker on host port 5433, because a local
+  PostgreSQL 18 held port 5432.
 
-> TEAM TO WRITE: confirm or change the classification, resolve the nine Check rows, and say
-> whether any difference is a bug.
+> TEAM TO CONFIRM: the classification of the 26 differences above, and whether the `null`-body
+> bug is fixed or accepted. Delete this note once a team member has reviewed it, and name them in
+> Entry 146's review field.
 
 ### 5c. Contract check (`b3f2196`, Entry 114)
 
@@ -497,7 +504,7 @@ Candidates on record (facts only; the team chooses three and writes the narrativ
 | §5.2 | The plan change(s) to present, in the team's words |
 | §5.4 | Decision on each of the 3 open reviewer findings |
 | §6 5a | Which notes are bugs; confirm row 9 (field order) |
-| §6 5b | Confirm the 46-row classification; resolve the 9 Check rows |
+| §6 5b | Confirm the classification of the 26 differences from the clean rerun (Entry 146); fix or accept the `null`-body bug |
 | §6 5c | Change (or not) `docs/backend-design.md` §4 for findings 4 and 5 |
 | §6 5d | End-to-end run, README "Try the story", `evidence/final/screens/` (NOT DONE YET) |
 | §7 6c | Confirm the survivor triage; what the score says |
