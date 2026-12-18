@@ -2653,3 +2653,19 @@ checks: `git apply --check` and `--numstat` on AGENT-173: `FINAL.md` +17/−14. 
 evidence: `evidence/final/screens/` (Entry 148, commit `821b61e`); `docs/requirements/backlog.md` (AC-1 to AC-6, AC-18 to AC-22); CS 690 Final Project Milestone handout 6d.
 
 risk: Five ACs have no end-to-end evidence and four have only part of it; further screenshots through the page could cover AC-2 to AC-6, AC-18 (R5's ACH schedule) and AC-21 (manual payment before the run), while AC-20 (restart during a run) and AC-22's retry are shown only by their API tests. Three places in `FINAL.md` still say 5d is not done (§1 row 5d, the story summary for S-1 and S-6, and §6 5d); they are outside this change.
+
+### Entry 150 — FINAL.md No Longer Says 5d Is Not Done
+
+artifact: `FINAL.md` §1 row 5d, §1b story summary (S-1 and S-6 "Does not work yet" cells), §6 5d and the remaining-items row for §6 5d, from `agent-patches/AGENT-177-PROD-5d-final-md-status.patch`; this entry, from `agent-patches/AGENT-178-PROD-5d-ledger-entry-150.patch`; `prompts/160-PROD-5d-FINAL-md-Status.md`, from `agent-patches/AGENT-179-PROD-5d-prompt-160.patch`. Branch `feat/production-v1`, based on `fb17e7e`. Commit: the commit on that branch that adds this entry. Follows Entries 148 and 149: three places in `FINAL.md` still said 5d was not done after the screenshots were committed.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 18, 2026, main agent; no subagents.
+
+prompts: Gustavo Abreu's requests to fix the three `FINAL.md` places that still said 5d was not done, apply the fix, and draft this entry and its prompt, quoted in `prompts/160-PROD-5d-FINAL-md-Status.md`, section 1.
+
+review: Gustavo Abreu approved applying AGENT-177. Nobody has reviewed the new text. §1 row 5d now says the screenshots are done and not yet reviewed by a team member. The §1b cells say "No failure seen" and list which ACs the screenshots show, as graded in §7 6d (Entry 149). §6 5d now has a table of the five screenshots and what each shows, the limits recorded in Entry 148 (`npm run build` and `uvicorn` rather than `make run`; only the API process restarted; the driver script not in the repository), and a README note: at `v1.0` "Try the story" was still the Milestone 2 S-6 text (`a030c4b`), and README §4 "Run it", rewritten after `v1.0` (`9ef965e`, Entry 145), walks through both stories in the page but has no explicit restart step. The "Facts the team can build on" bullets in §6 5d are unchanged. A first attempt at the patch stopped on a wrong search string ("call the API" where the file reads "calls the API") after the shell had already created `agent-patches/AGENT-176-PROD-5d-final-md-status.patch`, which is empty; AGENT-177 replaces it, and AGENT-176 should be deleted by a person.
+
+checks: `git apply --check` and `--numstat` on AGENT-177: `FINAL.md` +26/−7. After the change, no text in `FINAL.md` says 5d is not done (`grep -i` for "5d … not done", "5d) not done" and "`screens/` does not exist"). The README description was checked against README §4 as it is at `9ef965e`. No test suite was run: no application code or test changed.
+
+evidence: `evidence/final/screens/` (Entry 148, `821b61e`); `FINAL.md` §7 6d (Entry 149, `fb17e7e`); `README.md` §4 at `9ef965e`; CS 690 Final Project Milestone handout 5d.
+
+risk: The other half of the 5d feedback ("Try the story" covers only S-6 without the page) is answered only by pointing to README §4 as rewritten after `v1.0`; the README still has no explicit restart step. The "Facts the team can build on" bullet that cites Entry 104 ("`make run` and `make demo-data` had not been run end to end yet") is left as written, and `make run` itself was not used in Entry 148.

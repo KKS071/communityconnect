@@ -42,7 +42,7 @@ AC-18 to AC-22).
 | 5c Contract check | `evidence/final/contract-check.md` | done: verdict pass, 5 minor findings, all answered (2 fixed, 3 rejected) | `b3f2196` (Entry 114) |
 | 5 Design system and mobile layout | `web/src/styles/`, `web/src/panels/Badge.jsx`, panels | done (not yet checked visually on a phone, Entry 115); `docs/design-system.md` is a patch for a human to apply (`AGENT-104`) | `0f384a5` (Entry 115) |
 | 5 Native form controls | `web/src/panels/*.jsx` | done: date and month pickers, a 1–28 day list, a number field; 59 page tests, lines 100% | `b7b2a8c` (Entry 116) |
-| 5d End to end | README "Try the story", `evidence/final/screens/` | **NOT DONE YET** (README "Try the story" is still the Milestone 2 S-6 text; `evidence/final/screens/` does not exist) | — |
+| 5d End to end | README §4 "Run it", `evidence/final/screens/` | done: five screenshots through the page across an API restart, not yet reviewed by a team member; README §4 (rewritten after `v1.0`, `9ef965e`) covers both stories in the page but has no explicit restart step | `821b61e` (Entry 148); `9ef965e` (Entry 145) |
 | 6a Coverage gates | `Makefile` (`--cov-fail-under=80`), `vite.config.js` (`thresholds: { lines: 80 }`) | done: backend 96.32% (`evidence/final/make-test.txt`); page 100% lines (`evidence/final/coverage-frontend.txt`). No separate `coverage-backend.txt` file | `a9b83d3` (Entry 104), `a76e060` (Entry 108), `c92c135` (Entry 112), `b3f2196` (Entry 114) |
 | 6b Property test | `tests/test_api_properties.py`, `evidence/final/property-test.txt` | done (1 passed) | `2ed58d7` (Entry 109) |
 | 6c Mutation | `pyproject.toml` `[tool.mutmut]`, `evidence/final/mutation-backend.txt` | done: 87.0% killed ÷ tested; triage drafted, **TEAM TO CONFIRM** | `3c7a7ae` (Entry 113) |
@@ -102,8 +102,8 @@ mutant, `docs/audits/mutation-summary.md`); no daily-run CLI; Stripe processor i
 
 | Story | ACs | Works today (facts) | Does not work yet |
 |---|---|---|---|
-| S-1 | AC-1 to AC-6 | All API tests pass (`evidence/final/green.txt`; latest full run 876 passed, Entry 114). Page: `RequestsPanel` calls `submitRequest`, `listRequests`, `getRequest` in `web/src/api/data.js`, which calls the API (`c92c135`) | End-to-end run and screenshots (5d) not done |
-| S-6 | AC-18 to AC-22 | All API tests pass, including `POST /payment-runs` (demo mode) and manual payments. Page: `SchedulePanel` (AC-18), `PaymentsPanel`, `ManagerPanel` (`runPayments`, `recordManualPayment`) call the API (`c92c135`, `b3f2196`) | End-to-end run and screenshots (5d) not done |
+| S-1 | AC-1 to AC-6 | All API tests pass (`evidence/final/green.txt`; latest full run 876 passed, Entry 114). Page: `RequestsPanel` calls `submitRequest`, `listRequests`, `getRequest` in `web/src/api/data.js`, which calls the API (`c92c135`) | No failure seen. Through the page (5d, Entry 148): AC-1 shown, AC-6 partly shown, AC-2 to AC-5 not shown (§7 6d) |
+| S-6 | AC-18 to AC-22 | All API tests pass, including `POST /payment-runs` (demo mode) and manual payments. Page: `SchedulePanel` (AC-18), `PaymentsPanel`, `ManagerPanel` (`runPayments`, `recordManualPayment`) call the API (`c92c135`, `b3f2196`) | No failure seen. Through the page (5d, Entry 148): AC-19 shown; AC-18, AC-21, AC-22 partly shown; AC-20 not shown (§7 6d) |
 
 How to run (facts on record): `make run` (database, build the page, start the API; page at
 `/app/`) and `make demo-data` (load demo data into an empty schema) exist since `a9b83d3`
@@ -353,9 +353,28 @@ Checks after the fixes (Entry 114): page `npm run coverage` 59 passed, lines 100
 
 ### 5d. End to end
 
-**NOT DONE YET** (the team's run). Needs README "Try the story" for both stories with the restart
-(the current README section is the Milestone 2 S-6 text, last changed `a030c4b`), and
-`evidence/final/screens/` (does not exist).
+**Screenshots done; not yet reviewed by a team member.** Five screenshots in
+`evidence/final/screens/` (`821b61e`, Entry 148), taken by the agent through the page at
+`http://localhost:8000/app/` against the API and the Docker database, with the demo data in a
+fresh schema, the fake processor and demo mode:
+
+| Screenshot | What it shows |
+|---|---|
+| `01-start.png` | The page before a user is chosen |
+| `02-R1-request-submitted.png` | R1 submits request #3; it is listed Open with today's date |
+| `03-M1-status-run-manual-payment.png` | M1 moves #3 to In progress; a demo run dated 2027-01-05 reports "Charged 1, failed 1, skipped 0" (unit 12 Paid, unit 20 declined and Failed, unit 14 ACH not charged); M1 records a manual payment for unit 14 |
+| `04-after-restart-R1.png` | After the API was stopped and started again: R1 still sees #3 In progress and the unit 12 payment |
+| `05-after-restart-M1.png` | After the restart: M1 still sees the three requests and the three payments |
+
+Which ACs these show is in §7 6d (AC-1 and AC-19 shown; AC-6, AC-18, AC-21 and AC-22 partly shown;
+AC-2 to AC-5 and AC-20 not shown). Limits (Entry 148): the page was built with `npm run build` and
+the API started with `uvicorn`, not with `make run`; only the API process was restarted, not the
+database container; the driver script is not in the repository.
+
+README: at `v1.0`, "Try the story" was still the Milestone 2 S-6 text (last changed `a030c4b`).
+Since then README §4 "Run it" (`9ef965e`, Entry 145) walks through both stories in the page (R1
+submits and looks up requests; M1 moves requests, records a manual payment and starts a demo run)
+and says the data stays in the Docker volume between runs; it has no explicit restart step.
 
 Facts the team can build on:
 
@@ -509,7 +528,7 @@ Candidates on record (facts only; the team chooses three and writes the narrativ
 | §6 5a | Which notes are bugs; confirm row 9 (field order) |
 | §6 5b | Confirm the classification of the 26 differences from the clean rerun (Entry 146); fix or accept the `null`-body bug |
 | §6 5c | Change (or not) `docs/backend-design.md` §4 for findings 4 and 5 |
-| §6 5d | End-to-end run, README "Try the story", `evidence/final/screens/` (NOT DONE YET) |
+| §6 5d | Review the screenshots (Entry 148); decide whether README §4 needs an explicit restart step; decide whether to capture the ACs not shown (§7 6d) |
 | §7 6c | Confirm the survivor triage; what the score says |
 | §7 6d | Confirm the end-to-end column; decide whether to capture the ACs marked Partly shown or Not shown |
 | §8 | Choose three catches and write them |
