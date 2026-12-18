@@ -21,12 +21,13 @@ Mermaid diagrams, rendered by GitHub, with C4 levels where they fit. Each page n
 
 ## Diagram (final milestone)
 
-The diagram below is the final-milestone view, kept as it was drawn; the pages above are current.
+The diagram below is the final-milestone view, updated to the system as built at `v1.0`. The pages
+above are current and also cover what was added after `v1.0`.
 
 ![CommunityConnect architecture](architecture.svg)
 
 The image is `docs/architecture.svg`. Here is the same structure in Mermaid, which GitHub renders.
-Dashed parts are planned in the Phase 5 and 6 build tasks.
+Dotted arrows are paths used only in development or setup: the Vite proxy and the demo-data loader.
 
 ```mermaid
 flowchart LR
@@ -36,15 +37,15 @@ flowchart LR
   V["Vite dev server<br/>(dev only, proxy)"]
   subgraph API["FastAPI app (app/main.py, uvicorn :8000)"]
     A["auth.py → 401"] --> M["access.py → 404<br/>models.py (typed bodies)"]
-    M --> R["routes: requests, schedules,<br/>payments, payment-runs*, manual-payments*"]
+    M --> R["routes: requests, schedules,<br/>payments, payment-runs (demo mode), manual-payments"]
     R --> PAY["payments.py"]
     R --> DB["db.py (SQL, unit-row locks)"]
     PAY --> DB
   end
   PR["processor.py<br/>FakeProcessor | StripeTestProcessor (placeholder)"]
   PG[("PostgreSQL 16 (Docker)<br/>communityconnect, volume pgdata<br/>communityconnect_test")]
-  L["scripts/load_demo_data.py*<br/>→ app/seed.py"]
-  T["pytest + TestClient<br/>tests/acceptance, tests/api*"]
+  L["scripts/load_demo_data.py<br/>→ app/seed.py"]
+  T["pytest + TestClient<br/>tests/acceptance, tests/api"]
   P -- "HTTP JSON" --> R
   P -. dev .-> V -. proxy .-> R
   PAY -- "charge(token, amount, key)" --> PR
@@ -54,16 +55,17 @@ flowchart LR
   T -- "schema per test" --> PG
 ```
 
-`*` = planned (S-6 D36, D37; Phase 5 tasks 6, 7 and 9).
+`POST /payment-runs` exists only when `DEMO_MODE` is on (S-6 D36); the manual-payment endpoint is
+S-6 D37.
 
 **Parts:**
-- **Browser page** (planned, S-1 FA-1): a React app built with Vite, served by the same FastAPI app
-  under `/app/`. All network calls go through one data module, `web/src/api/data.js`. A user
+- **Browser page** (S-1 FA-1, ADR 0005): a React app built with Vite, served by the same FastAPI
+  app under `/app/` once `web/dist` has been built (`make run` builds it). All network calls go through one data module, `web/src/api/data.js`. A user
   selector chooses the caller (no real sign-in, S-1 D1).
 - **API** (`app/`):
   - `auth.py` identifies the caller (401).
   - `access.py` decides roles and returns 404 for anything hidden.
-  - `models.py` (planned, FA-3) validates bodies.
+  - `models.py` (FA-3, ADR 0004) validates bodies.
   - `payments.py` holds the payment run and manual payments.
   - `db.py` holds the SQL and the unit-row locks.
   - `seed.py` creates communities, users and dues.
@@ -76,8 +78,8 @@ flowchart LR
 
 1. Resident R1 picks their name in the page's user selector, fills in category "Plumbing" and
    description "Kitchen sink leaks", and clicks Submit.
-2. The page calls `submitRequest(userId, communityId, {category, description})` in
-   `web/src/api/data.js`. That sends `POST /communities/{id}/requests` with header
+2. Picking the name calls `setCurrentUser(userId)` in `web/src/api/data.js`; Submit calls
+   `submitRequest(communityId, {category, description})` in the same module. That sends `POST /communities/{id}/requests` with header
    `X-User-Id: <R1's id>` and a JSON body (through the Vite proxy in development, or same-origin
    under `/app/` in production).
 3. FastAPI calls `auth.current_user`, which checks the header against `users` (otherwise

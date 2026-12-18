@@ -7,11 +7,11 @@
   </defs>
   <rect x="0" y="0" width="980" height="560" fill="#ffffff"/>
   <text x="20" y="30" font-size="18" font-weight="bold">CommunityConnect: system parts (final milestone)</text>
-  <text x="20" y="50" fill="#555">Solid boxes exist today; dashed boxes are planned in docs/plans/backend-plan.md (Phase 5 and 6).</text>
+  <text x="20" y="50" fill="#555">Solid boxes run in the app; dashed boxes and arrows are used only in development or setup.</text>
 
   <!-- Browser / page -->
-  <rect x="20" y="80" width="250" height="170" rx="8" fill="#eef4ff" stroke="#3a6fd8" stroke-dasharray="6 4"/>
-  <text x="35" y="104" font-weight="bold">Browser: React page (planned)</text>
+  <rect x="20" y="80" width="250" height="170" rx="8" fill="#eef4ff" stroke="#3a6fd8"/>
+  <text x="35" y="104" font-weight="bold">Browser: React page</text>
   <text x="35" y="126">web/ built by Vite, served at /app/</text>
   <text x="35" y="146">User selector sets X-User-Id</text>
   <text x="35" y="166">web/src/api/data.js</text>
@@ -29,11 +29,11 @@
   <text x="355" y="104" font-weight="bold">FastAPI app (app/main.py, uvicorn :8000)</text>
   <text x="355" y="130">auth.py: X-User-Id → 401</text>
   <text x="355" y="150">access.py: roles, 404 for hidden</text>
-  <text x="355" y="170" fill="#2e8b57">models.py: typed bodies (planned)</text>
+  <text x="355" y="170">models.py: typed bodies (ADR 0004)</text>
   <text x="355" y="196">Routes: requests, payment-schedules,</text>
   <text x="355" y="214">payments list</text>
-  <text x="355" y="234" fill="#2e8b57">+ POST /payment-runs (demo, planned)</text>
-  <text x="355" y="252" fill="#2e8b57">+ manual-payments (planned)</text>
+  <text x="355" y="234">+ POST /payment-runs (demo mode only)</text>
+  <text x="355" y="252">+ manual-payments</text>
   <text x="355" y="278">payments.py: run_due_payments,</text>
   <text x="355" y="296">record_manual_payment</text>
   <text x="355" y="322">db.py: SQL, unit-row locks</text>
@@ -62,11 +62,11 @@
   <text x="355" y="454" font-weight="bold">Tests (pytest)</text>
   <text x="355" y="476">TestClient(create_app()) in-process</text>
   <text x="355" y="496">tests/acceptance (locked), tests/api</text>
-  <text x="355" y="516">(planned, locked), regression, properties</text>
+  <text x="355" y="516">(locked), regression, properties</text>
 
   <!-- Demo loader -->
   <rect x="20" y="430" width="250" height="100" rx="8" fill="#f7f7f7" stroke="#888" stroke-dasharray="6 4"/>
-  <text x="35" y="454" font-weight="bold">Demo data loader (planned)</text>
+  <text x="35" y="454" font-weight="bold">Demo data loader (setup)</text>
   <text x="35" y="476">scripts/load_demo_data.py</text>
   <text x="35" y="496">uses app/seed.py and the API</text>
   <text x="35" y="516">no SQL of its own</text>
