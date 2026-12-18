@@ -2637,3 +2637,19 @@ checks: Setup: `npm run build` (Node 25.6.0); `scripts/load_demo_data.py` into a
 evidence: `evidence/final/screens/` (five PNGs); CS 690 Final Project Milestone handout 5d; S-6 D25 (the run date is in 2027 because the demo schedules were created on 2026-12-18 and are due only on a date strictly after that), D36; S-6 §8 OQ2.
 
 risk: The driver script (`drive.py`) and the API start script stayed in the agent's scratch folder and are not in the repository, so the run cannot be repeated exactly from the repo; the steps are in this entry. Only the API process was restarted, not the database container; persistence across a database restart rests on the Docker volume `pgdata` and was not shown here. AC-22's retry after the delay and AC-18's schedule creation through the page are not shown. The schema `e2e5d` remains in the local database; a person may drop it.
+
+### Entry 149 — 6d End-to-End Column of the Traceability Matrix
+
+artifact: `FINAL.md` §7 6d (the "End to end" column for AC-1 to AC-6 and AC-18 to AC-22, and the matrix introduction), §1 row 6d and the remaining-items table, from `agent-patches/AGENT-173-PROD-6d-end-to-end-column.patch`; this entry, from `agent-patches/AGENT-174-PROD-6d-ledger-entry-149.patch`; `prompts/159-PROD-6d-End-to-End-Column.md`, from `agent-patches/AGENT-175-PROD-6d-prompt-159.patch`. Branch `feat/production-v1`, based on `821b61e`. Commit: the commit on that branch that adds this entry. Answers the instructor's final-milestone feedback on 6d ("The end-to-end column of the traceability matrix says 'NOT DONE YET' for every criterion").
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 18, 2026, main agent; no subagents.
+
+prompts: Gustavo Abreu's requests to draft the 6d column update, apply it, and draft this entry and its prompt, quoted in `prompts/159-PROD-6d-End-to-End-Column.md`, section 1.
+
+review: Gustavo Abreu approved applying AGENT-173. Nobody has checked the column against the screenshots. The agent graded each AC against its Then clause in `docs/requirements/backlog.md`, not against the panel used: **Shown** when a screenshot in `evidence/final/screens/` (Entry 148) shows the Then clause, **Partly shown** when it shows part (the missing part is named in the cell), Not shown otherwise. Result: Shown AC-1, AC-19; Partly shown AC-6 (status in R1's list, not through "Look up"), AC-18 (R1's debit schedule, not the AC's ACH schedule), AC-21 (manual payment recorded after the run, so "no scheduled charge is made" is not shown), AC-22 (the declined charge is Failed; the retry is not shown); Not shown AC-2 to AC-5 and AC-20 (the API was restarted after the run, not during it). The matrix introduction says the column is not yet reviewed by a team member; §1 row 6d is marked **TEAM TO CONFIRM**.
+
+checks: `git apply --check` and `--numstat` on AGENT-173: `FINAL.md` +17/−14. No row of the matrix still ends in "NOT DONE YET". Each cell was compared with the screenshot it cites (the agent viewed all five in Entry 148). The counts in §1 row 6d (2 shown, 4 partly shown, 5 not shown) match the cells. No test suite was run: no application code or test changed.
+
+evidence: `evidence/final/screens/` (Entry 148, commit `821b61e`); `docs/requirements/backlog.md` (AC-1 to AC-6, AC-18 to AC-22); CS 690 Final Project Milestone handout 6d.
+
+risk: Five ACs have no end-to-end evidence and four have only part of it; further screenshots through the page could cover AC-2 to AC-6, AC-18 (R5's ACH schedule) and AC-21 (manual payment before the run), while AC-20 (restart during a run) and AC-22's retry are shown only by their API tests. Three places in `FINAL.md` still say 5d is not done (§1 row 5d, the story summary for S-1 and S-6, and §6 5d); they are outside this change.
