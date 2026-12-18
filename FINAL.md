@@ -38,15 +38,15 @@ AC-18 to AC-22).
 | 5 Page scaffold | `web/`, `package.json`, `package-lock.json`, `vite.config.js` | done | `a76e060` (Entry 108) |
 | 5 v0 page (localStorage data module) | `web/src/api/data.js`, `web/src/demo.js`, `web/src/panels/` | done | `e61e3f8` (Entry 110) |
 | 5a Characterization tests | `tests/characterization/data.characterization.test.js`, `evidence/final/characterization-before.txt` | done (107 passed), committed before `data.js` changed | `7216f99` (Entry 111) |
-| 5b Swap + after-run | `web/src/api/data.js`, `evidence/final/characterization-after.txt` | done: 61 passed / 46 differ; classification drafted, 9 rows **TEAM TO CONFIRM** | `c92c135` (Entry 112) |
+| 5b Swap + after-run | `web/src/api/data.js`, `evidence/final/characterization-after.txt` | done: 61 passed / 46 differ with a shared database; clean rerun per test (`evidence/final/characterization-after-isolated.txt`): 81 passed / 26 differ, classified (24 intended, 2 one v0 bug kept); **TEAM TO CONFIRM** | `c92c135` (Entry 112); Entry 146 |
 | 5c Contract check | `evidence/final/contract-check.md` | done: verdict pass, 5 minor findings, all answered (2 fixed, 3 rejected) | `b3f2196` (Entry 114) |
 | 5 Design system and mobile layout | `web/src/styles/`, `web/src/panels/Badge.jsx`, panels | done (not yet checked visually on a phone, Entry 115); `docs/design-system.md` is a patch for a human to apply (`AGENT-104`) | `0f384a5` (Entry 115) |
 | 5 Native form controls | `web/src/panels/*.jsx` | done: date and month pickers, a 1–28 day list, a number field; 59 page tests, lines 100% | `b7b2a8c` (Entry 116) |
-| 5d End to end | README "Try the story", `evidence/final/screens/` | **NOT DONE YET** (README "Try the story" is still the Milestone 2 S-6 text; `evidence/final/screens/` does not exist) | — |
+| 5d End to end | README §4 "Run it", `evidence/final/screens/` | done: five screenshots through the page across an API restart, not yet reviewed by a team member; README §4 (rewritten after `v1.0`, `9ef965e`) covers both stories in the page but has no explicit restart step | `821b61e` (Entry 148); `9ef965e` (Entry 145) |
 | 6a Coverage gates | `Makefile` (`--cov-fail-under=80`), `vite.config.js` (`thresholds: { lines: 80 }`) | done: backend 96.32% (`evidence/final/make-test.txt`); page 100% lines (`evidence/final/coverage-frontend.txt`). No separate `coverage-backend.txt` file | `a9b83d3` (Entry 104), `a76e060` (Entry 108), `c92c135` (Entry 112), `b3f2196` (Entry 114) |
 | 6b Property test | `tests/test_api_properties.py`, `evidence/final/property-test.txt` | done (1 passed) | `2ed58d7` (Entry 109) |
 | 6c Mutation | `pyproject.toml` `[tool.mutmut]`, `evidence/final/mutation-backend.txt` | done: 87.0% killed ÷ tested; triage drafted, **TEAM TO CONFIRM** | `3c7a7ae` (Entry 113) |
-| 6d Traceability | FINAL.md §7 | partial: page commits added; end-to-end screenshots wait on 5d | — |
+| 6d Traceability | FINAL.md §7 | done: end-to-end column filled from the 5d screenshots (2 shown, 4 partly shown, 5 not shown); **TEAM TO CONFIRM** | `821b61e` (Entry 148) |
 | 7 Run it / pins / `.env.example` | `README.md`, `requirements.txt`, `requirements-mutation.txt`, `package-lock.json`, `.env.example`, `Makefile` | partial: pins and `.env.example` done; README "Run it" section not written | `fe5c783` (Entry 89), `a9b83d3` (Entry 104) |
 | 7 Fresh clone | `evidence/final/fresh-clone.md` | **NOT DONE YET** | — |
 | 7 Release | tag `v1.0`, GitHub release | **NOT DONE YET** | — |
@@ -102,8 +102,8 @@ mutant, `docs/audits/mutation-summary.md`); no daily-run CLI; Stripe processor i
 
 | Story | ACs | Works today (facts) | Does not work yet |
 |---|---|---|---|
-| S-1 | AC-1 to AC-6 | All API tests pass (`evidence/final/green.txt`; latest full run 876 passed, Entry 114). Page: `RequestsPanel` calls `submitRequest`, `listRequests`, `getRequest` in `web/src/api/data.js`, which calls the API (`c92c135`) | End-to-end run and screenshots (5d) not done |
-| S-6 | AC-18 to AC-22 | All API tests pass, including `POST /payment-runs` (demo mode) and manual payments. Page: `SchedulePanel` (AC-18), `PaymentsPanel`, `ManagerPanel` (`runPayments`, `recordManualPayment`) call the API (`c92c135`, `b3f2196`) | End-to-end run and screenshots (5d) not done |
+| S-1 | AC-1 to AC-6 | All API tests pass (`evidence/final/green.txt`; latest full run 876 passed, Entry 114). Page: `RequestsPanel` calls `submitRequest`, `listRequests`, `getRequest` in `web/src/api/data.js`, which calls the API (`c92c135`) | No failure seen. Through the page (5d, Entry 148): AC-1 shown, AC-6 partly shown, AC-2 to AC-5 not shown (§7 6d) |
+| S-6 | AC-18 to AC-22 | All API tests pass, including `POST /payment-runs` (demo mode) and manual payments. Page: `SchedulePanel` (AC-18), `PaymentsPanel`, `ManagerPanel` (`runPayments`, `recordManualPayment`) call the API (`c92c135`, `b3f2196`) | No failure seen. Through the page (5d, Entry 148): AC-19 shown; AC-18, AC-21, AC-22 partly shown; AC-20 not shown (§7 6d) |
 
 How to run (facts on record): `make run` (database, build the page, start the API; page at
 `/app/`) and `make demo-data` (load demo data into an empty schema) exist since `a9b83d3`
@@ -289,40 +289,47 @@ contract-check fixes `b3f2196` (Entry 114); design system and mobile layout `0f3
   (data now lives on the server, S-1 D12). The component tests run against a test-only fake API
   (`web/src/test/fakeApi.js`), which simplifies the backend (every charge Paid at once; no Pending,
   decline, retry or run lock).
-- `evidence/final/characterization-after.txt`: rerun against a live demo backend (uvicorn on port
-  8010, `PROCESSOR=fake`, `DEMO_MODE=true`): **61 passed, 46 differ** of 107.
-- Classification of the 46 differences (agent's, from test names and the design docs; the full
-  46-row table with the reason for each row is in `prompts/122-FINAL-5b-Data-Module-Swap.md` §3):
+- `evidence/final/characterization-after.txt`: first rerun against a live demo backend (uvicorn on
+  port 8010, `PROCESSOR=fake`, `DEMO_MODE=true`): **61 passed, 46 differ** of 107. This run is
+  **not a fair comparison**: all 107 tests shared one database with no reset between them
+  (`resetStore` is a no-op since the swap), so most tests failed in setup on rows left by earlier
+  tests (409 "Schedule already exists", extra rows in lists). The first classification of these
+  46 (Entry 112, prompt 122 §3) was made from test names, not from the failure output, and is
+  replaced by the one below.
+- `evidence/final/characterization-after-isolated.txt`: rerun with a clean database for every test
+  (Entry 146). `scripts/characterization_isolated.py` starts the same backend on a dedicated
+  schema; before each test it drops and recreates that schema and seeds only what v0's demo store
+  held (the demo people, communities, units and Mountain Ridge dues, ids as in `web/src/demo.js`),
+  then runs that test alone and checks that exactly one test ran. No test and no application file
+  changed. Result: **81 passed, 26 differ** of 107. All 26 were among the 46; no test that passed
+  in the first rerun fails here. The other 20 differences, including 8 of the 9 rows marked Check,
+  were data left by earlier tests.
 
-| Classification | Count | 5b table rows |
-|---|---|---|
-| Intended (data now on the server: no reset, per-table ids, data persisting between tests, server clock, v0 stored fields gone) | 25 | 3–13, 15, 18, 20, 23, 26–30, 37, 39–42 |
-| Intended, a v0 bug fixed (`'01'` ids 404; `null` body 422; `2026-02-30`, day `00`, month `13` "Invalid date"; 1001 emoji fit) | 8 | 1, 14, 34, 36, 38, 43, 44, 46 |
-| Intended, a v0 gap fixed (D25 due after creation, D16 counting, D17/D35 retry) | 4 | 31, 32, 33, 35 |
-| **Check (TEAM TO CONFIRM)**: probably data left by earlier tests, since the server is not reset between tests | 9 | 2, 16, 17, 19, 21, 22, 24, 25, 45 |
-| Total | 46 | |
+Classification of the 26 differences, from the failure output of the isolated run:
 
-The nine rows marked **Check**, **TEAM TO CONFIRM** (from prompt 122 §3):
+| Classification | Count | Characterization tests that differ | Reason |
+|---|---|---|---|
+| Intended: data now lives on the server | 8 | resetStore × 3 (removes stored data; restarts ids; a corrupt store rejects); createSchedule "the schedule has no created_at field", "the token is stored as given, not trimmed", "requests, schedules and payments share one id counter"; runPayments "payments carry no failed_on, processor_id or idempotency_key", "without today, the month comes from the UTC date" | These tests read v0's `localStorage` store, which no longer exists (S-1 D12); ids are per table on the server |
+| Intended: a v0 bug fixed by the contract | 7 | submitRequest and getRequest `'01'` id → 404; submitRequest 1001 emoji → 201; runPayments `2026-02-30`, `2026-13-15`, `2026-03-00` → 422 "Invalid date"; runPayments non-string `today` → 422 "Invalid request body" | Ids must match `^[1-9][0-9]*$` (`docs/backend-design.md` §4); the description limit counts code points (`MAX_DESCRIPTION_CHARS` = 2000); calendar dates are checked; a non-string `today` is a shape error (§5 step 4) |
+| Intended: S-6 D25 (due only after the schedule's creation date) | 9 | runPayments "charges card schedules due by today…", "a second run counts the Paid unit as skipped…", "a schedule whose day has not come yet…", "a new month is charged again", "a manager of any community runs payments for every community", "a manual payment for the month makes the run count the unit as skipped", "without today, the run uses the real clock"; recordManualPayment "a month already Paid by a run → 409", "after a Failed scheduled payment, a manual payment is allowed…" | The tests create schedules on the day they run and then run a month in the past (or fake only the browser's clock); D25 charges a schedule only on a date strictly after its `created_at` date, so nothing is charged. v0 had no D25 check (Entry 110). The two recordManualPayment tests follow from that: no scheduled payment exists |
+| Bug kept from v0 | 2 | submitRequest and createSchedule "a null body rejects with a TypeError" | `web/src/api/data.js` (lines 52 and 64) destructures `null` and throws synchronously instead of returning a rejected promise; the contract answers a non-object body with 422 "Invalid request body". Low impact: the page never passes `null`. Not fixed |
+| Total | 26 | | |
 
-| 5b row | Characterization test that differs | Agent's note |
-|---|---|---|
-| 2 | createSchedule > a rejected create stores nothing | Checked through v0's store; with the API the check sees earlier tests' rows |
-| 16 | listPayments > a manager sees every unit of the community for that month, ordered by unit | Likely earlier tests' data in the same month |
-| 17 | listPayments > a resident sees only their own unit's payments | Likely earlier tests' data |
-| 19 | listRequests > a numeric-string community id is accepted | The API accepts `'1'`; the difference is likely earlier tests' data, not the id |
-| 21 | listRequests > returns only the caller own requests, newest first | Likely earlier tests' data |
-| 22 | recordManualPayment > a manager records a Paid manual payment at the community dues | Likely earlier tests' data (month already Paid → 409) |
-| 24 | recordManualPayment > after a Failed scheduled payment, a manual payment is allowed and also has attempt 1 | Depends on D25 and earlier data; D27 allows a manual payment after only Failed attempts; confirm the attempt number |
-| 25 | recordManualPayment > the payment shows in the list | Likely earlier tests' data |
-| 45 | submitRequest > a rejected submission stores nothing | Checked through v0's store; with the API the check sees earlier tests' rows |
+No difference shows the API breaking the contract. Limits:
 
-Entry 112 records that no difference was found where the API breaks the contract, and that the
-characterization tests are not independent against a live API (no reset between tests), which
-inflates the number of differences. The run used a schema with only the demo users, communities,
-units and Mountain Ridge dues; an earlier run against the full demo data was not kept.
+- The 9 D25 tests no longer reach what they were written to check (outcome counting D16, no retry
+  of a Failed charge D17, runs started by a manager of any community, a manually paid month being
+  skipped, the attempt number of a manual payment). The characterization rerun says nothing about
+  those behaviours; the backend tests do, and the mapping has not been checked here.
+- Corrections to the first classification: a `null` body is **not** answered with 422 (the v0
+  `TypeError` remains); Check row 24 is the D25 consequence, not leftover data; "only the current
+  month is charged" (a "v0 gap fixed" row) passes in the isolated run.
+- The isolated run used the project database in Docker on host port 5433, because a local
+  PostgreSQL 18 held port 5432.
 
-> TEAM TO WRITE: confirm or change the classification, resolve the nine Check rows, and say
-> whether any difference is a bug.
+> TEAM TO CONFIRM: the classification of the 26 differences above, and whether the `null`-body
+> bug is fixed or accepted. Delete this note once a team member has reviewed it, and name them in
+> Entry 146's review field.
 
 ### 5c. Contract check (`b3f2196`, Entry 114)
 
@@ -346,9 +353,28 @@ Checks after the fixes (Entry 114): page `npm run coverage` 59 passed, lines 100
 
 ### 5d. End to end
 
-**NOT DONE YET** (the team's run). Needs README "Try the story" for both stories with the restart
-(the current README section is the Milestone 2 S-6 text, last changed `a030c4b`), and
-`evidence/final/screens/` (does not exist).
+**Screenshots done; not yet reviewed by a team member.** Five screenshots in
+`evidence/final/screens/` (`821b61e`, Entry 148), taken by the agent through the page at
+`http://localhost:8000/app/` against the API and the Docker database, with the demo data in a
+fresh schema, the fake processor and demo mode:
+
+| Screenshot | What it shows |
+|---|---|
+| `01-start.png` | The page before a user is chosen |
+| `02-R1-request-submitted.png` | R1 submits request #3; it is listed Open with today's date |
+| `03-M1-status-run-manual-payment.png` | M1 moves #3 to In progress; a demo run dated 2027-01-05 reports "Charged 1, failed 1, skipped 0" (unit 12 Paid, unit 20 declined and Failed, unit 14 ACH not charged); M1 records a manual payment for unit 14 |
+| `04-after-restart-R1.png` | After the API was stopped and started again: R1 still sees #3 In progress and the unit 12 payment |
+| `05-after-restart-M1.png` | After the restart: M1 still sees the three requests and the three payments |
+
+Which ACs these show is in §7 6d (AC-1 and AC-19 shown; AC-6, AC-18, AC-21 and AC-22 partly shown;
+AC-2 to AC-5 and AC-20 not shown). Limits (Entry 148): the page was built with `npm run build` and
+the API started with `uvicorn`, not with `make run`; only the API process was restarted, not the
+database container; the driver script is not in the repository.
+
+README: at `v1.0`, "Try the story" was still the Milestone 2 S-6 text (last changed `a030c4b`).
+Since then README §4 "Run it" (`9ef965e`, Entry 145) walks through both stories in the page (R1
+submits and looks up requests; M1 moves requests, records a manual payment and starts a demo run)
+and says the data stays in the Docker volume between runs; it has no explicit restart step.
 
 Facts the team can build on:
 
@@ -435,21 +461,24 @@ Evidence IDs from `docs/requirements/traceability.md`. "API pass" is the commit 
 API test passes (from `evidence/final/api-red.txt` and Entries 92, 99, 100). "Page" lists the
 commits that connect the AC's flow on the page: `e61e3f8` (v0 panels, Entry 110), `c92c135`
 (`data.js` calls the API, Entry 112), `b3f2196` (schedule errors shown, Entry 114), `0f384a5`
-(design system, Entry 115). "End to end" is the team's run with screenshots (5d).
+(design system, Entry 115). "End to end" is the run through the page, across an API restart, in
+`evidence/final/screens/` (5d, Entry 148, commit `821b61e`): **Shown** when a screenshot shows the
+AC's Then clause, **Partly shown** when it shows part of it (the missing part is named), and Not
+shown otherwise. Not reviewed by a team member yet.
 
 | Evidence | Story | AC | Acceptance test | API test(s) (`tests/api/`) | Story code (M1/M2) | API pass | Page | End to end |
 |---|---|---|---|---|---|---|---|---|
-| E-1, E-2, E-12 | S-1 | AC-1 | `tests/test_s1_requests.py::test_ac1_resident_submits_request_shown_as_open` | `test_s1_api.py::test_ac1_resident_submits_request_shown_as_open_api`, `::test_ac1_new_request_listed_first_api` | `fa7b712` | passed in red run | `e61e3f8`, `c92c135`, `0f384a5` (`RequestsPanel`) | NOT DONE YET |
-| E-1, E-12 | S-1 | AC-2 | `tests/test_s1_requests.py::test_ac2_blank_description_rejected_and_list_unchanged` | `test_s1_api.py::test_ac2_blank_description_rejected_and_list_unchanged_api` | `7c5bf42` | passed in red run | `e61e3f8`, `c92c135`, `0f384a5` (`RequestsPanel`) | NOT DONE YET |
-| E-1, E-12 | S-1 | AC-3 | `tests/test_s1_requests.py::test_ac3_other_community_resident_does_not_see_request` | `test_s1_api.py::test_ac3_other_community_resident_does_not_see_request_api` | `5fdd3a0` | passed in red run | `e61e3f8`, `c92c135`, `0f384a5` (`RequestsPanel`) | NOT DONE YET |
-| E-1, E-12 | S-1 | AC-4 | `tests/test_s1_requests.py::test_ac4_other_community_direct_id_returns_not_found` | `test_s1_api.py::test_ac4_other_community_direct_id_returns_not_found_api` | `0bbd3fc` | passed in red run | `e61e3f8`, `c92c135`, `0f384a5` (`RequestsPanel`, `getRequest`) | NOT DONE YET |
-| E-1, E-12 | S-1 | AC-5 | `tests/test_s1_requests.py::test_ac5_neighbor_in_same_community_does_not_see_request` | `test_s1_api.py::test_ac5_neighbor_in_same_community_does_not_see_request_api` | `229f127` | passed in red run | `e61e3f8`, `c92c135`, `0f384a5` (`RequestsPanel`) | NOT DONE YET |
-| E-2, E-12 | S-1 | AC-6 | `tests/test_s1_requests.py::test_ac6_resident_sees_in_progress_status` | `test_s1_api.py::test_ac6_resident_sees_in_progress_status_api` | passed after S-1 task 4 `0bbd3fc`; task 6 `ac93726` changed no code (Entry 28); demo needs `2c3f798` | passed in red run | `e61e3f8`, `c92c135`, `0f384a5` (`RequestsPanel` shows status) | NOT DONE YET |
-| E-21 | S-6 | AC-18 | `tests/acceptance/test_s6_acceptance.py::test_ac18_schedule_shown_on_payments_page` | `test_s6_api.py::test_ac18_ach_schedule_shown_by_mine_api`, `::test_ac18_ach_schedule_not_charged_by_run_api` | `6b1317f` | `2990697` (task 6) | `e61e3f8`, `c92c135`, `b3f2196`, `0f384a5` (`SchedulePanel`) | NOT DONE YET |
-| E-21 | S-6 | AC-19 | `…::test_ac19_due_day_charges_exactly_once` | `test_s6_api.py::test_ac19_due_day_charges_exactly_once_api`, `::test_ac19_not_charged_before_due_day_api`, `::test_ac19_run_without_today_uses_clock_date_api` | `ce8671e` | `2990697` | `e61e3f8`, `c92c135`, `0f384a5` (`ManagerPanel` run, `PaymentsPanel`) | NOT DONE YET |
-| E-9 | S-6 | AC-20 | `…::test_ac20_restart_mid_run_keeps_one_payment` | `test_s6_api.py::test_ac20_restart_after_charge_keeps_one_payment_api` | `caa65a8` | `2990697` | `e61e3f8`, `c92c135`, `0f384a5` (`ManagerPanel` run, `PaymentsPanel`) | NOT DONE YET |
-| E-9 | S-6 | AC-21 | `…::test_ac21_manual_payment_prevents_scheduled_charge` | `test_s6_api.py::test_ac21_manual_payment_prevents_scheduled_charge_api` | `456802f` | `fbb88ae` (task 7) | `e61e3f8`, `c92c135`, `0f384a5` (`ManagerPanel` manual payment) | NOT DONE YET |
-| E-21 | S-6 | AC-22 | `…::test_ac22_declined_charge_retried_after_delay` | `test_s6_api.py::test_ac22_declined_charge_retried_after_delay_api`, `::test_ac22_retry_after_delay_can_succeed_api` | `719aecc` | `2990697` | `e61e3f8`, `c92c135`, `0f384a5` (`ManagerPanel` run, `PaymentsPanel`); v0 had no retry, the API does (5b row 33) | NOT DONE YET |
+| E-1, E-2, E-12 | S-1 | AC-1 | `tests/test_s1_requests.py::test_ac1_resident_submits_request_shown_as_open` | `test_s1_api.py::test_ac1_resident_submits_request_shown_as_open_api`, `::test_ac1_new_request_listed_first_api` | `fa7b712` | passed in red run | `e61e3f8`, `c92c135`, `0f384a5` (`RequestsPanel`) | **Shown**: `screens/02` (R1 submits a request; listed Open with today's date). The run used Electrical, "Hallway light flickers…", not the AC's Plumbing example |
+| E-1, E-12 | S-1 | AC-2 | `tests/test_s1_requests.py::test_ac2_blank_description_rejected_and_list_unchanged` | `test_s1_api.py::test_ac2_blank_description_rejected_and_list_unchanged_api` | `7c5bf42` | passed in red run | `e61e3f8`, `c92c135`, `0f384a5` (`RequestsPanel`) | Not shown |
+| E-1, E-12 | S-1 | AC-3 | `tests/test_s1_requests.py::test_ac3_other_community_resident_does_not_see_request` | `test_s1_api.py::test_ac3_other_community_resident_does_not_see_request_api` | `5fdd3a0` | passed in red run | `e61e3f8`, `c92c135`, `0f384a5` (`RequestsPanel`) | Not shown (no Pine Hollow resident was used) |
+| E-1, E-12 | S-1 | AC-4 | `tests/test_s1_requests.py::test_ac4_other_community_direct_id_returns_not_found` | `test_s1_api.py::test_ac4_other_community_direct_id_returns_not_found_api` | `0bbd3fc` | passed in red run | `e61e3f8`, `c92c135`, `0f384a5` (`RequestsPanel`, `getRequest`) | Not shown |
+| E-1, E-12 | S-1 | AC-5 | `tests/test_s1_requests.py::test_ac5_neighbor_in_same_community_does_not_see_request` | `test_s1_api.py::test_ac5_neighbor_in_same_community_does_not_see_request_api` | `229f127` | passed in red run | `e61e3f8`, `c92c135`, `0f384a5` (`RequestsPanel`) | Not shown (R3 was not used) |
+| E-2, E-12 | S-1 | AC-6 | `tests/test_s1_requests.py::test_ac6_resident_sees_in_progress_status` | `test_s1_api.py::test_ac6_resident_sees_in_progress_status_api` | passed after S-1 task 4 `0bbd3fc`; task 6 `ac93726` changed no code (Entry 28); demo needs `2c3f798` | passed in red run | `e61e3f8`, `c92c135`, `0f384a5` (`RequestsPanel` shows status) | **Partly shown**: `screens/04` (after the restart, R1's list shows request #3 In progress); not through "Look up" |
+| E-21 | S-6 | AC-18 | `tests/acceptance/test_s6_acceptance.py::test_ac18_schedule_shown_on_payments_page` | `test_s6_api.py::test_ac18_ach_schedule_shown_by_mine_api`, `::test_ac18_ach_schedule_not_charged_by_run_api` | `6b1317f` | `2990697` (task 6) | `e61e3f8`, `c92c135`, `b3f2196`, `0f384a5` (`SchedulePanel`) | **Partly shown**: `screens/02`, `04` show R1's schedule ("day 5 of each month, debit"); the AC's ACH schedule was not shown through the page |
+| E-21 | S-6 | AC-19 | `…::test_ac19_due_day_charges_exactly_once` | `test_s6_api.py::test_ac19_due_day_charges_exactly_once_api`, `::test_ac19_not_charged_before_due_day_api`, `::test_ac19_run_without_today_uses_clock_date_api` | `ce8671e` | `2990697` | `e61e3f8`, `c92c135`, `0f384a5` (`ManagerPanel` run, `PaymentsPanel`) | **Shown**: `screens/03`–`05` (run dated 2027-01-05: unit 12 debit, one payment, Paid, $185.00, attempt 1; R1 sees it after the restart) |
+| E-9 | S-6 | AC-20 | `…::test_ac20_restart_mid_run_keeps_one_payment` | `test_s6_api.py::test_ac20_restart_after_charge_keeps_one_payment_api` | `caa65a8` | `2990697` | `e61e3f8`, `c92c135`, `0f384a5` (`ManagerPanel` run, `PaymentsPanel`) | Not shown (the backend was restarted after the run, not during it); `screens/04`, `05` show the data survives an API restart |
+| E-9 | S-6 | AC-21 | `…::test_ac21_manual_payment_prevents_scheduled_charge` | `test_s6_api.py::test_ac21_manual_payment_prevents_scheduled_charge_api` | `456802f` | `fbb88ae` (task 7) | `e61e3f8`, `c92c135`, `0f384a5` (`ManagerPanel` manual payment) | **Partly shown**: `screens/03` (M1 records a manual payment for unit 14, Paid); recorded after the run, not before it, so "no scheduled charge is made" is not shown |
+| E-21 | S-6 | AC-22 | `…::test_ac22_declined_charge_retried_after_delay` | `test_s6_api.py::test_ac22_declined_charge_retried_after_delay_api`, `::test_ac22_retry_after_delay_can_succeed_api` | `719aecc` | `2990697` | `e61e3f8`, `c92c135`, `0f384a5` (`ManagerPanel` run, `PaymentsPanel`); v0 had no retry, the API does (5b row 33) | **Partly shown**: `screens/03`, `05` (unit 20's declined charge is Failed, attempt 1); the retry after RETRY_DELAY_DAYS is not shown |
 
 Notes: the S-1 AC tests are in `tests/test_s1_requests.py`, not in `tests/acceptance/`, so the 4f
 lock check covers only S-6 acceptance tests and `tests/api/` (FM-4f-1). The "Page" column records
@@ -497,11 +526,11 @@ Candidates on record (facts only; the team chooses three and writes the narrativ
 | §5.2 | The plan change(s) to present, in the team's words |
 | §5.4 | Decision on each of the 3 open reviewer findings |
 | §6 5a | Which notes are bugs; confirm row 9 (field order) |
-| §6 5b | Confirm the 46-row classification; resolve the 9 Check rows |
+| §6 5b | Confirm the classification of the 26 differences from the clean rerun (Entry 146); fix or accept the `null`-body bug |
 | §6 5c | Change (or not) `docs/backend-design.md` §4 for findings 4 and 5 |
-| §6 5d | End-to-end run, README "Try the story", `evidence/final/screens/` (NOT DONE YET) |
+| §6 5d | Review the screenshots (Entry 148); decide whether README §4 needs an explicit restart step; decide whether to capture the ACs not shown (§7 6d) |
 | §7 6c | Confirm the survivor triage; what the score says |
-| §7 6d | End-to-end column (after 5d) |
+| §7 6d | Confirm the end-to-end column; decide whether to capture the ACs marked Partly shown or Not shown |
 | §8 | Choose three catches and write them |
 | §9 | Backup video link |
 | §1 | Human actions: create and push `final-tests-locked`; re-run the lock check against it; fresh-clone check; README "Run it"; `v1.0` release; report; slides |

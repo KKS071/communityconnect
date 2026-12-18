@@ -2589,3 +2589,167 @@ checks: On the developer's Mac: `bash scripts/check_setup.sh`: Part 1 all PASS o
 evidence: The command output above, run by the agent on 2026-12-08.
 
 risk: **Not yet followed on a fresh clone by a person**, which is the real test of a cold-reader README (handout 4a). The check script is tested only on macOS (bash 3.2); Linux and WSL are untested. The throwaway schema `t5check` remains in the local `communityconnect` database; a person may drop it.
+
+### Entry 146 — 5b Characterization Rerun with a Clean Database per Test
+
+artifact: `scripts/characterization_isolated.py` (new), from `agent-patches/AGENT-159-PROD-5b-characterization-isolated-rerun.patch`; `evidence/final/characterization-after-isolated.txt` (raw output of that script); `FINAL.md` §1 row 5b, §6 5b and the remaining-items table and this entry, from `agent-patches/AGENT-161-PROD-5b-final-and-ledger.patch`; `prompts/156-PROD-5b-Characterization-Isolated-Rerun.md`, from `agent-patches/AGENT-162-PROD-5b-prompt-156.patch`. Branch `feat/production-v1`, based on `9ef965e`. Commit: the commit on that branch that adds this entry. Answers the instructor's final-milestone feedback on 5b ("46 of 107 characterization tests fail after the swap, and nine of those differences were never resolved").
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 17, 2026, main agent; no subagents.
+
+prompts: Gustavo Abreu's requests to triage the 46 characterization failures, prepare a runner script, apply it and run it, and draft this update, quoted in `prompts/156-PROD-5b-Characterization-Isolated-Rerun.md`, section 1.
+
+review: Gustavo Abreu approved the runner-script patch, applying it and running it. He has not reviewed the classification. The agent first triaged the 46 differences of Entry 112 from the failure output in `evidence/final/characterization-after.txt` and found that most failed in setup on data left by earlier tests, and that the Entry 112 classification, made from test names, was contradicted by the output in places (a `null` body is not 422; the "Invalid date" and D25 rows never reached their check). The script keeps tests and application code unchanged and gives every test a freshly seeded schema. It runs one `DROP SCHEMA` statement outside the five SQL modules AGENTS.md names, built with `psycopg.sql.Identifier` and limited to schema names starting with `char5b_`; the team should accept this or move it into `app/seed.py`. The patch file's first header line names a scratch path instead of `/dev/null`; `git apply --numstat` confirms the target `scripts/characterization_isolated.py`.
+
+checks: `git apply --check` and `--numstat` on AGENT-159: clean, one new file. `python scripts/characterization_isolated.py --only "resetStore > restarts id generation"`: 1 test, ran alone, ids start at 1. Full run, `COMMUNITYCONNECT_DATABASE_URL=postgresql://postgres:postgres@localhost:5433/communityconnect`, Node 25.6.0: **81 passed, 26 failed** of 107 (exit 1, as expected when any test differs). Compared with Entry 112's 46: no new difference; 20 differences gone. No backend or page test suite was run: no application code or test changed.
+
+evidence: `evidence/final/characterization-after-isolated.txt`; `evidence/final/characterization-after.txt` (Entry 112); CS 690 Final Project Milestone handout 5b; `docs/backend-design.md` §4 and §5; S-1 D12; S-6 D25.
+
+risk: The 9 differences caused by D25 hide the behaviours those tests were written for (D16 counting, D17 no retry, cross-community runs, manual-payment skip and attempt number); the characterization rerun does not cover them, and their mapping to backend tests is not checked here. The `null`-body bug in `web/src/api/data.js` is recorded, not fixed. The run used Docker PostgreSQL on host port 5433 because a local PostgreSQL 18 held 5432; the script refuses to run if its backend port is busy but does not check which server it reaches on the database URL.
+
+### Entry 147 — 3a Architecture Document and Diagram Show the System as Built
+
+artifact: `docs/architecture.md` and `docs/architecture.svg`, from `agent-patches/AGENT-164-PROD-3a-architecture-as-built.patch`; this entry, from `agent-patches/AGENT-167-PROD-3a-ledger-entry-147.patch` (replaces AGENT-166, whose checks and risk fields were wrong); `prompts/157-PROD-3a-Architecture-As-Built.md`, from `agent-patches/AGENT-168-PROD-3a-prompt-157.patch`. Branch `feat/production-v1`, based on `b8f9d9b`. Commit: the commit on that branch that adds this entry. Answers the instructor's final-milestone feedback on 3a ("The architecture document and diagram still show the page and new endpoints as planned").
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 17, 2026, main agent; no subagents.
+
+prompts: Gustavo Abreu's requests to draft the architecture.md patch, apply it and draft this entry, quoted in `prompts/157-PROD-3a-Architecture-As-Built.md`, section 1.
+
+review: Gustavo Abreu approved applying AGENT-164. Nobody has yet compared the result with the running system; Sandeep Garg owns the architecture document (its status line still reads "draft prepared by Claude Code (AGENT-30) for team review", left for him to change). Changes: every "planned" marker is removed from the page, `models.py`, `POST /payment-runs`, the manual-payment endpoint, the demo loader and `tests/api`, in the Mermaid diagram, its footnote, the parts list and the SVG. The page box is now solid in the SVG. Dashed lines and boxes now mean development- or setup-only paths (the Vite proxy and the demo loader). The footnote states that `POST /payment-runs` exists only in demo mode (S-6 D36). The end-to-end example's step 2 was also corrected: it showed `submitRequest(userId, communityId, …)`, but `web/src/api/data.js` sets the caller with `setCurrentUser(userId)` and takes `submitRequest(communityId, {category, description})`. The diagram keeps the final-milestone scope; the production-v1 additions (S-2 manager routes, S-19 estate summary) are in `docs/architecture/` (Entry 144).
+
+checks: `git apply --check` and `--numstat` on AGENT-164: `docs/architecture.md` +13/−11, `docs/architecture.svg` +8/−8. No "planned" remains in either file (`grep -i planned`). The SVG parses as XML (`xml.dom.minidom`). The routes named were checked against the decorators in `app/main.py` and the page mount at `/app` (`app/main.py`, `StaticFiles`). The SVG was rendered with macOS Quick Look (`qlmanage -t`) and viewed: every changed label fits inside its box (the preview crops to a square, so the unchanged processor and database boxes on the right were cut off in the preview, not in the file). No test suite was run: no application code or test changed.
+
+evidence: `app/main.py` (routes, `/app` mount); `web/src/api/data.js` (`setCurrentUser`, `submitRequest`); S-1 FA-1; S-6 D36, D37; ADR 0004, ADR 0005; CS 690 Final Project Milestone handout 3a.
+
+risk: Two SVG labels are one or two characters longer than before (`models.py: typed bodies (ADR 0004)`, `+ POST /payment-runs (demo mode only)`); the rendered preview shows them inside the box, but the SVG was checked in one renderer only. The diagram does not show the routes added after `v1.0`; readers must use `docs/architecture/` for those.
+
+### Entry 148 — 5d End-to-End Screenshots Through the Page, Across a Backend Restart
+
+artifact: `evidence/final/screens/01-start.png`, `02-R1-request-submitted.png`, `03-M1-status-run-manual-payment.png`, `04-after-restart-R1.png`, `05-after-restart-M1.png` (new; raw tool output, copied by the agent at the human's request); this entry, from `agent-patches/AGENT-170-PROD-5d-ledger-entry-148.patch`; `prompts/158-PROD-5d-End-to-End-Screenshots.md`, from `agent-patches/AGENT-171-PROD-5d-prompt-158.patch` (its reference here fixed by `AGENT-172`). Branch `feat/production-v1`, based on `7dfac59`. Commit: the commit on that branch that adds this entry. Answers the instructor's final-milestone feedback on 5d ("No end-to-end evidence: no screenshots after a restart").
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 18, 2026, main agent; no subagents. Browser: Playwright (Python package already installed in the system Python 3.14) driving its cached headless Chromium; nothing was installed.
+
+prompts: Gustavo Abreu's requests to capture the end-to-end screenshots for 5d, copy them and draft this entry, quoted in `prompts/158-PROD-5d-End-to-End-Screenshots.md`, section 1.
+
+review: Gustavo Abreu asked for the screenshots and their copy into `evidence/`. He has not reviewed them. The agent viewed every screenshot. The first after-restart screenshot of R1 was taken while the page was scrolled, so the sticky header covered the "Mountain Ridge · Resident" heading; the agent made the driver scroll to the top before each screenshot and retook screenshots 04 and 05 against the same restarted backend (that phase only reads data). Screenshots 01 to 03 were taken before that change and show no such fault.
+
+checks: Setup: `npm run build` (Node 25.6.0); `scripts/load_demo_data.py` into a new schema `e2e5d` (8 users); `uvicorn app.main:app --port 8000` with `COMMUNITYCONNECT_DB_SCHEMA=e2e5d`, `COMMUNITYCONNECT_PROCESSOR=fake`, `COMMUNITYCONNECT_DEMO_MODE=true` and the Docker database on host port 5433 (a local PostgreSQL 18 held 5432); `.env` was not read. Through the page at `http://localhost:8000/app/`: R1 submitted request #3 (Electrical, "Hallway light flickers on the second floor"), shown Open (AC-1); M1 moved it to In progress (AC-7); M1 started a demo run dated 2027-01-05: "Charged 1, failed 1, skipped 0" (unit 12 debit Paid, AC-19; unit 20 declined token Failed, AC-22's decline, not its retry; unit 14 ACH not charged, OQ2); M1 recorded a manual payment for unit 14, 2027-01, Paid (AC-21). Restart: the API process was stopped (`curl` to `/app/` returned no response, code 000), started again ("Application startup complete"), and the page reloaded. After the restart R1 saw #3 In progress and the unit 12 Paid payment, and M1 saw all three requests and the same three payments. Console errors: none, in both phases. No test suite was run: no application code or test changed.
+
+evidence: `evidence/final/screens/` (five PNGs); CS 690 Final Project Milestone handout 5d; S-6 D25 (the run date is in 2027 because the demo schedules were created on 2026-12-18 and are due only on a date strictly after that), D36; S-6 §8 OQ2.
+
+risk: The driver script (`drive.py`) and the API start script stayed in the agent's scratch folder and are not in the repository, so the run cannot be repeated exactly from the repo; the steps are in this entry. Only the API process was restarted, not the database container; persistence across a database restart rests on the Docker volume `pgdata` and was not shown here. AC-22's retry after the delay and AC-18's schedule creation through the page are not shown. The schema `e2e5d` remains in the local database; a person may drop it.
+
+### Entry 149 — 6d End-to-End Column of the Traceability Matrix
+
+artifact: `FINAL.md` §7 6d (the "End to end" column for AC-1 to AC-6 and AC-18 to AC-22, and the matrix introduction), §1 row 6d and the remaining-items table, from `agent-patches/AGENT-173-PROD-6d-end-to-end-column.patch`; this entry, from `agent-patches/AGENT-174-PROD-6d-ledger-entry-149.patch`; `prompts/159-PROD-6d-End-to-End-Column.md`, from `agent-patches/AGENT-175-PROD-6d-prompt-159.patch`. Branch `feat/production-v1`, based on `821b61e`. Commit: the commit on that branch that adds this entry. Answers the instructor's final-milestone feedback on 6d ("The end-to-end column of the traceability matrix says 'NOT DONE YET' for every criterion").
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 18, 2026, main agent; no subagents.
+
+prompts: Gustavo Abreu's requests to draft the 6d column update, apply it, and draft this entry and its prompt, quoted in `prompts/159-PROD-6d-End-to-End-Column.md`, section 1.
+
+review: Gustavo Abreu approved applying AGENT-173. Nobody has checked the column against the screenshots. The agent graded each AC against its Then clause in `docs/requirements/backlog.md`, not against the panel used: **Shown** when a screenshot in `evidence/final/screens/` (Entry 148) shows the Then clause, **Partly shown** when it shows part (the missing part is named in the cell), Not shown otherwise. Result: Shown AC-1, AC-19; Partly shown AC-6 (status in R1's list, not through "Look up"), AC-18 (R1's debit schedule, not the AC's ACH schedule), AC-21 (manual payment recorded after the run, so "no scheduled charge is made" is not shown), AC-22 (the declined charge is Failed; the retry is not shown); Not shown AC-2 to AC-5 and AC-20 (the API was restarted after the run, not during it). The matrix introduction says the column is not yet reviewed by a team member; §1 row 6d is marked **TEAM TO CONFIRM**.
+
+checks: `git apply --check` and `--numstat` on AGENT-173: `FINAL.md` +17/−14. No row of the matrix still ends in "NOT DONE YET". Each cell was compared with the screenshot it cites (the agent viewed all five in Entry 148). The counts in §1 row 6d (2 shown, 4 partly shown, 5 not shown) match the cells. No test suite was run: no application code or test changed.
+
+evidence: `evidence/final/screens/` (Entry 148, commit `821b61e`); `docs/requirements/backlog.md` (AC-1 to AC-6, AC-18 to AC-22); CS 690 Final Project Milestone handout 6d.
+
+risk: Five ACs have no end-to-end evidence and four have only part of it; further screenshots through the page could cover AC-2 to AC-6, AC-18 (R5's ACH schedule) and AC-21 (manual payment before the run), while AC-20 (restart during a run) and AC-22's retry are shown only by their API tests. Three places in `FINAL.md` still say 5d is not done (§1 row 5d, the story summary for S-1 and S-6, and §6 5d); they are outside this change.
+
+### Entry 150 — FINAL.md No Longer Says 5d Is Not Done
+
+artifact: `FINAL.md` §1 row 5d, §1b story summary (S-1 and S-6 "Does not work yet" cells), §6 5d and the remaining-items row for §6 5d, from `agent-patches/AGENT-177-PROD-5d-final-md-status.patch`; this entry, from `agent-patches/AGENT-178-PROD-5d-ledger-entry-150.patch`; `prompts/160-PROD-5d-FINAL-md-Status.md`, from `agent-patches/AGENT-179-PROD-5d-prompt-160.patch`. Branch `feat/production-v1`, based on `fb17e7e`. Commit: the commit on that branch that adds this entry. Follows Entries 148 and 149: three places in `FINAL.md` still said 5d was not done after the screenshots were committed.
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 18, 2026, main agent; no subagents.
+
+prompts: Gustavo Abreu's requests to fix the three `FINAL.md` places that still said 5d was not done, apply the fix, and draft this entry and its prompt, quoted in `prompts/160-PROD-5d-FINAL-md-Status.md`, section 1.
+
+review: Gustavo Abreu approved applying AGENT-177. Nobody has reviewed the new text. §1 row 5d now says the screenshots are done and not yet reviewed by a team member. The §1b cells say "No failure seen" and list which ACs the screenshots show, as graded in §7 6d (Entry 149). §6 5d now has a table of the five screenshots and what each shows, the limits recorded in Entry 148 (`npm run build` and `uvicorn` rather than `make run`; only the API process restarted; the driver script not in the repository), and a README note: at `v1.0` "Try the story" was still the Milestone 2 S-6 text (`a030c4b`), and README §4 "Run it", rewritten after `v1.0` (`9ef965e`, Entry 145), walks through both stories in the page but has no explicit restart step. The "Facts the team can build on" bullets in §6 5d are unchanged. A first attempt at the patch stopped on a wrong search string ("call the API" where the file reads "calls the API") after the shell had already created `agent-patches/AGENT-176-PROD-5d-final-md-status.patch`, which is empty; AGENT-177 replaces it, and AGENT-176 should be deleted by a person.
+
+checks: `git apply --check` and `--numstat` on AGENT-177: `FINAL.md` +26/−7. After the change, no text in `FINAL.md` says 5d is not done (`grep -i` for "5d … not done", "5d) not done" and "`screens/` does not exist"). The README description was checked against README §4 as it is at `9ef965e`. No test suite was run: no application code or test changed.
+
+evidence: `evidence/final/screens/` (Entry 148, `821b61e`); `FINAL.md` §7 6d (Entry 149, `fb17e7e`); `README.md` §4 at `9ef965e`; CS 690 Final Project Milestone handout 5d.
+
+risk: The other half of the 5d feedback ("Try the story" covers only S-6 without the page) is answered only by pointing to README §4 as rewritten after `v1.0`; the README still has no explicit restart step. The "Facts the team can build on" bullet that cites Entry 104 ("`make run` and `make demo-data` had not been run end to end yet") is left as written, and `make run` itself was not used in Entry 148.
+
+## Commit index: commits up to `v1.0` that no entry names by SHA
+
+Most entries name their own commit as "the commit that adds this entry", which cannot carry its
+own SHA. This index names those commits. It covers the 37 non-merge commits reachable from `v1.0`
+whose SHA did not appear anywhere in this ledger at `v1.0` (found by matching every 7- to
+40-character hexadecimal string in the ledger against `git log v1.0`). The "Ledger" column comes
+from each commit's own diff of `LEDGER.md`: the entry headings it adds, or the entries whose lines
+it changes. Prepared by Claude Code (AGENT-180) for Sandeep Garg to check; "No entry found" means
+no entry records the change and the team should decide whether one is needed.
+
+| SHA | Date | Author | Commit | Ledger |
+|---|---|---|---|---|
+| `3cc67a4` | 2026-11-09 | Kundan Singh | Ledger entry 35: record team review of entries 19-34 | Adds Entry 35; corrects wording in Entries 2 to 34 |
+| `362a869` | 2026-11-19 | Sandeep Garg | docs: finalize S-6 requirements review | **No entry found**: changes `docs/design/S-6.md`, `docs/requirements/backlog.md`, `docs/requirements/traceability.md` and adds `docs/reviews/S-6-requirements-finalization.md` |
+| `6ab756e` | 2026-11-19 | Sandeep Garg | recorded approval for a teammate | **No entry found**: `docs/reviews/S-6-requirements-finalization.md` |
+| `4692bda` | 2026-11-19 | Sandeep Garg | LEDGER changes | Adds Entries 36 to 39 |
+| `35ea8a6` | 2026-11-20 | Sandeep Garg | updated LEDGER entries | Adds Entries 40 to 44 |
+| `38e1fb8` | 2026-11-21 | Sandeep Garg | fix(s6): prevent scheduled charges when month is already Paid | No ledger change. The change Entry 51 (AGENT-03 F-02 Paid guard) describes: `app/payments.py`, `tests/test_s6_payments.py`, `.claude/settings.json` |
+| `497a006` | 2026-11-21 | Sandeep Garg | docs: record AGENT-03 F-02 remediation and test evidence | Adds Entries 48 and 51 |
+| `7d74583` | 2026-11-22 | Sandeep Garg | docs: record AGENT-03 F-01 F-03 remediation evidence | Adds Entry 52; prompts for Entries 51 and 52 |
+| `7850e77` | 2026-11-22 | Sandeep Garg | update prompts files | No ledger change: prompt files for Entries 51 and 52 |
+| `09f82a7` | 2026-11-22 | Sandeep Garg | docs: record AGENT-03 Entry 53 prompts and verification | Adds Entry 53 |
+| `17f5efc` | 2026-11-22 | Sandeep Garg | docs(s6): finalize AC-22 post-merge status | Edits Entry 54; prompts 60 and 61; `CLAUDE.md` |
+| `7d24517` | 2026-11-22 | Sandeep Garg | docs(m2): finalize S-6 decisions and record agent reviews | Adds Entries 55 to 57 |
+| `cba5418` | 2026-11-22 | Sandeep Garg | docs(m2): correct ledger commit references | Edits Entries 58 to 61 |
+| `490c3f1` | 2026-11-22 | Sandeep Garg | docs(m2): correct ledger entries | Edits Entry 60 |
+| `8653aee` | 2026-11-22 | Sandeep Garg | chore(m2): configure agents and verify tests | Adds Entry 62; `evidence/m2-agent-config-tests.txt` |
+| `85a7dc0` | 2026-11-23 | Sandeep Garg | LEDGER update | Edits Entry 63 |
+| `be85189` | 2026-11-23 | Sandeep Garg | docs(m2): add commit SHAs to ledger entries 64-68 | Edits Entries 64 to 68 |
+| `8229dd8` | 2026-11-23 | Sandeep Garg | docs(m2): record ledger traceability commit SHA | Adds Entry 75 |
+| `4d3c01c` | 2026-11-23 | Sandeep Garg | docs(m2): update Ledger formatting | Edits Entries 74 and 75 |
+| `09fbb27` | 2026-11-23 | Sandeep Garg | docs(m2): record headless reviewer provenance in ledger | Adds Entry 76 |
+| `43d5516` | 2026-11-23 | Sandeep Garg | docs(m2): finalize audit dispositions and ledger entry 77 | Adds Entry 77; `MILESTONE2.md` |
+| `54495a5` | 2026-11-23 | Sandeep Garg | docs(m2): finalize coverage analysis and ledger entry 78 | Adds Entry 78; `MILESTONE2.md` |
+| `a030c4b` | 2026-11-23 | Sandeep Garg | docs(m2): finalize demonstration mutation dispositions and deliverable mapping | Adds Entry 79; `MILESTONE2.md`, `README.md` |
+| `3118f2b` | 2026-11-23 | Sandeep Garg | docs(m2): add milestone submission draft | No ledger change: `MILESTONE2.md` |
+| `8ef82d4` | 2026-11-23 | Sandeep Garg | docs(m2): update README while preserving milestone 1 | No ledger change: `README.md` |
+| `54db6d3` | 2026-11-23 | Sandeep Garg | docs(m2): add team reflection and individual contribution statements | No ledger change: `MILESTONE2.md`, `docs/M2-team-reflection.md`, `docs/contributions/` |
+| `60fdc0f` | 2026-11-23 | Sandeep Garg | docs(m2): restructure milestone report and include headless review findings | No ledger change: `MILESTONE2.md` |
+| `7116b37` | 2026-11-23 | Sandeep Garg | docs(m2): record verified headless review commit references | No ledger change: `MILESTONE2.md` |
+| `6cce974` | 2026-11-23 | Sandeep Garg | docs(m2): provide required mutation-before evidence filename | No ledger change: `evidence/mutation-before.txt` |
+| `b1e984c` | 2026-11-23 | Sandeep Garg | docs(m2): finalize team reflection with safety and mutation evidence | No ledger change: `MILESTONE2.md`, `docs/M2-team-reflection.md` |
+| `ebd048e` | 2026-11-23 | Sandeep Garg | docs(m2): synchronize final submission verification checklist | No ledger change: `MILESTONE2.md` |
+| `2ad085e` | 2026-11-23 | Sandeep Garg | docs(m2): finalize S-6 requirements traceability and test-lock references | **No entry found**: `MILESTONE2.md`, `docs/requirements/traceability.md`, one paragraph of `docs/design/S-6.md` (test-lock status) |
+| `09841f8` | 2026-11-23 | Sandeep Garg | docs(m2): document integration tests and real PostgreSQL boundaries | No ledger change: `MILESTONE2.md` |
+| `3873227` | 2026-11-23 | Sandeep Garg | docs(m2): finalize team responsibility mapping and individual contributions | No ledger change: `MILESTONE2.md`, `docs/contributions/` |
+| `6c5dd76` | 2026-12-07 | Gustavo Abreu | docs(final): add final milestone expectations (FINAL-01, AISE stage 1) | Adds Entry 81 |
+| `789a7ad` | 2026-12-07 | Gustavo Abreu | chore(final): agent setup for final milestone: AGENTS.md, contract-checker, headless scripts (FINAL-05, 4a) | Adds Entry 85 |
+| `e552cea` | 2026-12-08 | Gustavo Abreu | test(final): lock check against the pushed final-tests-locked tag (4b, 4f) | Adds Entry 119 |
+
+Merge commits not named either (not counted above): `3877bed` (pull request #1), `8617c99` (merge of
+`main`), `b4be5e1` (#10), `66a1fe3` (#11), `5c577b1` (#12), `d3e79cc` (#14).
+
+Commits after `v1.0` whose entries name them only as "the commit that adds this entry" (a later
+entry may cite them as its base, which does not say which entry they belong to):
+
+| SHA | Date | Author | Commit | Ledger |
+|---|---|---|---|---|
+| `b8f9d9b` | 2026-12-17 | Gustavo Abreu | test(prod): 5b characterization rerun with a clean database per test | Adds Entry 146 |
+| `7dfac59` | 2026-12-18 | Gustavo Abreu | docs(prod): 3a architecture document and diagram show the system as built | Adds Entry 147 |
+| `821b61e` | 2026-12-18 | Gustavo Abreu | docs(prod): 5d end-to-end screenshots through the page across a restart | Adds Entry 148 |
+| `fb17e7e` | 2026-12-18 | Gustavo Abreu | docs(prod): 6d end-to-end column of the traceability matrix | Adds Entry 149 |
+| `e47dd38` | 2026-12-18 | Gustavo Abreu | docs(prod): FINAL.md no longer says 5d is not done | Adds Entry 150 |
+| `dc896f1` | 2026-12-18 | Gustavo Abreu | docs(prod): ledger commit index for the 37 commits no entry named | Adds Entry 151 and this index |
+
+The commit that adds these six rows is itself named only by the next commit that touches this
+index.
+
+### Entry 151 — Commit Index for the 37 Commits No Entry Named by SHA
+
+artifact: `LEDGER.md`, section "Commit index: commits up to `v1.0` that no entry names by SHA", from `agent-patches/AGENT-180-PROD-8-ledger-commit-index.patch`; this entry, from `agent-patches/AGENT-181-PROD-8-ledger-entry-151.patch`; `prompts/161-PROD-8-Ledger-Commit-Index.md`, from `agent-patches/AGENT-182-PROD-8-prompt-161.patch`. Branch `feat/production-v1`, based on `e47dd38`. Commit: the commit on that branch that adds this entry. Answers the instructor's final-milestone feedback on 8 ("37 commits, mostly from Milestone 2, are not named by SHA in the ledger").
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 18, 2026, main agent; no subagents.
+
+prompts: Gustavo Abreu's requests to list the 37 commits, draft the commit-index table, apply it, and draft this entry and its prompt, quoted in `prompts/161-PROD-8-Ledger-Commit-Index.md`, section 1.
+
+review: Gustavo Abreu approved applying AGENT-180 and chose to commit it himself. **Sandeep Garg, author of 33 of the 37 commits, has not checked the table**; the section's introduction says it was prepared for him to check. The agent mapped each commit from its own diff of `LEDGER.md` (entry headings added, or entries whose lines changed), not from commit messages: 19 commits add entries, 6 edit entries, 9 change no ledger text, `38e1fb8` (the F-02 Paid-guard code fix) is mapped by subject to Entry 51, which describes it without its SHA, and 3 are marked **No entry found** (`362a869`, `6ab756e`, `2ad085e`: changes to `docs/design/S-6.md`, the backlog, traceability and the S-6 requirements review record that no entry records; a search for the review file's name found no entry). Edits to the entry just before an added one (a separator line) were not listed as edits.
+
+checks: The count was reproduced: of the commits reachable from `v1.0`, 43 have a SHA that no 7- to 40-character hexadecimal string in the `v1.0` ledger matches; 37 without merge commits, the instructor's number. None of the 37 is named by the current ledger as its own record (`a030c4b` appears only in Entry 150, as the commit that last changed the README text). The table has 37 rows; `git apply --check` on AGENT-180: `LEDGER.md` +53. No test suite was run: no application code or test changed.
+
+evidence: `git log v1.0`; `git show v1.0:LEDGER.md`; each commit's `git show -- LEDGER.md`; CS 690 Final Project Milestone handout 8.
+
+risk: The mapping of `38e1fb8` to Entry 51 rests on the commit subject and Entry 51's text, not on a SHA. Three documentation changes, two of them to the S-6 design doc and requirements, still have no entry. The index covers only commits up to `v1.0`: the commits of Entries 146 to 150 (`b8f9d9b`, `7dfac59`, `821b61e`, `fb17e7e`, `e47dd38`) and this one are also named only as "the commit that adds this entry".
