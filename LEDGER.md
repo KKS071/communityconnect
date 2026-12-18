@@ -2669,3 +2669,72 @@ checks: `git apply --check` and `--numstat` on AGENT-177: `FINAL.md` +26/−7. A
 evidence: `evidence/final/screens/` (Entry 148, `821b61e`); `FINAL.md` §7 6d (Entry 149, `fb17e7e`); `README.md` §4 at `9ef965e`; CS 690 Final Project Milestone handout 5d.
 
 risk: The other half of the 5d feedback ("Try the story" covers only S-6 without the page) is answered only by pointing to README §4 as rewritten after `v1.0`; the README still has no explicit restart step. The "Facts the team can build on" bullet that cites Entry 104 ("`make run` and `make demo-data` had not been run end to end yet") is left as written, and `make run` itself was not used in Entry 148.
+
+## Commit index: commits up to `v1.0` that no entry names by SHA
+
+Most entries name their own commit as "the commit that adds this entry", which cannot carry its
+own SHA. This index names those commits. It covers the 37 non-merge commits reachable from `v1.0`
+whose SHA did not appear anywhere in this ledger at `v1.0` (found by matching every 7- to
+40-character hexadecimal string in the ledger against `git log v1.0`). The "Ledger" column comes
+from each commit's own diff of `LEDGER.md`: the entry headings it adds, or the entries whose lines
+it changes. Prepared by Claude Code (AGENT-180) for Sandeep Garg to check; "No entry found" means
+no entry records the change and the team should decide whether one is needed.
+
+| SHA | Date | Author | Commit | Ledger |
+|---|---|---|---|---|
+| `3cc67a4` | 2026-11-09 | Kundan Singh | Ledger entry 35: record team review of entries 19-34 | Adds Entry 35; corrects wording in Entries 2 to 34 |
+| `362a869` | 2026-11-19 | Sandeep Garg | docs: finalize S-6 requirements review | **No entry found**: changes `docs/design/S-6.md`, `docs/requirements/backlog.md`, `docs/requirements/traceability.md` and adds `docs/reviews/S-6-requirements-finalization.md` |
+| `6ab756e` | 2026-11-19 | Sandeep Garg | recorded approval for a teammate | **No entry found**: `docs/reviews/S-6-requirements-finalization.md` |
+| `4692bda` | 2026-11-19 | Sandeep Garg | LEDGER changes | Adds Entries 36 to 39 |
+| `35ea8a6` | 2026-11-20 | Sandeep Garg | updated LEDGER entries | Adds Entries 40 to 44 |
+| `38e1fb8` | 2026-11-21 | Sandeep Garg | fix(s6): prevent scheduled charges when month is already Paid | No ledger change. The change Entry 51 (AGENT-03 F-02 Paid guard) describes: `app/payments.py`, `tests/test_s6_payments.py`, `.claude/settings.json` |
+| `497a006` | 2026-11-21 | Sandeep Garg | docs: record AGENT-03 F-02 remediation and test evidence | Adds Entries 48 and 51 |
+| `7d74583` | 2026-11-22 | Sandeep Garg | docs: record AGENT-03 F-01 F-03 remediation evidence | Adds Entry 52; prompts for Entries 51 and 52 |
+| `7850e77` | 2026-11-22 | Sandeep Garg | update prompts files | No ledger change: prompt files for Entries 51 and 52 |
+| `09f82a7` | 2026-11-22 | Sandeep Garg | docs: record AGENT-03 Entry 53 prompts and verification | Adds Entry 53 |
+| `17f5efc` | 2026-11-22 | Sandeep Garg | docs(s6): finalize AC-22 post-merge status | Edits Entry 54; prompts 60 and 61; `CLAUDE.md` |
+| `7d24517` | 2026-11-22 | Sandeep Garg | docs(m2): finalize S-6 decisions and record agent reviews | Adds Entries 55 to 57 |
+| `cba5418` | 2026-11-22 | Sandeep Garg | docs(m2): correct ledger commit references | Edits Entries 58 to 61 |
+| `490c3f1` | 2026-11-22 | Sandeep Garg | docs(m2): correct ledger entries | Edits Entry 60 |
+| `8653aee` | 2026-11-22 | Sandeep Garg | chore(m2): configure agents and verify tests | Adds Entry 62; `evidence/m2-agent-config-tests.txt` |
+| `85a7dc0` | 2026-11-23 | Sandeep Garg | LEDGER update | Edits Entry 63 |
+| `be85189` | 2026-11-23 | Sandeep Garg | docs(m2): add commit SHAs to ledger entries 64-68 | Edits Entries 64 to 68 |
+| `8229dd8` | 2026-11-23 | Sandeep Garg | docs(m2): record ledger traceability commit SHA | Adds Entry 75 |
+| `4d3c01c` | 2026-11-23 | Sandeep Garg | docs(m2): update Ledger formatting | Edits Entries 74 and 75 |
+| `09fbb27` | 2026-11-23 | Sandeep Garg | docs(m2): record headless reviewer provenance in ledger | Adds Entry 76 |
+| `43d5516` | 2026-11-23 | Sandeep Garg | docs(m2): finalize audit dispositions and ledger entry 77 | Adds Entry 77; `MILESTONE2.md` |
+| `54495a5` | 2026-11-23 | Sandeep Garg | docs(m2): finalize coverage analysis and ledger entry 78 | Adds Entry 78; `MILESTONE2.md` |
+| `a030c4b` | 2026-11-23 | Sandeep Garg | docs(m2): finalize demonstration mutation dispositions and deliverable mapping | Adds Entry 79; `MILESTONE2.md`, `README.md` |
+| `3118f2b` | 2026-11-23 | Sandeep Garg | docs(m2): add milestone submission draft | No ledger change: `MILESTONE2.md` |
+| `8ef82d4` | 2026-11-23 | Sandeep Garg | docs(m2): update README while preserving milestone 1 | No ledger change: `README.md` |
+| `54db6d3` | 2026-11-23 | Sandeep Garg | docs(m2): add team reflection and individual contribution statements | No ledger change: `MILESTONE2.md`, `docs/M2-team-reflection.md`, `docs/contributions/` |
+| `60fdc0f` | 2026-11-23 | Sandeep Garg | docs(m2): restructure milestone report and include headless review findings | No ledger change: `MILESTONE2.md` |
+| `7116b37` | 2026-11-23 | Sandeep Garg | docs(m2): record verified headless review commit references | No ledger change: `MILESTONE2.md` |
+| `6cce974` | 2026-11-23 | Sandeep Garg | docs(m2): provide required mutation-before evidence filename | No ledger change: `evidence/mutation-before.txt` |
+| `b1e984c` | 2026-11-23 | Sandeep Garg | docs(m2): finalize team reflection with safety and mutation evidence | No ledger change: `MILESTONE2.md`, `docs/M2-team-reflection.md` |
+| `ebd048e` | 2026-11-23 | Sandeep Garg | docs(m2): synchronize final submission verification checklist | No ledger change: `MILESTONE2.md` |
+| `2ad085e` | 2026-11-23 | Sandeep Garg | docs(m2): finalize S-6 requirements traceability and test-lock references | **No entry found**: `MILESTONE2.md`, `docs/requirements/traceability.md`, one paragraph of `docs/design/S-6.md` (test-lock status) |
+| `09841f8` | 2026-11-23 | Sandeep Garg | docs(m2): document integration tests and real PostgreSQL boundaries | No ledger change: `MILESTONE2.md` |
+| `3873227` | 2026-11-23 | Sandeep Garg | docs(m2): finalize team responsibility mapping and individual contributions | No ledger change: `MILESTONE2.md`, `docs/contributions/` |
+| `6c5dd76` | 2026-12-07 | Gustavo Abreu | docs(final): add final milestone expectations (FINAL-01, AISE stage 1) | Adds Entry 81 |
+| `789a7ad` | 2026-12-07 | Gustavo Abreu | chore(final): agent setup for final milestone: AGENTS.md, contract-checker, headless scripts (FINAL-05, 4a) | Adds Entry 85 |
+| `e552cea` | 2026-12-08 | Gustavo Abreu | test(final): lock check against the pushed final-tests-locked tag (4b, 4f) | Adds Entry 119 |
+
+Merge commits not named either (not counted above): `3877bed` (pull request #1), `8617c99` (merge of
+`main`), `b4be5e1` (#10), `66a1fe3` (#11), `5c577b1` (#12), `d3e79cc` (#14).
+
+### Entry 151 — Commit Index for the 37 Commits No Entry Named by SHA
+
+artifact: `LEDGER.md`, section "Commit index: commits up to `v1.0` that no entry names by SHA", from `agent-patches/AGENT-180-PROD-8-ledger-commit-index.patch`; this entry, from `agent-patches/AGENT-181-PROD-8-ledger-entry-151.patch`; `prompts/161-PROD-8-Ledger-Commit-Index.md`, from `agent-patches/AGENT-182-PROD-8-prompt-161.patch`. Branch `feat/production-v1`, based on `e47dd38`. Commit: the commit on that branch that adds this entry. Answers the instructor's final-milestone feedback on 8 ("37 commits, mostly from Milestone 2, are not named by SHA in the ledger").
+
+tool: Claude Code, Claude Opus 5.5 (`claude-opus-5-5`), December 18, 2026, main agent; no subagents.
+
+prompts: Gustavo Abreu's requests to list the 37 commits, draft the commit-index table, apply it, and draft this entry and its prompt, quoted in `prompts/161-PROD-8-Ledger-Commit-Index.md`, section 1.
+
+review: Gustavo Abreu approved applying AGENT-180 and chose to commit it himself. **Sandeep Garg, author of 33 of the 37 commits, has not checked the table**; the section's introduction says it was prepared for him to check. The agent mapped each commit from its own diff of `LEDGER.md` (entry headings added, or entries whose lines changed), not from commit messages: 19 commits add entries, 6 edit entries, 9 change no ledger text, `38e1fb8` (the F-02 Paid-guard code fix) is mapped by subject to Entry 51, which describes it without its SHA, and 3 are marked **No entry found** (`362a869`, `6ab756e`, `2ad085e`: changes to `docs/design/S-6.md`, the backlog, traceability and the S-6 requirements review record that no entry records; a search for the review file's name found no entry). Edits to the entry just before an added one (a separator line) were not listed as edits.
+
+checks: The count was reproduced: of the commits reachable from `v1.0`, 43 have a SHA that no 7- to 40-character hexadecimal string in the `v1.0` ledger matches; 37 without merge commits, the instructor's number. None of the 37 is named by the current ledger as its own record (`a030c4b` appears only in Entry 150, as the commit that last changed the README text). The table has 37 rows; `git apply --check` on AGENT-180: `LEDGER.md` +53. No test suite was run: no application code or test changed.
+
+evidence: `git log v1.0`; `git show v1.0:LEDGER.md`; each commit's `git show -- LEDGER.md`; CS 690 Final Project Milestone handout 8.
+
+risk: The mapping of `38e1fb8` to Entry 51 rests on the commit subject and Entry 51's text, not on a SHA. Three documentation changes, two of them to the S-6 design doc and requirements, still have no entry. The index covers only commits up to `v1.0`: the commits of Entries 146 to 150 (`b8f9d9b`, `7dfac59`, `821b61e`, `fb17e7e`, `e47dd38`) and this one are also named only as "the commit that adds this entry".
